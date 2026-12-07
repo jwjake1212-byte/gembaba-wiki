@@ -354,7 +354,7 @@
     <div class="doc-top">
       <div class="doc-title-area">
         <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
-        <div class="doc-meta">최근 수정 시각: 2026-12-07 17:20:00</div>
+        <div class="doc-meta">최근 수정 시각: 2026-12-07 17:30:00</div>
       </div>
       <div class="btn-group">
         <button onclick="location.href='index.html'">← 본문으로</button>
@@ -391,10 +391,11 @@
     </h2>
 
     <div class="filter-toolbar">
-      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 20), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 23), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
       <div class="filter-pills" id="slotFilterPills">
         <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
         <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
+        <button class="pill-btn" data-slot="지팡이" onclick="setSlotFilter('지팡이', this)">지팡이</button>
         <button class="pill-btn" data-slot="투구" onclick="setSlotFilter('투구', this)">투구</button>
         <button class="pill-btn" data-slot="갑옷" onclick="setSlotFilter('갑옷', this)">갑옷</button>
         <button class="pill-btn" data-slot="신발" onclick="setSlotFilter('신발', this)">신발</button>
@@ -403,6 +404,7 @@
         <button class="pill-btn" data-slot="목걸이" onclick="setSlotFilter('목걸이', this)">목걸이</button>
         <button class="pill-btn" data-slot="귀걸이" onclick="setSlotFilter('귀걸이', this)">귀걸이</button>
         <button class="pill-btn" data-slot="반지" onclick="setSlotFilter('반지', this)">반지</button>
+        <button class="pill-btn" data-slot="부적" onclick="setSlotFilter('부적', this)">부적</button>
         <button class="pill-btn" data-slot="도구" onclick="setSlotFilter('도구', this)">도구</button>
       </div>
     </div>
@@ -474,6 +476,93 @@
         "· [일갈] 생명력이 40% 아래로 떨어지면 둘레 6m의 적을 2초 동안 굳힌다 (보스급은 절반 · 대기 60초)",
         "· [일갈] 뒤 8초 동안 받는 모든 피해 30% 감소"
       ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "23",
+      name: "현자 오르펠의 메아리",
+      slot: "귀걸이",
+      tier: "더블 넘버스",
+      indestructible: true,
+      stats: [
+        "정신력 +35",
+        "항마력 +30"
+      ],
+      lore: "번호가 두 자리뿐인 보구. 한 번 외운 주문을 두 번 울리게 했다는 현자 오르펠의 귀걸이.",
+      effects: [
+        "· [메아리] 마법 · 스킬이 맞으면 때때로 0.6초 뒤 같은 자리에 메아리가 울려 그 피해의 50%를 한 번 더 준다",
+        "· 정수 액티브 스킬 대기시간 10% 감소"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "26",
+      name: "백은 기사단장의 판금",
+      slot: "갑옷",
+      itemLevel: "아이템 레벨 300",
+      tier: "더블 넘버스",
+      indestructible: true,
+      warning: "기사 전용 · 쓸 수 없음",
+      stats: [
+        "물리내성 +170",
+        "골강도 +40",
+        "항마력 +30"
+      ],
+      lore: "번호가 두 자리뿐인 보구. 왕가 백은 기사단의 단장만이 입었다는 판금 갑옷. 단장은 언제나 적장과 일대일로 맞섰다.",
+      effects: [
+        "· [일대일] 곁(12m)에 적이 하나뿐이면 주는 모든 피해 20% 증가",
+        "· [일대일] 곁(12m)에 적이 하나뿐이면 받는 모든 피해 15% 감소"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "29",
+      name: "은빛 사슴왕의 가죽옷",
+      slot: "갑옷",
+      itemLevel: "아이템 레벨 290",
+      tier: "더블 넘버스",
+      indestructible: true,
+      req: "요정 전용",
+      stats: [
+        "물리내성 +85",
+        "민첩성 +50",
+        "명중률 +30"
+      ],
+      lore: "번호가 두 자리뿐인 보구. 숲의 사슴왕이 내어 준 가죽으로 지었다는 요정의 가죽옷. 덤벼드는 사냥꾼을 비웃듯 튀어 오른다.",
+      effects: [
+        "· 화살 · 볼트 피해 12% 증가",
+        "· [도약] 맞으면 3초 동안 이동 속도 35% · 화살 피해 25% 증가 (대기 8초)"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "93",
+      name: "심연 낚시꾼의 지팡이",
+      slot: "지팡이",
+      subSlot: "아이템 레벨 360",
+      tier: "더블 넘버스",
+      indestructible: true,
+      warning: "인간(마법사) 전용 · 쓸 수 없음",
+      stats: [
+        "주문 위력 150"
+      ],
+      weaponTags: "화염구 · 주문 피해 = 주문 위력 × (1 + 마력/100)",
+      extraStats: [
+        "마력 +55",
+        "마력 회복 +3"
+      ],
+      lore: "번호가 두 자리뿐인 보구. 빛이 닿지 않는 곳에서 마력을 낚았다는 마법사의 지팡이.",
+      effects: [
+        "· 마법 · 스킬마다 곁의 다른 적(6m 안)에게 튀어 그 피해의 40%를 어둠 피해로 준다",
+        "· 어두운 곳에서 마법 · 스킬 피해 15% 증가"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
       condition: "",
       source: "획득처 미상"
     },
@@ -578,6 +667,24 @@
       source: "획득처 미상"
     },
     {
+      no: "760",
+      name: "화룡의 반지",
+      slot: "반지",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [
+        "화염내성 +25"
+      ],
+      lore: "트리플 넘버스. 화룡의 숨결이 깃들었다는 화염 계열 반지.",
+      effects: [
+        "· 화염 피해 20% 증가",
+        "· 일격이 때때로 적을 불태운다"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "981",
       name: "반딧불 반지",
       slot: "반지",
@@ -591,6 +698,48 @@
       effects: [
         "· 쓰러뜨린 적이 때때로 마석을 하나 더 떨군다"
       ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "989",
+      name: "순환의 보주",
+      slot: "목걸이",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [
+        "영혼력 +15",
+        "정신력 +10"
+      ],
+      lore: "트리플 넘버스. 부상을 입지 않은 동안 힘이 끝없이 돈다는 보주. 신관이 꼈을 때 가장 효율이 좋다고 한다.",
+      effects: [
+        "· 부상을 입지 않은 상태(생명력 95% 이상)에서 영혼력 · 마력 회복 속도 150% 증가"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "2390",
+      name: "주정뱅이 볼코의 술병",
+      slot: "부적",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "고통내성 +10",
+        "독내성 +5"
+      ],
+      lore: "바닥이 보이지 않는다는 볼코의 술병. 언제 마셔도 독하고, 언제 마셔도 조금 남아 있다.",
+      effects: [
+        "· 취기 동안 주는 피해 15% 증가 · 받는 피해 10% 증가",
+        "· 사용 효과 [한 모금]: 생명력을 최대치의 20%만큼 곧바로 채우고 15초 동안 취한다 (대기 90초)"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      activeAfterSubnote: {
+        name: "(A) 한 모금",
+        desc: "생명력을 최대치의 20%만큼 곧바로 채우고 15초 동안 취한다.",
+        cool: "(쿨 90초)"
+      },
       condition: "",
       source: "획득처 미상"
     },
@@ -659,6 +808,19 @@
       source: "1층 균열 핏빛 성채 보스방 입구에 있는 가고일 석상 두 개를 부수면, 보스방 왼쪽 위 상자에서 드랍됩니다."
     },
     {
+      no: "3120",
+      name: "두 번째 심장",
+      slot: "부적",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "심장에 즉사 판정 대미지가 들어왔을 때 발동되는 소모품형 넘버스 아이템. 한 번 되살리고 사라진다.",
+      effects: [],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "3150",
       name: "룩베르타의 비둘기 장화",
       slot: "신발",
@@ -673,6 +835,25 @@
       ],
       condition: "",
       source: "클랜 상점에서 판매하는 건 7일 기간제지만, 황혼의 비탈길에 스폰되는 황혼 늑대를 처치하면 낮은 확률로 영구제를 드랍합니다."
+    },
+    {
+      no: "3348",
+      name: "드워프 광부 도른의 곡괭이 펜던트",
+      slot: "목걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "근력 +5"
+      ],
+      lore: "백 년 동안 같은 갱도를 판 드워프 광부 도른의 펜던트. 단단한 것을 보면 손이 근질거린다.",
+      effects: [
+        "· 물리 방어가 단단한 몬스터에게 주는 피해 20% 증가",
+        "· 둔기로 치면 근접 피해가 8% 더 증가",
+        "· 단단한 몬스터를 쓰러뜨리면 때때로 마석을 하나 더 캐낸다"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
     },
     {
       no: "3819",
@@ -930,6 +1111,25 @@
       effects: [],
       condition: "",
       source: "원래 잡화 상점에서 팔았었지만 한정 수량이 정해져 있어 지금은 판매하지 않으며, 탐험가들의 누적 사망 수가 쌓여야만 다시 판매될 것으로 추측됩니다."
+    },
+    {
+      no: "9981",
+      name: "조난자의 기력 반지",
+      slot: "반지",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "지구력 +10",
+        "냉기내성 +5"
+      ],
+      lore: "배를 잃고 홀로 떠돌던 이가 끝까지 버텼다는 반지. 넘버스라고 전부 비싼 것은 아니다.",
+      effects: [
+        "· 곁에 결속 동료가 없으면(홀로) 기력이 초당 3% 찬다",
+        "· 곁에 결속 동료가 없으면(홀로) 생명력이 초당 0.3% 찬다"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
     }
   ];
 
@@ -950,11 +1150,12 @@
     const filtered = numbersData.filter(item => {
       const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot);
       const activeText = item.active ? `${item.active.name} ${item.active.desc}` : "";
+      const activeAfterText = item.activeAfterSubnote ? `${item.activeAfterSubnote.name} ${item.activeAfterSubnote.desc}` : "";
       const searchableText = [
         item.no, item.name, item.slot, item.subSlot || "", item.itemLevel || "", item.tier,
         item.warning || "", item.req || "", item.weaponTags || "",
         (item.stats || []).join(" "), (item.extraStats || []).join(" "),
-        item.lore, activeText,
+        item.lore, activeText, activeAfterText,
         (item.effects || []).join(" "), item.subnote || "", item.condition, item.source
       ].join(" ").toLowerCase();
       const matchQuery = !query || searchableText.includes(query);
@@ -995,6 +1196,9 @@
         ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join('')}</ul>`
         : '';
       const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
+      const activeAfterHtml = item.activeAfterSubnote
+        ? `<div class="card-active"><span class="active-name">${item.activeAfterSubnote.name}</span> ${item.activeAfterSubnote.desc} <span class="active-cool">${item.activeAfterSubnote.cool}</span></div>`
+        : '';
       const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
       const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
 
@@ -1014,6 +1218,7 @@
         ${activeHtml}
         ${effectsHtml}
         ${subnoteHtml}
+        ${activeAfterHtml}
         ${conditionHtml}
         <div class="card-source">
           <span class="card-source-label">획득처:</span>${item.source || '정보 없음'}
