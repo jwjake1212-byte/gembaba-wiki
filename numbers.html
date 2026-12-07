@@ -20,75 +20,271 @@
     --hover-bg: #f4f5f7;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
-  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; }
+  html, body { overflow-x: hidden; width: 100%; }
+  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; word-break: keep-all; overflow-wrap: break-word; }
 
   a { color: var(--accent-color); text-decoration: none; transition: color 0.15s ease; }
   a:hover { color: var(--accent-hover); text-decoration: underline; }
 
-  header { background-color: var(--header-bg); color: #fff; padding: 0 20px; height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
-  .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; }
-  .nav-left { display: flex; align-items: center; gap: 22px; font-weight: bold; font-size: 14px; }
-  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; }
-  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; }
-  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; }
+  header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
+  .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
+  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
 
-  .nav-item { cursor: pointer; opacity: 0.9; }
+  .nav-item { cursor: pointer; opacity: 0.9; white-space: nowrap; }
   .nav-item:hover { opacity: 1; color: var(--accent-color); }
-  .nav-right { display: flex; align-items: center; gap: 8px; }
-  .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; }
-  .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 10px; display: flex; align-items: center; }
-  .search-box input { border: none; outline: none; font-size: 13px; width: 165px; background: transparent; color: var(--text-main); }
-  .search-box button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 4px; }
-  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 7px; border-radius: var(--radius-sm); }
+  .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+  .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 8px; display: flex; align-items: center; }
+  .search-box input { border: none; outline: none; font-size: 13px; width: 155px; background: transparent; color: var(--text-main); }
+  .search-box button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 4px; flex-shrink: 0; }
+  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 6px; border-radius: var(--radius-sm); flex-shrink: 0; }
 
   .container { max-width: 1200px; margin: 16px auto; display: flex; gap: 16px; padding: 0 15px; }
   .main-content { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px 30px; min-width: 0; }
   .sidebar { width: 280px; flex-shrink: 0; }
 
-  .parent-banner { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13.5px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .parent-banner { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13.5px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-  .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .doc-title-area { min-width: 0; }
   .doc-title-area .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
   .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .btn-group { display: flex; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
-  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 5px; }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
+  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .btn-group button:last-child { border-right: none; }
   .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
 
-  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; }
+  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
 
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 26px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 3px 0; }
+  .toc li { margin: 4px 0; }
 
-  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
-  h2 .sec-title { display: flex; align-items: center; gap: 8px; }
-  h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; }
-  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); }
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; }
   p { margin-bottom: 12px; }
 
-  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  /* 넘버스 검색 & 필터 바 */
+  .filter-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .filter-search {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+  }
+  .filter-search:focus { border-color: var(--accent-color); }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    color: var(--text-main);
+    padding: 5px 11px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .pill-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #141517;
+    font-weight: bold;
+  }
+  body.light-mode .pill-btn.active { color: #ffffff; }
+
+  .result-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+  /* 인게임 툴팁 스타일 넘버스 카드 그리드 */
+  .numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .ingame-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: linear-gradient(180deg, #17272c 0%, #101b1f 100%);
+    border: 2px solid #c9a86a;
+    border-radius: 8px;
+    padding: 16px 18px;
+    color: #ece8df;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(201, 168, 106, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .ingame-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(242, 200, 107, 0.5);
+  }
+  .ingame-card::before,
+  .ingame-card::after {
+    content: "◆";
+    position: absolute;
+    font-size: 9px;
+    color: #79d2d8;
+    text-shadow: 0 0 4px rgba(121, 210, 216, 0.6);
+    line-height: 1;
+  }
+  .ingame-card::before { top: 5px; left: 6px; }
+  .ingame-card::after { top: 5px; right: 6px; }
+
+  .card-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #f4c668;
+    letter-spacing: -0.3px;
+    margin-bottom: 2px;
+  }
+  .card-slot {
+    font-size: 13px;
+    color: #9ba5a8;
+    margin-bottom: 10px;
+  }
+  .card-meta-line {
+    font-size: 13.5px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(201, 168, 106, 0.22);
+  }
+  .meta-gold { color: #e8be6b; }
+  .meta-indestructible { color: #c7cdd1; }
+
+  .card-stats {
+    list-style: none;
+    margin: 0 0 8px 0;
+    padding: 0;
+  }
+  .card-stats li {
+    font-size: 14px;
+    font-weight: 700;
+    color: #6cc2f5;
+    line-height: 1.5;
+  }
+
+  .card-lore {
+    font-size: 13.5px;
+    color: #e6e2d8;
+    margin-bottom: 8px;
+    line-height: 1.55;
+  }
+  .card-effects {
+    list-style: none;
+    margin: 0 0 8px 0;
+    padding: 0;
+  }
+  .card-effects li {
+    font-size: 13.5px;
+    color: #f3f1ec;
+    line-height: 1.55;
+    margin-bottom: 3px;
+  }
+  .card-active {
+    font-size: 13.5px;
+    color: #f3f1ec;
+    line-height: 1.55;
+    margin: 4px 0 8px;
+  }
+  .active-name {
+    color: #f4c668;
+    font-weight: 700;
+  }
+  .active-cool {
+    color: #9aa5a8;
+  }
+  .card-subnote {
+    font-size: 13px;
+    color: #9ba5a8;
+    margin-bottom: 6px;
+  }
+  .card-condition {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #7cc4fa;
+    margin-top: 4px;
+  }
+  .card-source {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.14);
+    font-size: 12.5px;
+    color: #a4b2b6;
+    line-height: 1.45;
+  }
+  .card-source-label {
+    color: #e8be6b;
+    font-weight: 700;
+    margin-right: 4px;
+  }
+
+  .c-green { color: #67d66d; font-weight: 700; }
+  .c-red { color: #eb5e5e; font-weight: 700; }
+  .c-yellow { color: #f2c85b; font-weight: 700; }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
   .widget-list { list-style: none; }
-  .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .widget-list li:last-child { border-bottom: none; }
-  .time { color: var(--text-muted); font-size: 11px; }
+  .time { color: var(--text-muted); font-size: 11px; white-space: nowrap; flex-shrink: 0; }
 
-  .floating-nav { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; }
-  .floating-nav button { width: 38px; height: 38px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 15px; cursor: pointer; }
+  .floating-nav { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; opacity: 0.92; }
+  .floating-nav button { width: 36px; height: 36px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 14px; cursor: pointer; }
   .floating-nav button:last-child { border-bottom: none; }
   .floating-nav button:hover { background: var(--hover-bg); color: var(--accent-color); }
 
-  footer { max-width: 1200px; margin: 20px auto 50px; padding: 0 15px; font-size: 12px; color: var(--text-muted); text-align: center; }
+  footer { max-width: 1200px; margin: 20px auto 60px; padding: 0 15px; font-size: 12px; color: var(--text-muted); text-align: center; }
 
+  /* 모바일 전용 최적화 스타일 */
   @media (max-width: 850px) {
-    .container { flex-direction: column; }
+    header { padding: 8px 12px; height: auto; }
+    .header-inner { flex-wrap: wrap; gap: 8px; }
+    .nav-left { width: 100%; justify-content: space-between; gap: 10px; }
+    .nav-item { font-size: 13px; }
+    .nav-right { width: 100%; justify-content: space-between; }
+    .search-box { flex: 1; min-width: 0; }
+    .search-box input { width: 100%; min-width: 0; }
+
+    .container { flex-direction: column; margin: 10px auto; padding: 0 10px; gap: 12px; }
+    .main-content { padding: 18px 16px; }
     .sidebar { width: 100%; }
+
+    .doc-title-area .doc-title { font-size: 22px; }
+    .btn-group { width: 100%; }
+    .btn-group button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
+
+    .toc { width: 100%; min-width: 0; }
+    h2 { font-size: 19px; margin: 24px 0 12px; }
+
+    .numbers-grid { grid-template-columns: 1fr; }
+    .ingame-card { padding: 14px 15px; }
+    .card-title { font-size: 17.5px; }
   }
 </style>
 </head>
@@ -98,7 +294,7 @@
   <div class="header-inner">
     <div class="nav-left">
       <a href="index.html" class="logo">
-        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M8 22C8 15 13 10 20 10C23 10 25 11.5 25 14C25 16.5 22.5 18 19.5 18C16 18 14 15.5 14 12.5C14 9 17 6 21 6" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
           <circle cx="8" cy="22" r="3" fill="white"/>
           <circle cx="21" cy="6" r="2.8" fill="white"/>
@@ -134,7 +330,7 @@
     <div class="doc-top">
       <div class="doc-title-area">
         <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
-        <div class="doc-meta">최근 수정 시각: 2026-12-07 16:40:00</div>
+        <div class="doc-meta">최근 수정 시각: 2026-12-07 17:10:00</div>
       </div>
       <div class="btn-group">
         <button onclick="location.href='index.html'">← 본문으로</button>
@@ -155,7 +351,7 @@
       </div>
       <ul id="tocList">
         <li><a href="#s-1">1.</a> 개요</li>
-        <li><a href="#s-2">2.</a> 넘버스 목록</li>
+        <li><a href="#s-2">2.</a> 넘버스 도감</li>
       </ul>
     </div>
 
@@ -163,19 +359,30 @@
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
       <a href="#" class="edit-link">[편집]</a>
     </h2>
-    <p><strong>던전 앤 스톤</strong>에 등장하는 특수 아이템군인 <strong>넘버스</strong>의 정보를 정리한 문서이다.</p>
+    <p><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스(Numbers)</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 기본적으로 파괴되지 않는 특성을 가진다.</p>
 
     <h2 id="s-2">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 목록</span>
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 도감</span>
       <a href="#" class="edit-link">[편집]</a>
     </h2>
-    <div class="stub-box">
-      <span style="font-size: 20px;">📝</span>
-      <div>
-        <strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br>
-        <span style="color: var(--text-muted); font-size: 13px;">이곳에 넘버스 번호별 명칭, 획득 조건, 고유 능력을 작성해 주세요.</span>
+
+    <div class="filter-toolbar">
+      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 512), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+      <div class="filter-pills" id="slotFilterPills">
+        <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
+        <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
+        <button class="pill-btn" data-slot="방어구" onclick="setSlotFilter('방어구', this)">방어구</button>
+        <button class="pill-btn" data-slot="팔목" onclick="setSlotFilter('팔목', this)">팔목</button>
+        <button class="pill-btn" data-slot="허리띠" onclick="setSlotFilter('허리띠', this)">허리띠</button>
+        <button class="pill-btn" data-slot="목걸이" onclick="setSlotFilter('목걸이', this)">목걸이</button>
+        <button class="pill-btn" data-slot="귀걸이" onclick="setSlotFilter('귀걸이', this)">귀걸이</button>
+        <button class="pill-btn" data-slot="반지" onclick="setSlotFilter('반지', this)">반지</button>
       </div>
     </div>
+
+    <div class="result-count" id="resultCount">총 0개의 넘버스 아이템이 등록되어 있습니다.</div>
+
+    <div class="numbers-grid" id="numbersGrid"></div>
   </main>
 
   <aside class="sidebar">
@@ -203,6 +410,230 @@
 </div>
 
 <script>
+  const numbersData = [
+    {
+      no: "512",
+      name: "세르벤의 빌린 숨",
+      slot: "반지",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "미궁에서 죽음이 닿는 순간, 빌려 둔 숨 한 모금이 너를 라프도니아로 데려간다. 미궁에서 얻은 것은 가져가지 못한다. (도시 밖에서만)",
+      effects: [],
+      subnote: "한 번 쓰면 숨은 돌아오지 않는다.",
+      condition: "",
+      source: "5층 대마경 지옥불 협곡에 있는 클랜이 점거 중인 거울에서 나오는 이스톨토스를 처치하면 확률적으로 드랍합니다."
+    },
+    {
+      no: "2764",
+      name: "황금 독니",
+      slot: "반지",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "근력 +25",
+        "민첩성 +20",
+        "독내성 +40"
+      ],
+      lore: "황금 유적 보물방에 봉인되어 있던 반지. 수호자의 독니를 본뜬 송곳니가 솟아 있다.",
+      effects: [],
+      condition: "",
+      source: "4층 균열 황금 유적 보스를 처치한 뒤 왼쪽 방으로 이동해 중앙쪽 철창을 선택하면 획득할 수 있습니다."
+    },
+    {
+      no: "3112",
+      name: "수호자의 팔목 보호대",
+      slot: "팔목",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "받는 모든 피해가 늘 조금 줄어든다. 사용하면 적들을 강하게 밀쳐내며, 잠시 아군에게 부여된 모든 해로운 효과에 면역을 갖는다 — 그동안 얼마나 맞아 왔는지에 따라 길어진다.",
+      active: {
+        name: "(A) 수호자의 팔목 보호대",
+        desc: "적들을 강하게 밀쳐내며, 일시적으로 아군에게 부여된 모든 해로운 효과에 면역을 갖습니다. (평소 줄여 온 피해가 많을수록 오래 간다)",
+        cool: "(쿨 120초)"
+      },
+      effects: [],
+      condition: "",
+      source: "1층 균열 핏빛 성채 보스방 입구에 있는 가고일 석상 두 개를 부수면, 보스방 왼쪽 위 상자에서 드랍됩니다."
+    },
+    {
+      no: "4471",
+      name: "머미의 수의",
+      slot: "허리띠",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "은빛 쇳가루가 배어 든 낡은 수의를 감아 만든 허리띠.",
+      effects: [
+        "[한기]가 쌓이는 속도 40% 감소.",
+        "냉기 내성 +40."
+      ],
+      condition: "효과는 7층 아이스록 안에서만 나타난다.",
+      source: "1층 균열 강철의 묘에서 나오는 머미를 처치하면 확률적으로 드랍합니다."
+    },
+    {
+      no: "4521",
+      name: "태양신의 눈",
+      slot: "목걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "시각 +30",
+        "화염감응도 +30",
+        "화염내성 +30"
+      ],
+      lore: "황금 유적 보물방에 봉인되어 있던 목걸이. 한가운데 붉은 눈이 박힌 태양 원반.",
+      effects: [],
+      condition: "",
+      source: "4층 균열 황금 유적 보스를 처치한 뒤 왼쪽 방으로 이동해 왼쪽 철창을 선택하면 획득할 수 있습니다."
+    },
+    {
+      no: "4528",
+      name: "수호자의 의안",
+      slot: "귀걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "강철 구 속에 비스듬한 청백 렌즈가 박힌 귀걸이.",
+      effects: [
+        "반투명한 몬스터가 다가오면 발밑에 붉은 테두리가 보인다.",
+        "얼음 폭풍 속 시야 60% 증가."
+      ],
+      condition: "효과는 7층 아이스록 안에서만 나타난다.",
+      source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다."
+    },
+    {
+      no: "4702",
+      name: "철비늘 손목 갑",
+      slot: "팔목",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "검은 쇠비늘을 겹겹이 엮은 손목 갑.",
+      effects: [
+        "발 묶임 · 동결 시간 40% 감소.",
+        "[한기]로 걸음이 느려지는 몫 40% 감소."
+      ],
+      condition: "효과는 7층 아이스록 안에서만 나타난다.",
+      source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다."
+    },
+    {
+      no: "6111",
+      name: "운명 추적자",
+      slot: "반지",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "감지 계열의 마도구. 주변에 무슨 일이 생기면 반지에 불이 들어와 앞날을 점친다.",
+      effects: [
+        "<span class='c-green'>녹색</span>은 좋은 일, <span class='c-red'>적색</span>은 나쁜 일, <span class='c-yellow'>황색</span>은 좋을 수도 나쁠 수도 있는 일."
+      ],
+      subnote: "탐험가들은 신호등 반지라고 부른다.",
+      condition: "",
+      source: "6층 피오네 섬에서 라플레 미믹을 처치하면 드랍합니다."
+    },
+    {
+      no: "6198",
+      name: "잠든 왕의 허리띠",
+      slot: "허리띠",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "골강도 +35",
+        "물리내성 +25",
+        "지구력 +30"
+      ],
+      lore: "황금 유적 보물방에 봉인되어 있던 허리띠. 차면 몸이 관처럼 단단해진다.",
+      effects: [],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "6362",
+      name: "마녀 사냥꾼의 팔찌",
+      slot: "팔목",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "은 말뚝이 마녀의 눈을 꿰뚫은 문양의 가죽 팔찌.",
+      effects: [
+        "마녀의 숲에서 [마녀의 눈]이 더디게 뜨이고, 카니바로의 [추격 화살] · [마력 지뢰]에 덜 다친다.",
+        "이것을 찬 자는 언젠가 작위를 받을 가능성이 조금 오른다고 한다."
+      ],
+      condition: "",
+      source: "3층 마녀의 숲에서 나오는 카니바로를 잡으면 확률적으로 드랍합니다."
+    }
+  ];
+
+  let currentSlot = "전체";
+
+  function setSlotFilter(slot, btnEl) {
+    currentSlot = slot;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    renderNumbers();
+  }
+
+  function renderNumbers() {
+    const query = document.getElementById('numberSearchInput').value.trim().toLowerCase();
+    const grid = document.getElementById('numbersGrid');
+    const countEl = document.getElementById('resultCount');
+
+    const filtered = numbersData.filter(item => {
+      const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot);
+      const activeText = item.active ? `${item.active.name} ${item.active.desc}` : "";
+      const searchableText = [
+        item.no, item.name, item.slot, item.tier,
+        (item.stats || []).join(" "), item.lore, activeText,
+        (item.effects || []).join(" "), item.subnote || "", item.condition, item.source
+      ].join(" ").toLowerCase();
+      const matchQuery = !query || searchableText.includes(query);
+      return matchSlot && matchQuery;
+    });
+
+    filtered.sort((a, b) => parseInt(a.no, 10) - parseInt(b.no, 10));
+
+    countEl.textContent = `검색 결과: 총 ${filtered.length}개의 넘버스 아이템`;
+    grid.innerHTML = "";
+
+    filtered.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'ingame-card';
+
+      const statsHtml = (item.stats && item.stats.length > 0)
+        ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>`
+        : '';
+      const activeHtml = item.active
+        ? `<div class="card-active"><span class="active-name">${item.active.name}</span> ${item.active.desc} <span class="active-cool">${item.active.cool}</span></div>`
+        : '';
+      const effectsHtml = (item.effects && item.effects.length > 0)
+        ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join('')}</ul>`
+        : '';
+      const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
+      const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
+      const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
+
+      card.innerHTML = `
+        <div class="card-title">No. ${item.no} ${item.name}</div>
+        <div class="card-slot">${item.slot}</div>
+        <div class="card-meta-line">
+          <span class="meta-gold">No. ${item.no} · ${item.tier}</span>${indestructibleHtml}
+        </div>
+        ${statsHtml}
+        <div class="card-lore">${item.lore}</div>
+        ${activeHtml}
+        ${effectsHtml}
+        ${subnoteHtml}
+        ${conditionHtml}
+        <div class="card-source">
+          <span class="card-source-label">획득처:</span>${item.source || '정보 없음'}
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
   function toggleTheme() {
     document.body.classList.toggle('light-mode');
     const icon = document.getElementById('themeIcon');
@@ -220,6 +651,8 @@
       arrow.textContent = '›';
     }
   }
+
+  renderNumbers();
 </script>
 </body>
 </html>
