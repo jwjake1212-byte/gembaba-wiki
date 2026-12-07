@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>던전 앤 스톤/넘버스 정보 - 겜바바 팬위키</title>
+<style>
+  :root {
+    --bg-body: #141517; --bg-card: #1c1d1f; --header-bg: #242629;
+    --text-main: #dddddd; --text-title: #ffffff; --text-muted: #999999;
+    --border-color: #33353a; --border-box: #44474e;
+    --accent-color: #e69d35; --accent-hover: #c47f1d;
+    --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
+  }
+  body.light-mode {
+    --bg-body: #f5f6f7; --bg-card: #ffffff; --header-bg: #008275;
+    --text-main: #373a3c; --text-title: #111111; --text-muted: #777777;
+    --border-color: #e1e8ed; --border-box: #d0d7de;
+    --accent-color: #0275d8; --accent-hover: #0157a3;
+    --hover-bg: #f4f5f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; }
+
+  a { color: var(--accent-color); text-decoration: none; transition: color 0.15s ease; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+  header { background-color: var(--header-bg); color: #fff; padding: 0 20px; height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
+  .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-left { display: flex; align-items: center; gap: 22px; font-weight: bold; font-size: 14px; }
+  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; }
+  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; }
+  body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
+
+  .nav-item { cursor: pointer; opacity: 0.9; }
+  .nav-item:hover { opacity: 1; color: var(--accent-color); }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; }
+  .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 10px; display: flex; align-items: center; }
+  .search-box input { border: none; outline: none; font-size: 13px; width: 165px; background: transparent; color: var(--text-main); }
+  .search-box button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 4px; }
+  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 7px; border-radius: var(--radius-sm); }
+
+  .container { max-width: 1200px; margin: 16px auto; display: flex; gap: 16px; padding: 0 15px; }
+  .main-content { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px 30px; min-width: 0; }
+  .sidebar { width: 280px; flex-shrink: 0; }
+
+  .parent-banner { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13.5px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+
+  .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .doc-title-area .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
+  .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  .btn-group { display: flex; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
+  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 5px; }
+  .btn-group button:last-child { border-right: none; }
+  .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; }
+  .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
+
+  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 26px; }
+  .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { margin: 3px 0; }
+
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
+  h2 .sec-title { display: flex; align-items: center; gap: 8px; }
+  h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); }
+  p { margin-bottom: 12px; }
+
+  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+
+  .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
+  .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
+  .widget-list { list-style: none; }
+  .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .widget-list li:last-child { border-bottom: none; }
+  .time { color: var(--text-muted); font-size: 11px; }
+
+  .floating-nav { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; }
+  .floating-nav button { width: 38px; height: 38px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 15px; cursor: pointer; }
+  .floating-nav button:last-child { border-bottom: none; }
+  .floating-nav button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  footer { max-width: 1200px; margin: 20px auto 50px; padding: 0 15px; font-size: 12px; color: var(--text-muted); text-align: center; }
+
+  @media (max-width: 850px) {
+    .container { flex-direction: column; }
+    .sidebar { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="nav-left">
+      <a href="index.html" class="logo">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 22C8 15 13 10 20 10C23 10 25 11.5 25 14C25 16.5 22.5 18 19.5 18C16 18 14 15.5 14 12.5C14 9 17 6 21 6" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="8" cy="22" r="3" fill="white"/>
+          <circle cx="21" cy="6" r="2.8" fill="white"/>
+          <circle cx="24" cy="22" r="2.5" fill="white"/>
+          <path d="M16 17L24 22" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
+      </a>
+      <span class="nav-item">🕒 최근 변경</span>
+      <span class="nav-item">💬 최근 토론</span>
+      <span class="nav-item">🧰 특수 기능 ▾</span>
+    </div>
+    <div class="nav-right">
+      <button class="random-btn" title="랜덤 문서">🔀</button>
+      <div class="search-box">
+        <input type="text" placeholder="여기에서 검색">
+        <button title="검색">🔍</button>
+        <button title="이동">➔</button>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="라이트/다크모드 전환">☀️</button>
+      <button class="icon-btn" title="알림">🔔</button>
+      <button class="icon-btn" title="사용자">👤</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <main class="main-content">
+    <div class="parent-banner">
+      <span>⬆️ 상위 문서:</span> <a href="index.html"><strong>던전 앤 스톤</strong></a>
+    </div>
+
+    <div class="doc-top">
+      <div class="doc-title-area">
+        <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
+        <div class="doc-meta">최근 수정 시각: 2026-12-07 16:40:00</div>
+      </div>
+      <div class="btn-group">
+        <button onclick="location.href='index.html'">← 본문으로</button>
+        <button>📝 편집</button>
+        <button>💬 토론</button>
+        <button>🕒 역사</button>
+      </div>
+    </div>
+
+    <div class="category-box">
+      <span>분류:</span> <a href="index.html">던전 앤 스톤</a> | <a href="numbers.html">넘버스</a> | <a href="#">아이템</a>
+    </div>
+
+    <div class="toc" id="tocBox">
+      <div class="toc-header" onclick="toggleToc()">
+        <span>목차</span>
+        <span id="tocArrow">⌄</span>
+      </div>
+      <ul id="tocList">
+        <li><a href="#s-1">1.</a> 개요</li>
+        <li><a href="#s-2">2.</a> 넘버스 목록</li>
+      </ul>
+    </div>
+
+    <h2 id="s-1">
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
+      <a href="#" class="edit-link">[편집]</a>
+    </h2>
+    <p><strong>던전 앤 스톤</strong>에 등장하는 특수 아이템군인 <strong>넘버스</strong>의 정보를 정리한 문서이다.</p>
+
+    <h2 id="s-2">
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 목록</span>
+      <a href="#" class="edit-link">[편집]</a>
+    </h2>
+    <div class="stub-box">
+      <span style="font-size: 20px;">📝</span>
+      <div>
+        <strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br>
+        <span style="color: var(--text-muted); font-size: 13px;">이곳에 넘버스 번호별 명칭, 획득 조건, 고유 능력을 작성해 주세요.</span>
+      </div>
+    </div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="widget">
+      <div class="widget-title"><span>🕒 최근 변경</span> <span>›</span></div>
+      <ul class="widget-list">
+        <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">방금 전</span></li>
+        <li><a href="index.html">던전 앤 스톤</a> <span class="time">1분 전</span></li>
+        <li><a href="#">던전 앤 스톤/등장인물</a> <span class="time">2분 전</span></li>
+        <li><a href="#">정수 시스템</a> <span class="time">4분 전</span></li>
+        <li><a href="#">미궁 계층표</a> <span class="time">7분 전</span></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<footer>
+  겜바바 팬위키 | 본 페이지는 팬메이드 위키 템플릿입니다.
+</footer>
+
+<div class="floating-nav">
+  <button onclick="document.getElementById('tocBox').scrollIntoView({behavior: 'smooth'})" title="목차로 이동">☰</button>
+  <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="맨 위로">↑</button>
+  <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="맨 아래로">↓</button>
+</div>
+
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+    const icon = document.getElementById('themeIcon');
+    icon.textContent = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+  }
+
+  function toggleToc() {
+    const list = document.getElementById('tocList');
+    const arrow = document.getElementById('tocArrow');
+    if (list.style.display === 'none') {
+      list.style.display = 'block';
+      arrow.textContent = '⌄';
+    } else {
+      list.style.display = 'none';
+      arrow.textContent = '›';
+    }
+  }
+</script>
+</body>
+</html>
