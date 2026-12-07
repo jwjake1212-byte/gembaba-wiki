@@ -164,7 +164,13 @@
   .card-slot {
     font-size: 13px;
     color: #9ba5a8;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
+  }
+  .card-item-level {
+    font-size: 14px;
+    font-weight: 700;
+    color: #6cc2f5;
+    margin-bottom: 4px;
   }
   .card-meta-line {
     font-size: 13.5px;
@@ -182,10 +188,16 @@
     color: #e86b6b;
     margin-bottom: 6px;
   }
+  .card-req {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #b4bec2;
+    margin-bottom: 6px;
+  }
   .card-weapon-tags {
     font-size: 13px;
     color: #aeb8bc;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
 
   .card-stats {
@@ -342,7 +354,7 @@
     <div class="doc-top">
       <div class="doc-title-area">
         <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
-        <div class="doc-meta">최근 수정 시각: 2026-12-07 17:15:00</div>
+        <div class="doc-meta">최근 수정 시각: 2026-12-07 17:20:00</div>
       </div>
       <div class="btn-group">
         <button onclick="location.href='index.html'">← 본문으로</button>
@@ -371,7 +383,7 @@
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
       <a href="#" class="edit-link">[편집]</a>
     </h2>
-    <p><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스(Numbers)</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 기본적으로 파괴되지 않는 특성을 가진다.</p>
+    <p><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부턴 기본적으로 파괴되지 않는 특성을 가진다.</p>
 
     <h2 id="s-2">
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 도감</span>
@@ -379,11 +391,12 @@
     </h2>
 
     <div class="filter-toolbar">
-      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 588), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 20), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
       <div class="filter-pills" id="slotFilterPills">
         <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
         <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
-        <button class="pill-btn" data-slot="방어구" onclick="setSlotFilter('방어구', this)">방어구</button>
+        <button class="pill-btn" data-slot="투구" onclick="setSlotFilter('투구', this)">투구</button>
+        <button class="pill-btn" data-slot="갑옷" onclick="setSlotFilter('갑옷', this)">갑옷</button>
         <button class="pill-btn" data-slot="신발" onclick="setSlotFilter('신발', this)">신발</button>
         <button class="pill-btn" data-slot="팔목" onclick="setSlotFilter('팔목', this)">팔목</button>
         <button class="pill-btn" data-slot="허리띠" onclick="setSlotFilter('허리띠', this)">허리띠</button>
@@ -443,6 +456,28 @@
       source: "5층 대마경에서 밀라로든을 잡으면 확률적으로 드랍한다고는 하지만 확실하지 않은 정보입니다."
     },
     {
+      no: "20",
+      name: "왕관 없는 왕의 투구",
+      slot: "투구",
+      itemLevel: "아이템 레벨 260",
+      tier: "더블 넘버스",
+      indestructible: true,
+      req: "바바리안 전용",
+      stats: [
+        "물리내성 +45",
+        "골강도 +30",
+        "항마력 +20"
+      ],
+      lore: "번호가 두 자리뿐인 보구. 왕관 대신 이 투구를 썼다는 어느 부족장의 유품. 무릎이 꺾이는 순간 터져 나온 일갈에 적들이 얼어붙었다고 한다.",
+      effects: [
+        "· 받는 모든 피해 8% 감소",
+        "· [일갈] 생명력이 40% 아래로 떨어지면 둘레 6m의 적을 2초 동안 굳힌다 (보스급은 절반 · 대기 60초)",
+        "· [일갈] 뒤 8초 동안 받는 모든 피해 30% 감소"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "177",
       name: "하늘 계단의 귀걸이",
       slot: "귀걸이",
@@ -453,6 +488,42 @@
       effects: [],
       condition: "",
       source: "4층 천공의 탑에서 77층까지 올라간 뒤, 77번 점프하시면 획득할 수 있습니다."
+    },
+    {
+      no: "302",
+      name: "둘째 맹세 — 검의 반지",
+      slot: "반지",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [
+        "근력 +10",
+        "명중률 +15"
+      ],
+      lore: "트리플 넘버스. '세 맹세' 가운데 둘째. 함께 싸우는 자의 칼끝을 벼린다.",
+      effects: [
+        "· 결속 동료가 주는 피해 12% 증가",
+        "· [세트] 셋째 맹세 — 귀환의 귀걸이와 함께 끼면 — 주는 모든 피해 5% 증가"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "303",
+      name: "셋째 맹세 — 귀환의 귀걸이",
+      slot: "귀걸이",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [
+        "지구력 +15",
+        "자연재생력 +10"
+      ],
+      lore: "트리플 넘버스. '세 맹세' 가운데 셋째. 모두 함께 돌아가겠다는 맹세.",
+      effects: [
+        "· 결속 동료가 둘 넘게 곁에 있으면 생명력이 초당 0.4% 찬다",
+        "· [세트] 첫째 맹세 — 방패의 목걸이와 함께 끼면 — 정수 액티브 스킬 대기시간 8% 감소"
+      ],
+      condition: "",
+      source: "획득처 미상"
     },
     {
       no: "512",
@@ -503,6 +574,41 @@
         "· 「근력 수치가 40% 증가합니다.」",
         "· 「민첩성 수치가 80% 감소합니다.」"
       ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "981",
+      name: "반딧불 반지",
+      slot: "반지",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [
+        "시각 +15",
+        "후각 +10"
+      ],
+      lore: "트리플 넘버스. 숨겨진 것을 찾으면 반딧불처럼 깜빡인다는 반지.",
+      effects: [
+        "· 쓰러뜨린 적이 때때로 마석을 하나 더 떨군다"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "2578",
+      name: "하늘갑주",
+      slot: "갑옷",
+      itemLevel: "아이템 레벨 240",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      warning: "바바리안 전용 · 쓸 수 없음",
+      stats: [
+        "물리내성 +165",
+        "골강도 +30",
+        "항마력 +25"
+      ],
+      lore: "스탯이나 재생을 올려 주지는 않지만, 방어력 하나만큼은 상위권에 속하는 갑옷. '구명 조끼'라고도 부른다.",
+      effects: [],
       condition: "",
       source: "획득처 미상"
     },
@@ -596,6 +702,24 @@
       source: "칠흑의 강어귀에 스폰되는 갈대숨 늪도롱뇽을 처치하면 확률적으로 드랍합니다."
     },
     {
+      no: "4241",
+      name: "폭풍 추적자 에이다의 귀걸이",
+      slot: "귀걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "번개내성 +10"
+      ],
+      lore: "평생 폭풍을 쫓아다녔다는 에이다의 세 가지 유품 중 하나. 천둥이 치기 전에 먼저 운다.",
+      effects: [
+        "· 번개 피해 12% 증가",
+        "· 에이다의 유품 둘: 일격이 때때로 벼락을 부른다 (그 일격의 40%)",
+        "· 에이다의 유품 셋: 벼락이 더 자주 떨어지고, 떨어질 때마다 2초 동안 이동 속도 20% 증가"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "4471",
       name: "머미의 수의",
       slot: "허리띠",
@@ -657,6 +781,48 @@
       source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다."
     },
     {
+      no: "5683",
+      name: "마탑 사서 오벨의 책갈피",
+      slot: "반지",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      warning: "인간(마법사) 전용 · 쓸 수 없음",
+      stats: [
+        "마력 +10"
+      ],
+      lore: "마탑 서고의 모든 금서를 한 번씩은 펼쳐 봤다는 사서 오벨의 책갈피. 주인의 학파를 알아본다.",
+      effects: [
+        "· 주문 · 스킬 피해 8% 증가 · 적을 쓰러뜨리면 마력 2% 회복",
+        "· 학파의 결: 알테미온 — 번개 · 냉기 주문 피해가 10% 더 증가 / 렝만 — 주문에 맞은 적의 회복이 3초 동안 줄어든다 / 스페리스 — 주문이 때때로 마력을 3%만큼 돌려준다 / 파멸학자 — 화염 주문 피해가 10% 더 증가"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "5991",
+      name: "독사의 송곳니",
+      slot: "무기",
+      subSlot: "아이템 레벨 300",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      warning: "수인 전용 · 쓸 수 없음",
+      stats: [
+        "무기 공격력 72"
+      ],
+      weaponTags: "휘두르기 아주 느림 · 짧다 · 거의 밀지 않는다",
+      extraStats: [
+        "민첩성 +30",
+        "절삭력 +30"
+      ],
+      lore: "사용 효과는 없지만 코어 아이템으로 꼽히는 쌍검.",
+      effects: [
+        "· 근접 일격이 방어(물리내성)를 35% 꿰뚫는다 — 관통력 보너스",
+        "· 캐릭터가 입힌 중독 피해 2배"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "6111",
       name: "운명 추적자",
       slot: "반지",
@@ -701,6 +867,40 @@
       ],
       condition: "",
       source: "3층 마녀의 숲에서 나오는 카니바로를 잡으면 확률적으로 드랍합니다."
+    },
+    {
+      no: "6831",
+      name: "세 번째 토끼발",
+      slot: "허리띠",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "유연성 +10"
+      ],
+      lore: "행운의 토끼발은 늘 세 번째 것이 진짜라고들 한다. 앞의 두 개를 가졌던 사람들은 이야기를 남기지 못했다.",
+      effects: [
+        "· 살아남은 일격으로 생명력이 15% 아래로 떨어지면 생명력 20% 회복 · 2초 동안 받는 피해 50% 감소 (숨 고르기 5분)",
+        "· 죽음 그 자체를 막지는 못한다"
+      ],
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "7319",
+      name: "떠버리 시인 로엘의 깃펜",
+      slot: "귀걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "정신력 +10"
+      ],
+      lore: "원정대를 따라다니며 영웅담을 지어 팔던 시인 로엘의 깃펜. 주인이 싸우면 저절로 움직인다.",
+      effects: [
+        "· 적을 쓰러뜨린 뒤 8초 안에 또 쓰러뜨릴 때마다 주는 피해 2.5% 증가 (최대 8겹)",
+        "· 5겹째에는 깃펜이 영웅담 한 줄을 끄적인다"
+      ],
+      condition: "",
+      source: "획득처 미상"
     },
     {
       no: "7777",
@@ -751,9 +951,10 @@
       const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot);
       const activeText = item.active ? `${item.active.name} ${item.active.desc}` : "";
       const searchableText = [
-        item.no, item.name, item.slot, item.subSlot || "", item.tier,
-        item.warning || "", item.weaponTags || "",
-        (item.stats || []).join(" "), item.lore, activeText,
+        item.no, item.name, item.slot, item.subSlot || "", item.itemLevel || "", item.tier,
+        item.warning || "", item.req || "", item.weaponTags || "",
+        (item.stats || []).join(" "), (item.extraStats || []).join(" "),
+        item.lore, activeText,
         (item.effects || []).join(" "), item.subnote || "", item.condition, item.source
       ].join(" ").toLowerCase();
       const matchQuery = !query || searchableText.includes(query);
@@ -777,10 +978,15 @@
       card.className = 'ingame-card';
 
       const slotDisplay = item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot;
+      const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : '';
       const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
+      const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : '';
       const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
       const statsHtml = (item.stats && item.stats.length > 0)
         ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>`
+        : '';
+      const extraStatsHtml = (item.extraStats && item.extraStats.length > 0)
+        ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join('')}</ul>`
         : '';
       const activeHtml = item.active
         ? `<div class="card-active"><span class="active-name">${item.active.name}</span> ${item.active.desc} <span class="active-cool">${item.active.cool}</span></div>`
@@ -795,12 +1001,15 @@
       card.innerHTML = `
         <div class="card-title">No. ${item.no} ${item.name}</div>
         <div class="card-slot">${slotDisplay}</div>
+        ${itemLevelHtml}
         <div class="card-meta-line">
           <span class="meta-gold">No. ${item.no} · ${item.tier}</span>${indestructibleHtml}
         </div>
         ${warningHtml}
+        ${reqHtml}
         ${statsHtml}
         ${weaponTagsHtml}
+        ${extraStatsHtml}
         <div class="card-lore">${item.lore}</div>
         ${activeHtml}
         ${effectsHtml}
