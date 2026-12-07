@@ -91,6 +91,26 @@
 
   .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
 
+  /* 나무위키 '상세 내용' 한 줄 안내 스타일 */
+  .main-article-ref {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 18px;
+    font-size: 14.5px;
+    color: var(--text-main);
+  }
+  .ref-badge-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background-color: #00a473;
+    flex-shrink: 0;
+  }
+
   .footnote-ref { font-size: 12px; vertical-align: super; color: var(--accent-color); cursor: pointer; transition: color 0.15s ease; padding: 0 2px; }
   .footnote-ref:hover { color: var(--accent-hover); text-decoration: underline; }
 
@@ -244,7 +264,7 @@
         <ul id="tocList">
           <li><a href="#s-1">1.</a> 개요</li>
           <li><a href="#s-2">2.</a> 정수 정보</li>
-          <li><a href="numbers.html">3. 넘버스 정보 ↗</a></li>
+          <li><a href="#s-3">3.</a> 넘버스 정보</li>
           <li><a href="#s-4">4.</a> 등장인물 및 종족</li>
         </ul>
       </div>
@@ -276,15 +296,20 @@
     </div>
 
     <h2 id="s-3">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="numbers.html">3. 넘버스 정보</a></span>
-      <a href="numbers.html" class="edit-link">[문서 이동 ↗]</a>
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-3">3.</a> 넘버스 정보</span>
+      <a href="#" class="edit-link">[편집]</a>
     </h2>
-    <div class="stub-box">
-      <span style="font-size: 20px;">📄</span>
-      <div>
-        <strong style="color: var(--text-title);">자세한 내용은 <a href="numbers.html">던전 앤 스톤/넘버스 정보</a> 문서를 참고하십시오.</strong><br>
-        <span style="color: var(--text-muted); font-size: 13px;">상단 제목 또는 링크를 클릭하면 넘버스 정보 전용 페이지로 이동합니다.</span>
-      </div>
+    <div class="main-article-ref">
+      <span class="ref-badge-icon" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/>
+          <line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span>자세한 내용은 <a href="numbers.html">던전 앤 스톤/넘버스 정보</a> 문서를 참고하십시오.</span>
     </div>
 
     <h2 id="s-4">
