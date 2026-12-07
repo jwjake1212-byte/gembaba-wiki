@@ -24,77 +24,78 @@
     --popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
-  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; }
+  html, body { overflow-x: hidden; width: 100%; }
+  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; word-break: keep-all; overflow-wrap: break-word; }
 
   a { color: var(--accent-color); text-decoration: none; transition: color 0.15s ease; }
   a:hover { color: var(--accent-hover); text-decoration: underline; }
 
-  header { background-color: var(--header-bg); color: #fff; padding: 0 20px; height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
-  .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; }
-  .nav-left { display: flex; align-items: center; gap: 22px; font-weight: bold; font-size: 14px; }
-  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; }
+  header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
+  .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
   .logo:hover { color: #f0f0f0; text-decoration: none; }
-  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; }
-  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; transition: background 0.15s ease; }
+  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; transition: background 0.15s ease; white-space: nowrap; }
   .logo:hover .logo-sub { background: var(--accent-hover); }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
 
-  .nav-item { cursor: pointer; opacity: 0.9; transition: color 0.15s ease; }
+  .nav-item { cursor: pointer; opacity: 0.9; transition: color 0.15s ease; white-space: nowrap; }
   .nav-item:hover { opacity: 1; color: var(--accent-color); }
   body.light-mode .nav-item:hover { color: #e0f2f1; }
 
-  .nav-right { display: flex; align-items: center; gap: 8px; }
-  .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; }
+  .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
   .random-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
-  .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 10px; display: flex; align-items: center; }
+  .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 8px; display: flex; align-items: center; }
   .search-box:focus-within { border-color: var(--accent-color); }
-  .search-box input { border: none; outline: none; font-size: 13px; width: 165px; background: transparent; color: var(--text-main); }
-  .search-box button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 4px; }
+  .search-box input { border: none; outline: none; font-size: 13px; width: 155px; background: transparent; color: var(--text-main); }
+  .search-box button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 4px; flex-shrink: 0; }
   .search-box button:hover { color: var(--accent-color); }
-  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 7px; border-radius: var(--radius-sm); }
+  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 6px; border-radius: var(--radius-sm); flex-shrink: 0; }
   .icon-btn:hover { background: rgba(255,255,255,0.12); }
 
   .container { max-width: 1200px; margin: 16px auto; display: flex; gap: 16px; padding: 0 15px; }
   .main-content { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px 30px; min-width: 0; }
   .sidebar { width: 280px; flex-shrink: 0; }
 
-  .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .doc-title-area { min-width: 0; }
   .doc-title-area .doc-title { font-size: 32px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
   .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .btn-group { display: flex; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
-  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 12px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 5px; }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
+  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .btn-group button:last-child { border-right: none; }
   .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
   .star-count { font-size: 11px; color: var(--text-muted); background: var(--hover-bg); padding: 1px 6px; border-radius: 10px; }
 
-  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; }
+  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
 
   .toc-media-wrapper { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 30px; flex-wrap: wrap; }
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 210px; font-size: 14px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 3px 0; }
+  .toc li { margin: 4px 0; }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
   .media-screen { position: relative; height: 210px; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; overflow: hidden; }
   .media-caption { padding: 8px 12px; text-align: center; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border-box); background: var(--bg-card); }
 
-  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
-  h2 .sec-title { display: flex; align-items: center; gap: 8px; }
-  h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; }
-  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); }
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; }
   .edit-link:hover { color: var(--accent-hover); }
   p { margin-bottom: 12px; }
   del { color: #777; }
 
-  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: center; gap: 12px; font-size: 14px; }
+  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
 
-  /* 나무위키 '상세 내용' 한 줄 안내 스타일 */
   .main-article-ref {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
     margin: 10px 0 18px;
     font-size: 14.5px;
@@ -109,6 +110,7 @@
     border-radius: 50%;
     background-color: #00a473;
     flex-shrink: 0;
+    margin-top: 2px;
   }
 
   .footnote-ref { font-size: 12px; vertical-align: super; color: var(--accent-color); cursor: pointer; transition: color 0.15s ease; padding: 0 2px; }
@@ -172,14 +174,14 @@
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
   .widget-list { list-style: none; }
-  .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; }
+  .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .widget-list li:last-child { border-bottom: none; }
-  .time { color: var(--text-muted); font-size: 11px; }
+  .time { color: var(--text-muted); font-size: 11px; white-space: nowrap; flex-shrink: 0; }
 
   .realtime-widget { position: relative; }
   .realtime-ticker { height: 36px; overflow: hidden; position: relative; padding: 0 15px; cursor: pointer; }
   .realtime-track { display: block; margin-top: 0px; }
-  .realtime-slide { height: 36px; display: flex; align-items: center; justify-content: flex-start; font-size: 13.5px; text-align: left; }
+  .realtime-slide { height: 36px; display: flex; align-items: center; justify-content: flex-start; font-size: 13.5px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .realtime-dropdown { display: none; list-style: none; margin: 0; padding: 0; background: var(--bg-card); }
   .realtime-dropdown li { height: 36px; padding: 0 15px; border-bottom: 1px solid var(--border-color); font-size: 13.5px; display: flex; align-items: center; justify-content: flex-start; text-align: left; }
   .realtime-dropdown li:last-child { border-bottom: none; }
@@ -187,17 +189,37 @@
   .realtime-widget:hover .realtime-ticker { display: none; }
   .realtime-widget:hover .realtime-dropdown { display: block; }
 
-  .floating-nav { position: fixed; right: 20px; bottom: 20px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; }
-  .floating-nav button { width: 38px; height: 38px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .floating-nav { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; opacity: 0.92; }
+  .floating-nav button { width: 36px; height: 36px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .floating-nav button:last-child { border-bottom: none; }
   .floating-nav button:hover { background: var(--hover-bg); color: var(--accent-color); }
 
-  footer { max-width: 1200px; margin: 20px auto 50px; padding: 0 15px; font-size: 12px; color: var(--text-muted); text-align: center; }
+  footer { max-width: 1200px; margin: 20px auto 60px; padding: 0 15px; font-size: 12px; color: var(--text-muted); text-align: center; }
 
+  /* 모바일 전용 최적화 스타일 */
   @media (max-width: 850px) {
-    .container { flex-direction: column; }
+    header { padding: 8px 12px; height: auto; }
+    .header-inner { flex-wrap: wrap; gap: 8px; }
+    .nav-left { width: 100%; justify-content: space-between; gap: 10px; }
+    .nav-item { font-size: 13px; }
+    .nav-right { width: 100%; justify-content: space-between; }
+    .search-box { flex: 1; min-width: 0; }
+    .search-box input { width: 100%; min-width: 0; }
+
+    .container { flex-direction: column; margin: 10px auto; padding: 0 10px; gap: 12px; }
+    .main-content { padding: 18px 16px; }
     .sidebar { width: 100%; }
-    .media-box { width: 100%; }
+
+    .doc-title-area .doc-title { font-size: 24px; }
+    .btn-group { width: 100%; }
+    .btn-group button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
+
+    .toc-media-wrapper { flex-direction: column; gap: 16px; margin-bottom: 22px; }
+    .toc { width: 100%; min-width: 0; }
+    .media-box { width: 100%; margin-left: 0; }
+    .media-screen { height: 170px; }
+
+    h2 { font-size: 19px; margin: 24px 0 12px; }
     #footnote-popup { max-width: calc(100vw - 24px); }
   }
 </style>
@@ -208,7 +230,7 @@
   <div class="header-inner">
     <div class="nav-left">
       <a href="index.html" class="logo">
-        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
           <path d="M8 22C8 15 13 10 20 10C23 10 25 11.5 25 14C25 16.5 22.5 18 19.5 18C16 18 14 15.5 14 12.5C14 9 17 6 21 6" stroke="white" stroke-width="2.8" stroke-linecap="round"/>
           <circle cx="8" cy="22" r="3" fill="white"/>
           <circle cx="21" cy="6" r="2.8" fill="white"/>
@@ -288,7 +310,7 @@
       <a href="#" class="edit-link">[편집]</a>
     </h2>
     <div class="stub-box">
-      <span style="font-size: 20px;">📝</span>
+      <span style="font-size: 20px; flex-shrink: 0;">📝</span>
       <div>
         <strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br>
         <span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="#">이 문단의 내용</a>을 채워주실 수 있습니다.</span>
@@ -317,7 +339,7 @@
       <a href="#" class="edit-link">[편집]</a>
     </h2>
     <div class="stub-box">
-      <span style="font-size: 20px;">📝</span>
+      <span style="font-size: 20px; flex-shrink: 0;">📝</span>
       <div>
         <strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br>
         <span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="#">이 문단의 내용</a>을 채워주실 수 있습니다.</span>
