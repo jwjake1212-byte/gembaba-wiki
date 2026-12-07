@@ -176,6 +176,18 @@
   .meta-gold { color: #e8be6b; }
   .meta-indestructible { color: #c7cdd1; }
 
+  .card-warning {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #e86b6b;
+    margin-bottom: 6px;
+  }
+  .card-weapon-tags {
+    font-size: 13px;
+    color: #aeb8bc;
+    margin-bottom: 8px;
+  }
+
   .card-stats {
     list-style: none;
     margin: 0 0 8px 0;
@@ -330,7 +342,7 @@
     <div class="doc-top">
       <div class="doc-title-area">
         <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
-        <div class="doc-meta">최근 수정 시각: 2026-12-07 17:10:00</div>
+        <div class="doc-meta">최근 수정 시각: 2026-12-07 17:15:00</div>
       </div>
       <div class="btn-group">
         <button onclick="location.href='index.html'">← 본문으로</button>
@@ -359,7 +371,7 @@
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
       <a href="#" class="edit-link">[편집]</a>
     </h2>
-    <p><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스(Numbers)</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 기본적으로 파괴되지 않는 특성을 가진다.</p>
+    <p><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스(Numbers)</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 기본적으로 파괴되지 않는 특성을 가진다.</p>
 
     <h2 id="s-2">
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 도감</span>
@@ -367,16 +379,18 @@
     </h2>
 
     <div class="filter-toolbar">
-      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 512), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 588), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
       <div class="filter-pills" id="slotFilterPills">
         <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
         <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
         <button class="pill-btn" data-slot="방어구" onclick="setSlotFilter('방어구', this)">방어구</button>
+        <button class="pill-btn" data-slot="신발" onclick="setSlotFilter('신발', this)">신발</button>
         <button class="pill-btn" data-slot="팔목" onclick="setSlotFilter('팔목', this)">팔목</button>
         <button class="pill-btn" data-slot="허리띠" onclick="setSlotFilter('허리띠', this)">허리띠</button>
         <button class="pill-btn" data-slot="목걸이" onclick="setSlotFilter('목걸이', this)">목걸이</button>
         <button class="pill-btn" data-slot="귀걸이" onclick="setSlotFilter('귀걸이', this)">귀걸이</button>
         <button class="pill-btn" data-slot="반지" onclick="setSlotFilter('반지', this)">반지</button>
+        <button class="pill-btn" data-slot="도구" onclick="setSlotFilter('도구', this)">도구</button>
       </div>
     </div>
 
@@ -412,6 +426,35 @@
 <script>
   const numbersData = [
     {
+      no: "???",
+      name: "허공을 딛는 장화",
+      slot: "신발",
+      tier: "시크릿 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "어느 목록에도 번호가 없는 장화. 발목의 바람 깃이 허공을 붙잡는다.",
+      active: {
+        name: "(A) 허공 걸음",
+        desc: "바라보는 쪽으로 허공을 딛고 단숨에 건너뛴다. 벽 · 바위 · 나무 · 낭떠러지가 길을 막으면 발이 떨어지지 않는다.",
+        cool: "(쿨 1초 · 영혼력 2)"
+      },
+      effects: [],
+      condition: "",
+      source: "5층 대마경에서 밀라로든을 잡으면 확률적으로 드랍한다고는 하지만 확실하지 않은 정보입니다."
+    },
+    {
+      no: "177",
+      name: "하늘 계단의 귀걸이",
+      slot: "귀걸이",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "하늘로 이어진 계단을 본뜬 귀걸이. 바닥에 퍼지는 장판형 범위 공격에 받는 피해가 30% 줄어든다.",
+      effects: [],
+      condition: "",
+      source: "4층 천공의 탑에서 77층까지 올라간 뒤, 77번 점프하시면 획득할 수 있습니다."
+    },
+    {
       no: "512",
       name: "세르벤의 빌린 숨",
       slot: "반지",
@@ -423,6 +466,45 @@
       subnote: "한 번 쓰면 숨은 돌아오지 않는다.",
       condition: "",
       source: "5층 대마경 지옥불 협곡에 있는 클랜이 점거 중인 거울에서 나오는 이스톨토스를 처치하면 확률적으로 드랍합니다."
+    },
+    {
+      no: "588",
+      name: "심판관의 저울",
+      slot: "목걸이",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      stats: [
+        "정신력 +15",
+        "신성내성 +15"
+      ],
+      lore: "트리플 넘버스. 기울어진 쪽을 끝내 떨어뜨린다는 심판관의 저울 목걸이.",
+      effects: [
+        "· 생명력이 8% 이하인 적(보스급 제외)을 치면 숨통을 끊는다",
+        "· 생명력이 30% 이하인 적에게 주는 피해 15% 증가"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "3층 균열 백색신전 보스를 처치하면 확률적으로 드랍합니다."
+    },
+    {
+      no: "687",
+      name: "공성 살육자",
+      slot: "무기",
+      subSlot: "아이템 레벨 400",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      warning: "바바리안 전용 · 쓸 수 없음",
+      stats: [
+        "무기 공격력 95"
+      ],
+      weaponTags: "휘두르기 느림 · 길다 · 밀어낸다",
+      lore: "트리플 넘버스. 팔아도 좋고, 바꿔 드는 무기로 써도 좋을 귀한 철퇴. 성벽을 부수려고 만든 듯 무겁다.",
+      effects: [
+        "· 「근력 수치가 40% 증가합니다.」",
+        "· 「민첩성 수치가 80% 감소합니다.」"
+      ],
+      condition: "",
+      source: "획득처 미상"
     },
     {
       no: "2764",
@@ -441,6 +523,19 @@
       source: "4층 균열 황금 유적 보스를 처치한 뒤 왼쪽 방으로 이동해 중앙쪽 철창을 선택하면 획득할 수 있습니다."
     },
     {
+      no: "2988",
+      name: "수호병단의 징표",
+      slot: "귀걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "별다른 능력치나 사용 효과는 없지만, 착용 시 방패에 충격 흡수 옵션을 50% 붙여 준다. (방패로 막을 때 받는 피해가 절반이 되고, 무거운 일격에도 밀려나지 않는다)",
+      effects: [],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "3112",
       name: "수호자의 팔목 보호대",
       slot: "팔목",
@@ -456,6 +551,49 @@
       effects: [],
       condition: "",
       source: "1층 균열 핏빛 성채 보스방 입구에 있는 가고일 석상 두 개를 부수면, 보스방 왼쪽 위 상자에서 드랍됩니다."
+    },
+    {
+      no: "3150",
+      name: "룩베르타의 비둘기 장화",
+      slot: "신발",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "3천 번대 넘버스 아이템. 비전투 시에만 쓸 수 있다는 제약이 있지만, 미궁에서 아주 유용하다.",
+      effects: [
+        "· 착용자가 3초 동안 싸우지 않으면(치기 · 맞기 · 휘두르기 · 시전) 지면에서 살짝 떠올라 이동 속도가 1.8배가 된다",
+        "· 그동안 영혼력이 조금씩 든다 · 싸움에 끼어드는 순간 풀린다",
+        "· 배 위 · 물속 · 탈것 위에서는 듣지 않는다"
+      ],
+      condition: "",
+      source: "클랜 상점에서 판매하는 건 7일 기간제지만, 황혼의 비탈길에 스폰되는 황혼 늑대를 처치하면 낮은 확률로 영구제를 드랍합니다."
+    },
+    {
+      no: "3819",
+      name: "문지기의 수수께끼",
+      slot: "목걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "작은 금속 얼굴이 매달린 목걸이. 가끔 혼잣말을 한다.",
+      effects: [
+        "[구역질] 지속 시간 절반.",
+        "얼음 폭풍이 오기 30초 전에 미리 알려 준다."
+      ],
+      condition: "효과는 7층 아이스록 안에서만 나타난다.",
+      source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다."
+    },
+    {
+      no: "3873",
+      name: "항해사의 나침반",
+      slot: "목걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "어느 항해사가 목에 걸고 다녔다는 놋쇠 나침반. 바늘은 늘 물길이 트인 쪽을 가리킨다고 한다. 이것을 걸고 직접 키를 잡으면 배가 15% 더 빠르게 나아간다.",
+      effects: [],
+      condition: "",
+      source: "칠흑의 강어귀에 스폰되는 갈대숨 늪도롱뇽을 처치하면 확률적으로 드랍합니다."
     },
     {
       no: "4471",
@@ -563,6 +701,35 @@
       ],
       condition: "",
       source: "3층 마녀의 숲에서 나오는 카니바로를 잡으면 확률적으로 드랍합니다."
+    },
+    {
+      no: "7777",
+      name: "가르파스의 목걸이",
+      slot: "도구",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "보석 안에 무언가가 일렁인다. 마석을 바치면 무언가를 만든다.",
+      effects: [],
+      condition: "",
+      source: "황도 카르논 왼쪽에 문이 열린 곳으로 들어가, 안에 있는 기사와 대련해 승리하면 획득할 수 있습니다. 또한 5층 균열에서 확률적으로 드랍합니다."
+    },
+    {
+      no: "8820",
+      name: "철벽",
+      slot: "신발",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [],
+      lore: "사용 시 3초간 물리 내성 및 항마력이 2배 상승한다.",
+      active: {
+        name: "(A) 철벽",
+        desc: "사용 시 3초간 물리 내성 및 항마력이 2배 상승합니다.",
+        cool: "(쿨 60초)"
+      },
+      effects: [],
+      condition: "",
+      source: "원래 잡화 상점에서 팔았었지만 한정 수량이 정해져 있어 지금은 판매하지 않으며, 탐험가들의 누적 사망 수가 쌓여야만 다시 판매될 것으로 추측됩니다."
     }
   ];
 
@@ -584,7 +751,8 @@
       const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot);
       const activeText = item.active ? `${item.active.name} ${item.active.desc}` : "";
       const searchableText = [
-        item.no, item.name, item.slot, item.tier,
+        item.no, item.name, item.slot, item.subSlot || "", item.tier,
+        item.warning || "", item.weaponTags || "",
         (item.stats || []).join(" "), item.lore, activeText,
         (item.effects || []).join(" "), item.subnote || "", item.condition, item.source
       ].join(" ").toLowerCase();
@@ -592,7 +760,14 @@
       return matchSlot && matchQuery;
     });
 
-    filtered.sort((a, b) => parseInt(a.no, 10) - parseInt(b.no, 10));
+    filtered.sort((a, b) => {
+      const numA = parseInt(a.no, 10);
+      const numB = parseInt(b.no, 10);
+      if (isNaN(numA) && isNaN(numB)) return 0;
+      if (isNaN(numA)) return -1;
+      if (isNaN(numB)) return 1;
+      return numA - numB;
+    });
 
     countEl.textContent = `검색 결과: 총 ${filtered.length}개의 넘버스 아이템`;
     grid.innerHTML = "";
@@ -601,6 +776,9 @@
       const card = document.createElement('div');
       card.className = 'ingame-card';
 
+      const slotDisplay = item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot;
+      const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
+      const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
       const statsHtml = (item.stats && item.stats.length > 0)
         ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>`
         : '';
@@ -616,11 +794,13 @@
 
       card.innerHTML = `
         <div class="card-title">No. ${item.no} ${item.name}</div>
-        <div class="card-slot">${item.slot}</div>
+        <div class="card-slot">${slotDisplay}</div>
         <div class="card-meta-line">
           <span class="meta-gold">No. ${item.no} · ${item.tier}</span>${indestructibleHtml}
         </div>
+        ${warningHtml}
         ${statsHtml}
+        ${weaponTagsHtml}
         <div class="card-lore">${item.lore}</div>
         ${activeHtml}
         ${effectsHtml}
