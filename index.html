@@ -33,7 +33,7 @@
 
   header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
   .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .nav-left { display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
   .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
   .logo:hover { color: #f0f0f0; text-decoration: none; }
   .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
@@ -41,9 +41,23 @@
   .logo:hover .logo-sub { background: var(--accent-hover); }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
 
-  .nav-item { cursor: pointer; opacity: 0.9; transition: color 0.15s ease; white-space: nowrap; }
+  .nav-item { cursor: pointer; opacity: 0.92; transition: color 0.15s ease; white-space: nowrap; }
   .nav-item:hover { opacity: 1; color: var(--accent-color); }
   body.light-mode .nav-item:hover { color: #e0f2f1; }
+
+  .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+  .nav-dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 160px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .nav-dropdown.open .nav-dropdown-menu { display: block; }
+  .nav-dropdown-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 14px; text-align: left; font-size: 13px; font-weight: normal; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-dropdown-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
 
   .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
@@ -64,11 +78,40 @@
   .doc-title-area { min-width: 0; }
   .doc-title-area .doc-title { font-size: 32px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
   .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
-  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .btn-group button:last-child { border-right: none; }
-  .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: visible; background: var(--bg-card); position: relative; }
+  .btn-group > button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .btn-group > button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .btn-group > button:last-child, .btn-group > .more-wrap > button { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .btn-group > button:hover, .more-btn:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .btn-group > button.active-edit { background: var(--hover-bg); color: var(--accent-color); font-weight: bold; }
   .star-count { font-size: 11px; color: var(--text-muted); background: var(--hover-bg); padding: 1px 6px; border-radius: 10px; }
+
+  .more-wrap { position: relative; display: flex; }
+  .more-btn { background: var(--bg-card); border: none; padding: 6px 10px; font-size: 13px; cursor: pointer; color: var(--text-main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .more-menu {
+    display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 155px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .more-wrap.open .more-menu { display: block; }
+  .more-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 13px; text-align: left; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .more-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  .edit-mode-bar {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--hover-bg); border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color);
+    border-radius: var(--radius-sm); padding: 9px 14px; margin-bottom: 18px; font-size: 13px;
+  }
+  body.edit-mode .edit-mode-bar { display: flex; }
+  .edit-mode-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .edit-only { display: none !important; }
+  body.edit-mode .edit-only { display: inline-flex !important; }
+  body.edit-mode .edit-only-block { display: block !important; }
+  .edit-only-block { display: none !important; }
 
   .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
@@ -80,26 +123,10 @@
   .toc li { margin: 6px 0; color: var(--text-main); font-weight: normal; display: flex; align-items: baseline; gap: 4px; }
   .toc li.toc-has-ref .toc-sec-link { color: var(--accent-color); font-weight: 600; }
   .toc li.toc-has-ref .toc-sec-link:hover { color: var(--accent-hover); text-decoration: underline; }
-  .toc .toc-num-link {
-    color: var(--accent-color);
-    font-weight: normal;
-    text-decoration: none;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .toc .toc-num-link:hover {
-    color: var(--accent-hover);
-    text-decoration: underline;
-  }
-  .toc .toc-sec-link {
-    color: inherit;
-    font-weight: normal;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .toc .toc-sec-link:hover {
-    text-decoration: underline;
-  }
+  .toc .toc-num-link { color: var(--accent-color); font-weight: normal; text-decoration: none; cursor: pointer; flex-shrink: 0; }
+  .toc .toc-num-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  .toc .toc-sec-link { color: inherit; font-weight: normal; text-decoration: none; cursor: pointer; }
+  .toc .toc-sec-link:hover { text-decoration: underline; }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
@@ -214,7 +241,7 @@
     .sidebar { width: 100%; }
     .doc-title-area .doc-title { font-size: 24px; }
     .btn-group { width: 100%; }
-    .btn-group button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
+    .btn-group > button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
     .toc-media-wrapper { flex-direction: column; gap: 16px; margin-bottom: 22px; }
     .toc { width: 100%; min-width: 0; }
     .media-box { width: 100%; margin-left: 0; }
@@ -241,12 +268,18 @@
         <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
-      <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
-      <span class="nav-item" onclick="openSectionEditor(null)">➕ 문단 추가</span>
-      <span class="nav-item" onclick="openQuickCreateDoc()">📄 새 문서</span>
+      <span class="nav-item" onclick="location.href='numbers.html'">⚔️ 넘버스 도감</span>
+      <div class="nav-dropdown" id="specialNavDropdown">
+        <span class="nav-item" onclick="toggleNavDropdown(event)">★ 특수 기능 ▾</span>
+        <div class="nav-dropdown-menu">
+          <button type="button" onclick="closeNavDropdown(); openQuickCreateDoc();">📄 새 문서 만들기</button>
+          <button type="button" onclick="closeNavDropdown(); toggleEditMode(true);">✎ 문서 편집 모드</button>
+          <button type="button" onclick="closeNavDropdown(); location.href='numbers.html';">🃏 넘버스 도감 이동</button>
+        </div>
+      </div>
     </div>
     <div class="nav-right">
-      <button class="random-btn" title="랜덤 문서">🔀</button>
+      <button class="random-btn" title="넘버스 도감으로 이동" onclick="location.href='numbers.html'">🔀</button>
       <div class="search-box">
         <input type="text" placeholder="여기에서 검색">
         <button title="검색">🔍</button>
@@ -268,9 +301,28 @@
       </div>
       <div class="btn-group">
         <button onclick="toggleStar()"><span id="starIcon" style="font-size: 14px; transition: color 0.15s;">☆</span> <span class="star-count" id="starCount">7</span></button>
-        <button onclick="openTitleEditor()">✎ 제목 변경</button>
-        <button onclick="openSectionEditor(null)">➕ 문단 추가</button>
+        <button id="editModeToggleBtn" onclick="toggleEditMode()">✎ 편집</button>
+        <button onclick="location.href='numbers.html'">💬 도감</button>
         <button onclick="openHistoryModal()">🕒 역사</button>
+        <div class="more-wrap" id="docMoreWrap">
+          <button type="button" class="more-btn" onclick="toggleDocMoreMenu(event)" title="더보기">⋮</button>
+          <div class="more-menu">
+            <button type="button" onclick="closeDocMoreMenu(); toggleEditMode(true);">✎ 편집 모드 켜기</button>
+            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();">🏷️ 문서 제목 변경</button>
+            <button type="button" onclick="closeDocMoreMenu(); openSectionEditor(null);">➕ 문단 추가</button>
+            <button type="button" onclick="closeDocMoreMenu(); openQuickCreateDoc();">📄 새 문서 만들기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="edit-mode-bar">
+      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단의 <code>[편집]</code>을 누르거나 새 문단을 추가할 수 있습니다.</span>
+      <div class="edit-mode-actions">
+        <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
+        <button type="button" class="tool-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
+        <button type="button" class="tool-btn" onclick="openQuickCreateDoc()">📄 새 문서</button>
+        <button type="button" class="tool-btn" onclick="toggleEditMode(false)">읽기 모드로 돌아가기</button>
       </div>
     </div>
 
@@ -304,7 +356,7 @@
     <div class="widget">
       <div class="widget-title">
         <span>📚 만들어진 새 문서 보기</span>
-        <a href="javascript:void(0)" onclick="openQuickCreateDoc()" style="font-size:12px;">+ 만들기</a>
+        <a href="javascript:void(0)" class="edit-only" onclick="openQuickCreateDoc()" style="font-size:12px;">+ 만들기</a>
       </div>
       <ul class="widget-list" id="createdDocsSidebarList">
         <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">도감</span></li>
@@ -479,6 +531,39 @@
 
 <script>
   const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+  function toggleEditMode(forceState) {
+    const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
+    document.body.classList.toggle("edit-mode", next);
+    const btn = document.getElementById("editModeToggleBtn");
+    if (btn) {
+      btn.classList.toggle("active-edit", next);
+      btn.innerHTML = next ? "✓ 편집 중" : "✎ 편집";
+    }
+  }
+
+  function toggleNavDropdown(e) {
+    e.stopPropagation();
+    closeDocMoreMenu();
+    document.getElementById("specialNavDropdown").classList.toggle("open");
+  }
+  function closeNavDropdown() {
+    const el = document.getElementById("specialNavDropdown");
+    if (el) el.classList.remove("open");
+  }
+  function toggleDocMoreMenu(e) {
+    e.stopPropagation();
+    closeNavDropdown();
+    document.getElementById("docMoreWrap").classList.toggle("open");
+  }
+  function closeDocMoreMenu() {
+    const el = document.getElementById("docMoreWrap");
+    if (el) el.classList.remove("open");
+  }
+  document.addEventListener("click", function() {
+    closeNavDropdown();
+    closeDocMoreMenu();
+  });
 
   function makeMainArticleRefHtml(url, label) {
     const safeUrl = url.replace(/"/g, "&quot;");
@@ -746,7 +831,7 @@
   }
 
   function renderStub(secId) {
-    return `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="openSectionEditor('${secId}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
+    return `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="toggleEditMode(true); openSectionEditor('${secId}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
   }
 
   function renderAllSections() {
@@ -790,7 +875,7 @@
       h2.id = anchorId;
       h2.innerHTML = `
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchorId}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
-        <span class="sec-actions">
+        <span class="sec-actions edit-only">
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
         </span>
       `;
