@@ -11,7 +11,6 @@
     --text-main: #dddddd; --text-title: #ffffff; --text-muted: #999999;
     --border-color: #33353a; --border-box: #44474e;
     --accent-color: #e69d35; --accent-hover: #c47f1d;
-    --toc-num-color: #ffd43b;
     --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
     --popup-bg: #1c1d1f; --popup-border: #44474e;
     --popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
@@ -21,7 +20,6 @@
     --text-main: #373a3c; --text-title: #111111; --text-muted: #777777;
     --border-color: #e1e8ed; --border-box: #d0d7de;
     --accent-color: #0275d8; --accent-hover: #0157a3;
-    --toc-num-color: #0275d8;
     --hover-bg: #f4f5f7;
     --popup-bg: #ffffff; --popup-border: #d0d7de;
     --popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
@@ -63,17 +61,14 @@
   .toc li { margin: 4px 0; color: var(--text-main); font-weight: normal; }
   .toc li.toc-has-ref { color: var(--accent-color); }
   .toc .toc-num-link {
-    color: var(--toc-num-color);
+    color: var(--accent-color);
     font-weight: normal;
     text-decoration: none;
     margin-right: 4px;
     cursor: pointer;
   }
-  .toc li.toc-has-ref .toc-num-link {
-    color: var(--accent-color);
-    font-weight: normal;
-  }
   .toc .toc-num-link:hover {
+    color: var(--accent-hover);
     text-decoration: underline;
   }
   .toc .toc-sec-link {
@@ -145,8 +140,16 @@
   .history-summary { font-size: 13.5px; color: var(--text-title); font-weight: 600; margin-top: 2px; }
 
   @media (max-width: 850px) {
-    .container { flex-direction: column; }
+    header { padding: 8px 12px; height: auto; }
+    .header-inner { flex-wrap: wrap; gap: 8px; }
+    .nav-left { width: 100%; justify-content: flex-start; align-items: center; gap: 8px 12px; }
+    .nav-left .logo { margin-right: 4px; }
+    .nav-btn { padding: 4px 9px; font-size: 12.5px; }
+    .container { flex-direction: column; margin: 10px auto; padding: 0 10px; gap: 12px; }
+    .main-content { padding: 18px 16px; }
     .sidebar { width: 100%; }
+    .doc-title { font-size: 24px; }
+    .toc { width: 100%; min-width: 0; }
   }
 </style>
 </head>
@@ -770,8 +773,8 @@
       if (highlighted) li.className = "toc-has-ref";
       if (refUrl) {
         const safeRefUrl = escapeHtmlText(refUrl);
-        const isExt = /^https?:\/\//i.test(refUrl);
-        const extAttr = isExt ? ` target="_blank" rel="noopener noreferrer"` : "";
+        const isExternal = /^https?:\/\//i.test(refUrl);
+        const extAttr = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
         li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="#${anchor}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
       } else {
         li.innerHTML = `<a href="#${anchor}" class="toc-num-link">${num}.</a><span>${escapeHtmlText(sec.heading)}</span>`;
