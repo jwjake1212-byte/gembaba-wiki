@@ -91,7 +91,8 @@
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
-  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+  .sec-actions { display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
   p { margin-bottom: 12px; }
 
@@ -146,11 +147,13 @@
   .modal-head h3 { font-size: 18px; color: var(--text-title); }
   .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
   .helper-tip { font-size: 12.5px; color: var(--text-muted); background: var(--hover-bg); padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
-  .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
   .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
   .tool-btn.green { border-color: #00a473; color: #36d399; }
   .tool-btn.green:hover { background: rgba(0,164,115,0.15); }
+  .tool-btn.note-subtle { padding: 3px 8px; font-size: 11.5px; color: var(--text-muted); border-style: dashed; }
+  .tool-btn.note-subtle:hover { color: var(--accent-color); border-color: var(--accent-color); border-style: solid; }
   .form-row { margin-bottom: 12px; }
   .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
   .form-row input, .form-row textarea, .form-row select {
@@ -274,7 +277,7 @@
 
     <div id="dynamicSectionsContainer"></div>
 
-    <div class="footnotes-area">
+    <div class="footnotes-area" id="footnotesArea">
       <div id="fn-1"><a href="#s-1">[1]</a> 작품 공식 타이틀 로고이다.</div>
     </div>
   </main>
@@ -366,8 +369,9 @@
         <button type="button" class="tool-btn" onclick="wrapSectionText('<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="openIndexLinkModal('link')">🔗 링크 넣기</button>
         <button type="button" class="tool-btn green" onclick="openIndexLinkModal('badge')">📗 본문 안내(초록 아이콘) 넣기</button>
+        <button type="button" class="tool-btn note-subtle" onclick="openMiniNoteModal()">+ 주석</button>
       </div>
-      <textarea id="secContentInput" placeholder="내용을 적거나 위 버튼으로 링크·본문 안내를 추가하세요."></textarea>
+      <textarea id="secContentInput" placeholder="내용을 적거나 위 버튼으로 링크·본문 안내·주석을 추가하세요."></textarea>
     </div>
     <div class="form-grid-2">
       <div class="form-row">
@@ -382,6 +386,24 @@
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
       <button class="btn-primary" onclick="saveSectionEdit()">저장 및 이력 기록</button>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-modal-backdrop" id="miniNoteModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>미니 주석 추가</h3>
+      <button class="modal-close" onclick="closeModal('miniNoteModal')">✕</button>
+    </div>
+    <div class="helper-tip">본문 커서 위치에 <strong id="nextNoteNumberPreview">[2]</strong> 번호가 들어가고, 문서 아래 주석 목록에 설명이 추가됩니다.</div>
+    <div class="form-row">
+      <label>주석 내용 *</label>
+      <input type="text" id="miniNoteTextInput" placeholder="예: 특정 조건에서만 발동하는 효과입니다.">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('miniNoteModal')">취소</button>
+      <button class="btn-primary" onclick="insertMiniNote()">주석 넣기</button>
     </div>
   </div>
 </div>
@@ -462,6 +484,9 @@
       { id: "s2", heading: "정수 정보", body: "" },
       { id: "s3", heading: "넘버스 정보", body: makeMainArticleRefHtml("numbers.html", "던전 앤 스톤/넘버스 정보") },
       { id: "s4", heading: "등장인물 및 종족", body: "" }
+    ],
+    footnotes: [
+      { num: 1, anchor: "#s-1", text: "작품 공식 타이틀 로고이다." }
     ]
   };
 
@@ -471,11 +496,109 @@
   let docState = null;
   let indexHistory = [];
   let savedSecRange = { start: 0, end: 0 };
+  let popup = null;
+  let hideTimer = null;
 
   function nowStr() {
     const d = new Date();
     const pad = n => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function escapeHtmlText(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getNextFootnoteNumber() {
+    const notes = Array.isArray(docState && docState.footnotes) ? docState.footnotes : INITIAL_DOC.footnotes;
+    const maxNum = notes.reduce((acc, item) => Math.max(acc, parseInt(item.num, 10) || 0), 1);
+    return maxNum + 1;
+  }
+
+  function openMiniNoteModal() {
+    const ta = document.getElementById("secContentInput");
+    savedSecRange = { start: ta ? ta.selectionStart : 0, end: ta ? ta.selectionEnd : 0 };
+    const nextNum = getNextFootnoteNumber();
+    document.getElementById("nextNoteNumberPreview").textContent = `[${nextNum}]`;
+    document.getElementById("miniNoteTextInput").value = "";
+    openModal("miniNoteModal");
+  }
+
+  function insertMiniNote() {
+    const noteText = document.getElementById("miniNoteTextInput").value.trim();
+    if (!noteText) {
+      alert("주석 내용을 입력해주세요!");
+      return;
+    }
+    if (!Array.isArray(docState.footnotes)) {
+      docState.footnotes = JSON.parse(JSON.stringify(INITIAL_DOC.footnotes));
+    }
+
+    const nextNum = getNextFootnoteNumber();
+    const secId = document.getElementById("editingSecId").value;
+    const secIdx = docState.sections.findIndex(s => s.id === secId);
+    const anchor = secIdx >= 0 ? `#s-${secIdx + 1}` : "#s-1";
+
+    docState.footnotes.push({ num: nextNum, anchor, text: noteText });
+
+    const refTag = `<a href="#fn-${nextNum}" class="footnote-ref" data-target="fn-${nextNum}">[${nextNum}]</a>`;
+    const ta = document.getElementById("secContentInput");
+    if (ta) {
+      ta.value = ta.value.substring(0, savedSecRange.start) + refTag + ta.value.substring(savedSecRange.end);
+      ta.focus();
+    }
+    closeModal("miniNoteModal");
+  }
+
+  function renderFootnotes() {
+    const area = document.getElementById("footnotesArea");
+    if (!area) return;
+    const notes = (docState && Array.isArray(docState.footnotes) && docState.footnotes.length)
+      ? docState.footnotes
+      : INITIAL_DOC.footnotes;
+
+    area.innerHTML = notes.map(n =>
+      `<div id="fn-${n.num}"><a href="${n.anchor || "#s-1"}">[${n.num}]</a> ${escapeHtmlText(n.text)}</div>`
+    ).join("");
+
+    bindFootnotePopups();
+  }
+
+  function showFootnotePopup(ref) {
+    if (!popup) return;
+    clearTimeout(hideTimer);
+    const targetId = ref.getAttribute("data-target");
+    const targetEl = targetId ? document.getElementById(targetId) : null;
+    popup.innerHTML = targetEl ? targetEl.innerHTML : (ref.getAttribute("data-note") || "");
+    popup.style.display = "block";
+    const rect = ref.getBoundingClientRect();
+    const popupRect = popup.getBoundingClientRect();
+    const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+    let left = rect.left + rect.width / 2 - popupRect.width / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - popupRect.width - 12));
+    let top = rect.top + scrollY - popupRect.height - 10;
+    if (rect.top - popupRect.height - 10 < 12) top = rect.bottom + scrollY + 10;
+    popup.style.left = (left + scrollX) + "px";
+    popup.style.top = top + "px";
+  }
+
+  function scheduleHidePopup() {
+    hideTimer = setTimeout(function() {
+      if (popup) popup.style.display = "none";
+    }, 150);
+  }
+
+  function bindFootnotePopups() {
+    const refs = document.querySelectorAll(".footnote-ref");
+    refs.forEach(function(ref) {
+      ref.onmouseenter = function() { showFootnotePopup(ref); };
+      ref.onmouseleave = scheduleHidePopup;
+    });
   }
 
   function wrapSectionText(openTag, closeTag) {
@@ -564,6 +687,9 @@
 
   function renderAllSections() {
     if (!docState) return;
+    if (!Array.isArray(docState.footnotes)) {
+      docState.footnotes = JSON.parse(JSON.stringify(INITIAL_DOC.footnotes));
+    }
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
@@ -606,6 +732,8 @@
       }
       container.appendChild(bodyWrap);
     });
+
+    renderFootnotes();
   }
 
   async function renderCreatedDocsSidebar() {
@@ -623,6 +751,9 @@
 
   async function loadIndexState() {
     docState = await WikiSync.loadDoc(DOC_KEY_INDEX, JSON.parse(JSON.stringify(INITIAL_DOC)));
+    if (!Array.isArray(docState.footnotes)) {
+      docState.footnotes = JSON.parse(JSON.stringify(INITIAL_DOC.footnotes));
+    }
     indexHistory = await WikiSync.loadRevisions(DOC_KEY_INDEX);
     if (!indexHistory.length) {
       indexHistory = [{
@@ -719,7 +850,7 @@
 
   async function openHistoryModal() {
     indexHistory = await WikiSync.loadRevisions(DOC_KEY_INDEX);
-    const list = document.getElementById("historyList");
+    const list = document.getElementById("indexHistoryList");
     list.innerHTML = indexHistory.length
       ? indexHistory.map((h, i) => `
           <div class="history-item">
@@ -731,7 +862,7 @@
           </div>
         `).join("")
       : "<p>저장된 수정 이력이 없습니다.</p>";
-    openModal("historyModal");
+    openModal("indexHistoryModal");
   }
 
   async function restoreIndexRev(id) {
@@ -739,15 +870,18 @@
     if (!found || !found.snapshot) return;
     if (!confirm(`${found.time} (${found.summary}) 버전으로 복원하시겠습니까?`)) return;
     docState = JSON.parse(JSON.stringify(found.snapshot));
+    if (!Array.isArray(docState.footnotes)) {
+      docState.footnotes = JSON.parse(JSON.stringify(INITIAL_DOC.footnotes));
+    }
     await persistIndex("복원 기능", `'${found.time}' 버전 복원`);
-    closeModal("historyModal");
+    closeModal("indexHistoryModal");
   }
 
   async function resetIndexInitial() {
     if (!confirm("초기 기본 상태로 되돌리고 이력을 남기시겠습니까?")) return;
     docState = JSON.parse(JSON.stringify(INITIAL_DOC));
     await persistIndex("초기화", "초기 기본 상태로 복원");
-    closeModal("historyModal");
+    closeModal("indexHistoryModal");
   }
 
   const trendingData = [
@@ -841,38 +975,10 @@
     }
   }
 
-  const popup = document.getElementById('footnote-popup');
-  const refs = document.querySelectorAll('.footnote-ref');
-  let hideTimer = null;
-
-  function showFootnotePopup(ref) {
-    clearTimeout(hideTimer);
-    const targetId = ref.getAttribute('data-target');
-    const targetEl = targetId ? document.getElementById(targetId) : null;
-    popup.innerHTML = targetEl ? targetEl.innerHTML : (ref.getAttribute('data-note') || '');
-    popup.style.display = 'block';
-    const rect = ref.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    let left = rect.left + rect.width / 2 - popupRect.width / 2;
-    left = Math.max(12, Math.min(left, window.innerWidth - popupRect.width - 12));
-    let top = rect.top + scrollY - popupRect.height - 10;
-    if (rect.top - popupRect.height - 10 < 12) top = rect.bottom + scrollY + 10;
-    popup.style.left = (left + scrollX) + 'px';
-    popup.style.top = top + 'px';
-  }
-
-  function scheduleHidePopup() {
-    hideTimer = setTimeout(function() { popup.style.display = 'none'; }, 150);
-  }
-
-  refs.forEach(function(ref) {
-    ref.addEventListener('mouseenter', function() { showFootnotePopup(ref); });
-    ref.addEventListener('mouseleave', scheduleHidePopup);
-  });
+  popup = document.getElementById('footnote-popup');
   popup.addEventListener('mouseenter', function() { clearTimeout(hideTimer); });
   popup.addEventListener('mouseleave', scheduleHidePopup);
+  bindFootnotePopups();
 
   function openQuickCreateDoc() {
     location.href = "page.html?new=1";
