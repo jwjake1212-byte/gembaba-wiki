@@ -95,44 +95,17 @@
   .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
   .section-body { margin-bottom: 14px; white-space: pre-line; }
 
-  .main-article-ref {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin: 10px 0 18px;
-    font-size: 14.5px;
-    color: var(--text-main);
-  }
-  .ref-badge-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background-color: #00a473;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
+  .main-article-ref { display: flex; align-items: flex-start; gap: 8px; margin: 10px 0 18px; font-size: 14.5px; color: var(--text-main); }
+  .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; margin-top: 2px; }
 
   .footnote-ref { font-size: 12px; vertical-align: super; color: var(--accent-color); cursor: pointer; transition: color 0.15s ease; padding: 0 2px; }
   .footnote-ref:hover { color: var(--accent-hover); text-decoration: underline; }
 
   #footnote-popup {
-    position: absolute;
-    display: none;
-    width: max-content;
-    max-width: 440px;
-    background: var(--popup-bg);
-    color: var(--text-main);
-    border: 1px solid var(--popup-border);
-    border-radius: 6px;
-    padding: 13px 16px;
-    font-size: 13.5px;
-    line-height: 1.6;
-    box-shadow: var(--popup-shadow);
-    z-index: 1000;
-    word-break: keep-all;
+    position: absolute; display: none; width: max-content; max-width: 440px;
+    background: var(--popup-bg); color: var(--text-main); border: 1px solid var(--popup-border);
+    border-radius: 6px; padding: 13px 16px; font-size: 13.5px; line-height: 1.6;
+    box-shadow: var(--popup-shadow); z-index: 1000; word-break: keep-all;
   }
 
   .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 40px; padding-top: 15px; font-size: 13px; color: var(--text-main); }
@@ -156,7 +129,6 @@
   .realtime-widget:hover .realtime-ticker { display: none; }
   .realtime-widget:hover .realtime-dropdown { display: block; }
 
-  /* 모달 스타일 */
   .wiki-modal-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
     z-index: 2000; align-items: center; justify-content: center; padding: 16px;
@@ -330,7 +302,6 @@
 
 <div id="footnote-popup"></div>
 
-<!-- 문서 제목 변경 모달 -->
 <div class="wiki-modal-backdrop" id="titleEditModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -358,7 +329,6 @@
   </div>
 </div>
 
-<!-- 문단 제목/내용 편집 및 추가 모달 -->
 <div class="wiki-modal-backdrop" id="sectionEditModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -391,7 +361,6 @@
   </div>
 </div>
 
-<!-- 역사 및 복원 모달 -->
 <div class="wiki-modal-backdrop" id="indexHistoryModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -424,8 +393,7 @@
     ]
   };
 
-  const KEY_DOC = "gbaba_index_doc_v2";
-  const KEY_HIST = "gbaba_index_history_v2";
+  const DOC_KEY_INDEX = "dungeon_and_stone_main";
 
   let docState = null;
   let indexHistory = [];
@@ -441,6 +409,7 @@
   }
 
   function renderAllSections() {
+    if (!docState) return;
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
@@ -498,37 +467,32 @@
     });
   }
 
-  function loadIndexState() {
-    try {
-      const savedDoc = localStorage.getItem(KEY_DOC);
-      const savedHist = localStorage.getItem(KEY_HIST);
-      docState = savedDoc ? JSON.parse(savedDoc) : JSON.parse(JSON.stringify(INITIAL_DOC));
-      indexHistory = savedHist ? JSON.parse(savedHist) : [{
-        id: "idx-init-2",
+  async function loadIndexState() {
+    docState = await WikiSync.loadDoc(DOC_KEY_INDEX, JSON.parse(JSON.stringify(INITIAL_DOC)));
+    indexHistory = await WikiSync.loadRevisions(DOC_KEY_INDEX);
+    if (!indexHistory.length) {
+      indexHistory = [{
+        id: "init-local",
         time: docState.updatedAt,
         editor: "초기 문서",
         summary: "본문 초기 버전",
         snapshot: JSON.parse(JSON.stringify(INITIAL_DOC))
       }];
-    } catch (e) {
-      docState = JSON.parse(JSON.stringify(INITIAL_DOC));
-      indexHistory = [];
     }
     renderAllSections();
   }
 
-  function persistIndex(editor, summary) {
+  async function persistIndex(editor, summary) {
     docState.updatedAt = nowStr();
-    localStorage.setItem(KEY_DOC, JSON.stringify(docState));
+    const snapshotCopy = JSON.parse(JSON.stringify(docState));
+    const rev = await WikiSync.saveDocAndRevision(DOC_KEY_INDEX, snapshotCopy, editor, summary, docState.updatedAt);
     indexHistory.unshift({
-      id: "idx-" + Date.now(),
-      time: docState.updatedAt,
-      editor: (editor || "익명 편집자").trim(),
-      summary: (summary || "문서 수정").trim(),
-      snapshot: JSON.parse(JSON.stringify(docState))
+      id: rev.id,
+      time: rev.created_at_str,
+      editor: rev.editor,
+      summary: rev.summary,
+      snapshot: snapshotCopy
     });
-    if (indexHistory.length > 30) indexHistory = indexHistory.slice(0, 30);
-    localStorage.setItem(KEY_HIST, JSON.stringify(indexHistory));
     renderAllSections();
   }
 
@@ -542,14 +506,14 @@
     openModal("titleEditModal");
   }
 
-  function saveDocTitle() {
+  async function saveDocTitle() {
     const t = document.getElementById("newDocTitleInput").value.trim();
     if (!t) { alert("제목을 입력해주세요."); return; }
     const prev = docState.title;
     docState.title = t;
     const editor = document.getElementById("titleEditorInput").value;
     const summary = document.getElementById("titleSummaryInput").value || `제목 변경: '${prev}' → '${t}'`;
-    persistIndex(editor, summary);
+    await persistIndex(editor, summary);
     closeModal("titleEditModal");
   }
 
@@ -572,7 +536,7 @@
     openModal("sectionEditModal");
   }
 
-  function saveSectionEdit() {
+  async function saveSectionEdit() {
     const secId = document.getElementById("editingSecId").value;
     const heading = document.getElementById("secHeadingInput").value.trim();
     if (!heading) { alert("문단 제목을 입력해주세요."); return; }
@@ -594,38 +558,40 @@
     }
 
     const summary = document.getElementById("secSummaryInput").value || defaultSummary;
-    persistIndex(editor, summary);
+    await persistIndex(editor, summary);
     closeModal("sectionEditModal");
   }
 
-  function openHistoryModal() {
+  async function openHistoryModal() {
+    indexHistory = await WikiSync.loadRevisions(DOC_KEY_INDEX);
     const list = document.getElementById("indexHistoryList");
-    list.innerHTML = indexHistory.map((h, i) => `
-      <div class="history-item">
-        <div>
-          <div class="history-meta">${h.time} · 작성자: <strong>${h.editor}</strong> ${i === 0 ? "(현재 버전)" : ""}</div>
-          <div class="history-summary">${h.summary}</div>
-        </div>
-        <button class="btn-secondary" onclick="restoreIndexRev('${h.id}')">이 버전으로 복원</button>
-      </div>
-    `).join("");
+    list.innerHTML = indexHistory.length
+      ? indexHistory.map((h, i) => `
+          <div class="history-item">
+            <div>
+              <div class="history-meta">${h.time} · 작성자: <strong>${h.editor}</strong> ${i === 0 ? "(현재 버전)" : ""}</div>
+              <div class="history-summary">${h.summary}</div>
+            </div>
+            <button class="btn-secondary" onclick="restoreIndexRev('${h.id}')">이 버전으로 복원</button>
+          </div>
+        `).join("")
+      : "<p>저장된 수정 이력이 없습니다.</p>";
     openModal("indexHistoryModal");
   }
 
-  function restoreIndexRev(id) {
+  async function restoreIndexRev(id) {
     const found = indexHistory.find(h => h.id === id);
     if (!found || !found.snapshot) return;
     if (!confirm(`${found.time} (${found.summary}) 버전으로 복원하시겠습니까?`)) return;
     docState = JSON.parse(JSON.stringify(found.snapshot));
-    persistIndex("복원 기능", `'${found.time}' 버전 복원`);
+    await persistIndex("복원 기능", `'${found.time}' 버전 복원`);
     closeModal("indexHistoryModal");
   }
 
-  function resetIndexInitial() {
-    if (!confirm("본문 수정 내역을 초기화하시겠습니까?")) return;
-    localStorage.removeItem(KEY_DOC);
-    localStorage.removeItem(KEY_HIST);
-    loadIndexState();
+  async function resetIndexInitial() {
+    if (!confirm("초기 기본 상태로 되돌리고 이력을 남기시겠습니까?")) return;
+    docState = JSON.parse(JSON.stringify(INITIAL_DOC));
+    await persistIndex("초기화", "초기 기본 상태로 복원");
     closeModal("indexHistoryModal");
   }
 
