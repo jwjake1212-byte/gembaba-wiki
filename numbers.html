@@ -12,6 +12,7 @@
     --border-color: #33353a; --border-box: #44474e;
     --accent-color: #e69d35; --accent-hover: #c47f1d;
     --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
+    --popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
     --card-bg-start: #182328; --card-bg-end: #12181c;
     --card-border: #b5945b; --card-gem: #67c5cc;
     --card-title: #f2c265; --card-stat: #67baf0;
@@ -23,6 +24,7 @@
     --border-color: #e1e8ed; --border-box: #d0d7de;
     --accent-color: #0275d8; --accent-hover: #0157a3;
     --hover-bg: #f4f5f7;
+    --popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
     --card-bg-start: #eef4f6; --card-bg-end: #e3ecef;
     --card-border: #008275; --card-gem: #0275d8;
     --card-title: #00665c; --card-stat: #0157a3;
@@ -43,8 +45,23 @@
   .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
 
-  .nav-item { cursor: pointer; opacity: 0.9; white-space: nowrap; }
+  .nav-item { cursor: pointer; opacity: 0.92; white-space: nowrap; }
   .nav-item:hover { opacity: 1; color: var(--accent-color); }
+
+  .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+  .nav-dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 165px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .nav-dropdown.open .nav-dropdown-menu { display: block; }
+  .nav-dropdown-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 14px; text-align: left; font-size: 13px; font-weight: normal; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-dropdown-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
   .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
   .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 8px; display: flex; align-items: center; }
@@ -62,10 +79,36 @@
   .doc-title-area { min-width: 0; }
   .doc-title-area .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
   .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
-  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .btn-group button:last-child { border-right: none; }
-  .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: visible; background: var(--bg-card); position: relative; }
+  .btn-group > button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .btn-group > button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .btn-group > button:hover, .more-btn:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .btn-group > button.active-edit { background: var(--hover-bg); color: var(--accent-color); font-weight: bold; }
+
+  .more-wrap { position: relative; display: flex; }
+  .more-btn { background: var(--bg-card); border: none; padding: 6px 10px; font-size: 13px; cursor: pointer; color: var(--text-main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .more-menu {
+    display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 165px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .more-wrap.open .more-menu { display: block; }
+  .more-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 13px; text-align: left; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .more-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  .edit-mode-bar {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--hover-bg); border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color);
+    border-radius: var(--radius-sm); padding: 9px 14px; margin-bottom: 18px; font-size: 13px;
+  }
+  body.edit-mode .edit-mode-bar { display: flex; }
+  .edit-mode-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .edit-only { display: none !important; }
+  body.edit-mode .edit-only { display: inline-flex !important; }
 
   .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
@@ -183,7 +226,7 @@
   .card-condition { font-size: 13px; font-weight: 600; color: var(--card-stat); margin-top: 4px; line-height: 1.45; }
   .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(158, 168, 172, 0.25); font-size: 12.5px; color: var(--card-muted); line-height: 1.45; }
   .card-source-label { color: var(--card-title); font-weight: 700; margin-right: 4px; }
-  .card-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .card-actions { gap: 6px; margin-top: 8px; }
   .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
   .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
 
@@ -251,7 +294,7 @@
     .sidebar { width: 100%; }
     .doc-title-area .doc-title { font-size: 22px; }
     .btn-group { width: 100%; }
-    .btn-group button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
+    .btn-group > button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
     .toc { width: 100%; min-width: 0; }
     h2 { font-size: 19px; margin: 24px 0 12px; }
     .numbers-grid { grid-template-columns: 1fr; }
@@ -270,12 +313,18 @@
         <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
-      <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
-      <span class="nav-item" onclick="openItemEditor(null)">➕ 넘버스 추가</span>
-      <span class="nav-item" onclick="location.href='page.html?new=1'">📄 새 문서</span>
+      <span class="nav-item" onclick="location.href='index.html'">📖 대문 보기</span>
+      <div class="nav-dropdown" id="specialNavDropdown">
+        <span class="nav-item" onclick="toggleNavDropdown(event)">★ 특수 기능 ▾</span>
+        <div class="nav-dropdown-menu">
+          <button type="button" onclick="closeNavDropdown(); toggleEditMode(true);">✎ 편집 모드 켜기</button>
+          <button type="button" onclick="closeNavDropdown(); openItemEditor(null);">➕ 넘버스 추가</button>
+          <button type="button" onclick="closeNavDropdown(); location.href='page.html?new=1';">📄 새 문서 만들기</button>
+        </div>
+      </div>
     </div>
     <div class="nav-right">
-      <button class="random-btn" title="랜덤 문서">🔀</button>
+      <button class="random-btn" title="랜덤 문서" onclick="location.href='index.html'">🔀</button>
       <div class="search-box">
         <input type="text" placeholder="여기에서 검색">
         <button title="검색">🔍</button>
@@ -298,10 +347,29 @@
         <div class="doc-meta" id="docMeta">최근 수정 시각: 2026-12-07 18:15:00</div>
       </div>
       <div class="btn-group">
-        <button onclick="location.href='index.html'">← 본문으로</button>
-        <button onclick="openTitleEditor()">✎ 제목 변경</button>
-        <button onclick="openOverviewEditor()">📝 개요 편집</button>
+        <button onclick="location.href='index.html'">← 본문</button>
+        <button id="editModeToggleBtn" onclick="toggleEditMode()">✎ 편집</button>
         <button onclick="openHistoryModal()">🕒 역사</button>
+        <div class="more-wrap" id="docMoreWrap">
+          <button type="button" class="more-btn" onclick="toggleDocMoreMenu(event)" title="더보기">⋮</button>
+          <div class="more-menu">
+            <button type="button" onclick="closeDocMoreMenu(); toggleEditMode(true);">✎ 편집 모드 켜기</button>
+            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();">🏷️ 제목 변경</button>
+            <button type="button" onclick="closeDocMoreMenu(); openOverviewEditor();">📝 개요 편집</button>
+            <button type="button" onclick="closeDocMoreMenu(); openItemEditor(null);">➕ 넘버스 추가</button>
+            <button type="button" onclick="closeDocMoreMenu(); location.href='page.html?new=1';">📄 새 문서 만들기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="edit-mode-bar">
+      <span><strong>✎ 편집 모드 활성화됨</strong> — 개요, 넘버스 항목 추가·수정을 할 수 있습니다.</span>
+      <div class="edit-mode-actions">
+        <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
+        <button type="button" class="tool-btn" onclick="openOverviewEditor()">📝 개요 편집</button>
+        <button type="button" class="tool-btn" onclick="openItemEditor(null)">➕ 넘버스 추가</button>
+        <button type="button" class="tool-btn" onclick="toggleEditMode(false)">읽기 모드로 돌아가기</button>
       </div>
     </div>
 
@@ -322,14 +390,14 @@
 
     <h2 id="s-1">
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
-      <span class="edit-link" onclick="openOverviewEditor()">[편집]</span>
+      <span class="edit-link edit-only" onclick="openOverviewEditor()">[편집]</span>
     </h2>
     <p id="overviewText"><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.</p>
     <div class="overview-note" id="overviewNote">※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.</div>
 
     <h2 id="s-2">
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 도감</span>
-      <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
+      <span class="edit-link edit-only" onclick="openItemEditor(null)">[+ 항목 추가]</span>
     </h2>
 
     <div class="filter-toolbar">
@@ -517,6 +585,39 @@
 </div>
 
 <script>
+  function toggleEditMode(forceState) {
+    const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
+    document.body.classList.toggle("edit-mode", next);
+    const btn = document.getElementById("editModeToggleBtn");
+    if (btn) {
+      btn.classList.toggle("active-edit", next);
+      btn.innerHTML = next ? "✓ 편집 중" : "✎ 편집";
+    }
+  }
+
+  function toggleNavDropdown(e) {
+    e.stopPropagation();
+    closeDocMoreMenu();
+    document.getElementById("specialNavDropdown").classList.toggle("open");
+  }
+  function closeNavDropdown() {
+    const el = document.getElementById("specialNavDropdown");
+    if (el) el.classList.remove("open");
+  }
+  function toggleDocMoreMenu(e) {
+    e.stopPropagation();
+    closeNavDropdown();
+    document.getElementById("docMoreWrap").classList.toggle("open");
+  }
+  function closeDocMoreMenu() {
+    const el = document.getElementById("docMoreWrap");
+    if (el) el.classList.remove("open");
+  }
+  document.addEventListener("click", function() {
+    closeNavDropdown();
+    closeDocMoreMenu();
+  });
+
   const INITIAL_OVERVIEW = {
     docTitle: "던전 앤 스톤/넘버스 정보",
     text: "<strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.",
@@ -930,7 +1031,7 @@
         ${conditionHtml}
         <div class="card-source">
           <div><span class="card-source-label">획득처:</span>${item.source || '정보 없음'}</div>
-          <div class="card-actions">
+          <div class="card-actions edit-only">
             <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
           </div>
         </div>
