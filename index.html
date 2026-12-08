@@ -73,18 +73,19 @@
   .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
 
-  .toc-media-wrapper { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 30px; flex-wrap: wrap; }
+  .toc-media-wrapper { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; flex-wrap: wrap; }
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 240px; font-size: 14px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 5px 0; color: var(--text-main); font-weight: normal; }
-  .toc li.toc-has-ref { color: var(--accent-color); }
+  .toc li { margin: 6px 0; color: var(--text-main); font-weight: normal; display: flex; align-items: baseline; gap: 4px; }
+  .toc li.toc-has-ref .toc-sec-link { color: var(--accent-color); font-weight: 600; }
+  .toc li.toc-has-ref .toc-sec-link:hover { color: var(--accent-hover); text-decoration: underline; }
   .toc .toc-num-link {
     color: var(--accent-color);
     font-weight: normal;
     text-decoration: none;
-    margin-right: 4px;
     cursor: pointer;
+    flex-shrink: 0;
   }
   .toc .toc-num-link:hover {
     color: var(--accent-hover);
@@ -97,7 +98,7 @@
     cursor: pointer;
   }
   .toc .toc-sec-link:hover {
-    text-decoration: none;
+    text-decoration: underline;
   }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
@@ -105,19 +106,20 @@
   .media-screen { position: relative; height: 210px; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; overflow: hidden; }
   .media-caption { padding: 8px 12px; text-align: center; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border-box); background: var(--bg-card); }
 
-  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
   .sec-actions { display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
-  p { margin-bottom: 12px; }
+  p { margin-bottom: 12px; line-height: 1.65; }
 
-  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
-  .section-body { margin-bottom: 14px; white-space: pre-line; }
+  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.6; }
+  .section-body { margin-bottom: 16px; line-height: 1.65; }
+  .section-body > p:last-child { margin-bottom: 0; }
 
-  .main-article-ref { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 14px; font-size: 14.5px; color: var(--text-main); white-space: normal; }
-  .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; margin-top: 2px; }
+  .main-article-ref { display: flex; align-items: center; gap: 8px; margin: 10px 0 16px; font-size: 14.5px; color: var(--text-main); line-height: 1.5; }
+  .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; }
 
   .footnote-ref { font-size: 12px; vertical-align: super; color: var(--accent-color); cursor: pointer; transition: color 0.15s ease; padding: 0 2px; }
   .footnote-ref:hover { color: var(--accent-hover); text-decoration: underline; }
@@ -129,7 +131,7 @@
     box-shadow: var(--popup-shadow); z-index: 1000; word-break: keep-all;
   }
 
-  .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 40px; padding-top: 15px; font-size: 13px; color: var(--text-main); }
+  .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 36px; padding-top: 14px; font-size: 13px; color: var(--text-main); line-height: 1.6; }
   .footnotes-area div { margin-bottom: 6px; }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
@@ -490,12 +492,25 @@
   function extractReferenceTargetUrl(bodyHtml) {
     const raw = String(bodyHtml || "");
     const match = raw.match(/자세한 내용은\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
-    return match ? match[1] : null;
+    if (match) return match[1];
+    const fallbackLink = raw.match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
+    return fallbackLink ? fallbackLink[1] : null;
   }
 
   function hasDocReferenceNotice(bodyHtml) {
     const raw = String(bodyHtml || "");
-    return Boolean(extractReferenceTargetUrl(raw)) || raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+    return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+  }
+
+  function formatSectionBodyHtml(bodyHtml) {
+    const raw = String(bodyHtml || "").trim();
+    if (!raw) return "";
+    const hasBlock = /<(p|div|ul|ol|table|blockquote|h[1-6])\b/i.test(raw);
+    if (hasBlock) return raw;
+    return raw
+      .split(/\n{2,}/)
+      .map(block => `<p>${block.replace(/\n/g, "<br>")}</p>`)
+      .join("");
   }
 
   const INITIAL_DOC = {
@@ -765,16 +780,16 @@
         const safeRefUrl = escapeHtmlText(refUrl);
         const isExternal = /^https?:\/\//i.test(refUrl);
         const extAttr = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
-        li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="#${anchorId}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
+        li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="${safeRefUrl}" class="toc-sec-link"${extAttr}>${escapeHtmlText(sec.heading)}</a>`;
       } else {
-        li.innerHTML = `<a href="#${anchorId}" class="toc-num-link">${num}.</a><span>${escapeHtmlText(sec.heading)}</span>`;
+        li.innerHTML = `<a href="#${anchorId}" class="toc-num-link">${num}.</a><a href="#${anchorId}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
       }
       tocList.appendChild(li);
 
       const h2 = document.createElement("h2");
       h2.id = anchorId;
       h2.innerHTML = `
-        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchorId}">${num}.</a> ${sec.heading}</span>
+        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchorId}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
         <span class="sec-actions">
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
         </span>
@@ -786,7 +801,7 @@
       if (!trimmed) {
         bodyWrap.innerHTML = renderStub(sec.id);
       } else {
-        bodyWrap.innerHTML = `<div class="section-body">${sec.body}</div>`;
+        bodyWrap.innerHTML = `<div class="section-body">${formatSectionBodyHtml(sec.body)}</div>`;
       }
       container.appendChild(bodyWrap);
     });
