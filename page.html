@@ -37,7 +37,8 @@
   .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
   .logo:hover { color: #f0f0f0; text-decoration: none; }
   .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
-  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; transition: background 0.15s ease; white-space: nowrap; }
+  .logo:hover .logo-sub { background: var(--accent-hover); }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
 
   .nav-item { cursor: pointer; opacity: 0.9; transition: color 0.15s ease; white-space: nowrap; }
@@ -345,7 +346,7 @@
     <div id="sectionsContainer"></div>
 
     <h2 id="s-cards">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-cards" class="toc-num-link">#</a> <span id="cardSectionHeadingText">도감 카드</span></span>
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-cards" id="cardSectionNumLink" class="toc-num-link">2.</a> <span id="cardSectionHeadingText">도감 카드</span></span>
       <span class="sec-actions">
         <span class="edit-link" onclick="openCardSectionTitleModal()">[이름 변경]</span>
         <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
@@ -396,7 +397,7 @@
 
 <div id="footnote-popup"></div>
 
-<!-- # 도감 이름 변경 모달 -->
+<!-- 도감 이름 변경 모달 -->
 <div class="wiki-modal-backdrop" id="cardSectionTitleModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -975,7 +976,7 @@
   function renderDocIndexSidebar(items) {
     const ul = document.getElementById("docIndexList");
     const base = `
-      <li><a href="index.html">던전 앤 스톤 (대문)</a> <span class="time">본문</span></li>
+      <li><a href="index.html">던전 앤 스톤</a> <span class="time">본문</span></li>
       <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">도감</span></li>
     `;
     const custom = (items || []).map(it =>
@@ -1162,9 +1163,12 @@
       docState.cardSectionTitle = "도감 카드";
     }
 
+    const cardSecNum = docState.sections.length + 1;
+
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
+    document.getElementById("cardSectionNumLink").textContent = `${cardSecNum}.`;
     document.getElementById("cardSectionHeadingText").textContent = docState.cardSectionTitle;
 
     const delDocBtn = document.getElementById("deleteDocBtn");
@@ -1205,7 +1209,7 @@
     });
 
     const cardsTocLi = document.createElement("li");
-    cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">#</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
+    cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">${cardSecNum}.</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
     toc.appendChild(cardsTocLi);
 
     renderRecentWidget();
