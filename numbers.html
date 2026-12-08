@@ -191,6 +191,13 @@
   }
   .meta-gold { color: #e8be6b; }
   .meta-indestructible { color: #c7cdd1; }
+  .card-indestructible-line {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #c7cdd1;
+    margin-top: -4px;
+    margin-bottom: 6px;
+  }
 
   .card-warning {
     font-size: 13.5px;
@@ -364,7 +371,7 @@
     <div class="doc-top">
       <div class="doc-title-area">
         <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
-        <div class="doc-meta">최근 수정 시각: 2026-12-07 18:00:00</div>
+        <div class="doc-meta">최근 수정 시각: 2026-12-07 18:15:00</div>
       </div>
       <div class="btn-group">
         <button onclick="location.href='index.html'">← 본문으로</button>
@@ -402,11 +409,12 @@
     </h2>
 
     <div class="filter-toolbar">
-      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 11, 535), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 24, 187), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
       <div class="filter-pills" id="slotFilterPills">
         <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
         <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
         <button class="pill-btn" data-slot="지팡이" onclick="setSlotFilter('지팡이', this)">지팡이</button>
+        <button class="pill-btn" data-slot="마도구" onclick="setSlotFilter('마도구', this)">마도구</button>
         <button class="pill-btn" data-slot="방패" onclick="setSlotFilter('방패', this)">방패</button>
         <button class="pill-btn" data-slot="투구" onclick="setSlotFilter('투구', this)">투구</button>
         <button class="pill-btn" data-slot="갑옷" onclick="setSlotFilter('갑옷', this)">갑옷</button>
@@ -453,6 +461,24 @@
 
 <script>
   const numbersData = [
+    {
+      no: "",
+      name: "고뇌의 화관",
+      slot: "투구",
+      itemLevel: "아이템 레벨 0",
+      tier: "넘버스",
+      indestructible: false,
+      indestructibleLine: "파괴불가 (하급)",
+      stats: [],
+      lore: "블랙 · 화이트 꽃이 하나씩 번갈아 끼워진 화관. 번호가 없다.",
+      effects: [
+        "· 정신 계열의 해로운 효과를 받지 않는다",
+        "· 대가: 신성력도 받지 않는다 (신성 피해 · 치유 · 축복)"
+      ],
+      subnote: "착용하기 전에 충분한 고민이 필요하다.<br>넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다",
+      condition: "",
+      source: "획득처 미상"
+    },
     {
       no: "???",
       name: "허공을 딛는 장화",
@@ -685,6 +711,33 @@
       source: "획득처 미상"
     },
     {
+      no: "24",
+      name: "성좌술사 이렌의 성표",
+      slot: "마도구",
+      subSlot: "아이템 레벨 290",
+      tier: "더블 넘버스",
+      indestructible: true,
+      warning: "인간(마법사) 전용 · 쓸 수 없음",
+      stats: [
+        "마력 +90",
+        "마력 회복 +7"
+      ],
+      lore: "번호가 두 자리뿐인 보구. 별자리를 읽어 마력을 길어 올렸다는 성좌술사 이렌의 성표. 마법이 닿은 자리마다 별이 하나씩 새겨진다.",
+      effects: [
+        "· 마법 · 스킬 피해 12% 증가",
+        "· [성좌] 마법 · 스킬이 닿을 때마다 별을 하나 새긴다 — 7번째 별에 별자리가 이어져 둘레 5m 의 적 모두에게 공격력의 3배 신성 피해",
+        "· 사용 효과 [별의 되돌림]: 마력(영혼력)을 최대치의 40%만큼 곧바로 채운다 (대기 120초)"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)",
+      activeAfterSubnote: {
+        name: "(A) 별의 되돌림",
+        desc: "마력(영혼력)을 최대치의 40%만큼 곧바로 채운다",
+        cool: "(쿨 120초)"
+      },
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "26",
       name: "백은 기사단장의 판금",
       slot: "갑옷",
@@ -722,6 +775,29 @@
       effects: [
         "· 화살 · 볼트 피해 12% 증가",
         "· [도약] 맞으면 3초 동안 이동 속도 35% · 화살 피해 25% 증가 (대기 8초)"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
+      no: "30",
+      name: "흑표 무리왕의 털가죽",
+      slot: "갑옷",
+      itemLevel: "아이템 레벨 300",
+      tier: "더블 넘버스",
+      indestructible: false,
+      indestructibleLine: "파괴불가 (하급)",
+      req: "수인 전용",
+      stats: [
+        "물리내성 +130",
+        "민첩성 +40",
+        "유연성 +40"
+      ],
+      lore: "번호가 두 자리뿐인 보구. 흑표 무리를 이끌던 왕의 털가죽. 무리와 함께 사냥할 때 가장 사납다.",
+      effects: [
+        "· [무리 사냥] 결속 동료가 친 적을 캐릭터가 치면 피해 25% 증가, 캐릭터가 친 적을 동료가 치면 동료 피해 25% 증가 (4초 표식)",
+        "· 생명력이 50% 이하일 때 받는 피해 15% 감소"
       ],
       subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
       condition: "",
@@ -802,6 +878,31 @@
       effects: [],
       condition: "",
       source: "4층 천공의 탑에서 77층까지 올라간 뒤, 77번 점프하시면 획득할 수 있습니다."
+    },
+    {
+      no: "187",
+      name: "노을 사냥꾼의 장궁",
+      slot: "무기",
+      subSlot: "아이템 레벨 360",
+      tier: "트리플 넘버스",
+      indestructible: true,
+      warning: "요정 전용 · 쓸 수 없음",
+      stats: [
+        "무기 공격력 118"
+      ],
+      weaponTags: "휘두르기 보통 · 거의 밀지 않는다",
+      extraStats: [
+        "민첩성 +30",
+        "명중률 +30"
+      ],
+      lore: "트리플 넘버스. 해가 지기 전에 사냥을 끝냈다는 노을 사냥꾼의 장궁. 숨이 붙은 것을 오래 두지 않는다.",
+      effects: [
+        "· 생명력이 12% 이하인 적(보스급 제외)을 치면 숨통을 끊는다",
+        "· 화살 · 볼트 피해 10% 증가"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다",
+      condition: "",
+      source: "6층 균열 보스를 처치하면 확률적으로 드랍합니다."
     },
     {
       no: "233",
@@ -1066,6 +1167,25 @@
       source: "획득처 미상"
     },
     {
+      no: "1001",
+      name: "알론소의 여행 가방",
+      slot: "부적",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "지구력 +10",
+        "인식방해 +5"
+      ],
+      lore: "가방 모양이지만 부적이다. 번호는 낮지 않아도 아주 귀한 물건.",
+      effects: [
+        "· 마물들에게 공격받지 않을 확률이 오른다 — 몬스터가 잘 알아채지 못한다",
+        "· 반경 15m 안에서 몬스터가 죽으면 때때로 마석을 하나 더 얻는다"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "1846",
       name: "약초꾼 미라의 풀물 팔찌",
       slot: "팔목",
@@ -1233,6 +1353,25 @@
       source: "획득처 미상"
     },
     {
+      no: "3666",
+      name: "웃는 광대의 가면",
+      slot: "귀걸이",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "인식방해 +10",
+        "투쟁심 +10"
+      ],
+      lore: "벗겨 내도 웃음소리가 남는다는 가면. 광대는 늘 공평했다 — 웃음은 양쪽 모두에게 돌아간다.",
+      effects: [
+        "· 일격이 때때로 2배로 들어간다",
+        "· 받는 일격도 때때로 1.5배로 들어온다 (저주)"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "3819",
       name: "문지기의 수수께끼",
       slot: "목걸이",
@@ -1353,6 +1492,26 @@
       ],
       condition: "효과는 7층 아이스록 안에서만 나타난다.",
       source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다."
+    },
+    {
+      no: "5207",
+      name: "종자 에델의 닳은 검대",
+      slot: "허리띠",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      warning: "기사 전용 · 쓸 수 없음",
+      stats: [
+        "물리내성 +10",
+        "골강도 +5"
+      ],
+      lore: "끝내 기사 서임을 받지 못한 종자 에델의 검대. 지킬 사람이 곁에 있을 때만 그는 기사였다.",
+      effects: [
+        "· 반경 12m 안의 결속 동료 누군가의 생명력이 50% 아래면: 주는 피해 12% 증가 · 받는 피해 12% 감소",
+        "· 방패를 들고 있으면 받는 물리 피해 5% 감소"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)",
+      condition: "",
+      source: "1층 균열 핏빛성채 보스를 처치하면 확률적으로 드랍합니다."
     },
     {
       no: "5328",
@@ -1515,6 +1674,25 @@
       source: "획득처 미상"
     },
     {
+      no: "7612",
+      name: "시체술사의 오만",
+      slot: "허리띠",
+      tier: "쿼드 넘버스",
+      indestructible: true,
+      stats: [
+        "어둠내성 +10",
+        "골강도 +5"
+      ],
+      lore: "해골 모양의 허리띠. 시체술사의 기만과 짝을 이룬다.",
+      effects: [
+        "· 생명력이 25% 아래로 떨어지면 [오만] — 8초 동안 주는 피해 30% 증가 (대기 180초)",
+        "· 공명: 시체술사의 기만과 함께 착용하면, 둘 중 하나의 효과가 발동될 때 생명력이 50% 더 찬다"
+      ],
+      subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다",
+      condition: "",
+      source: "획득처 미상"
+    },
+    {
       no: "7777",
       name: "가르파스의 목걸이",
       slot: "도구",
@@ -1602,7 +1780,7 @@
       const activeAfterText = item.activeAfterSubnote ? `${item.activeAfterSubnote.name} ${item.activeAfterSubnote.desc}` : "";
       const searchableText = [
         item.no, item.name, item.slot, item.subSlot || "", item.itemLevel || "", item.tier,
-        item.warning || "", item.req || "", item.weaponTags || "",
+        item.indestructibleLine || "", item.warning || "", item.req || "", item.weaponTags || "",
         (item.stats || []).join(" "), (item.extraStats || []).join(" "),
         item.lore, activeText, activeAfterText,
         (item.effects || []).join(" "), item.subnote || "", item.condition, item.source
@@ -1614,7 +1792,7 @@
     filtered.sort((a, b) => {
       const numA = parseInt(a.no, 10);
       const numB = parseInt(b.no, 10);
-      if (isNaN(numA) && isNaN(numB)) return 0;
+      if (isNaN(numA) && isNaN(numB)) return a.name.localeCompare(b.name, 'ko');
       if (isNaN(numA)) return -1;
       if (isNaN(numB)) return 1;
       return numA - numB;
@@ -1627,8 +1805,11 @@
       const card = document.createElement('div');
       card.className = 'ingame-card';
 
+      const titleDisplay = item.no ? `No. ${item.no} ${item.name}` : item.name;
+      const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
       const slotDisplay = item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot;
       const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : '';
+      const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : '';
       const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
       const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : '';
       const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
@@ -1652,12 +1833,13 @@
       const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
 
       card.innerHTML = `
-        <div class="card-title">No. ${item.no} ${item.name}</div>
+        <div class="card-title">${titleDisplay}</div>
         <div class="card-slot">${slotDisplay}</div>
         ${itemLevelHtml}
         <div class="card-meta-line">
-          <span class="meta-gold">No. ${item.no} · ${item.tier}</span>${indestructibleHtml}
+          <span class="meta-gold">${metaPrefix}</span>${indestructibleHtml}
         </div>
+        ${indestructibleLineHtml}
         ${warningHtml}
         ${reqHtml}
         ${statsHtml}
