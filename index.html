@@ -78,8 +78,10 @@
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
   .toc li { margin: 5px 0; }
-  .toc a.toc-has-ref { color: #ffd43b; font-weight: 700; }
-  .toc a.toc-has-ref:hover { color: #ffe066; }
+  .toc li a { color: var(--text-main); text-decoration: none; }
+  .toc li a:hover { color: var(--accent-color); text-decoration: underline; }
+  .toc li a.toc-has-ref { color: var(--accent-color); font-weight: 700; }
+  .toc li a.toc-has-ref:hover { color: var(--accent-hover); }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
