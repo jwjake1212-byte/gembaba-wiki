@@ -91,11 +91,8 @@
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
-  .sec-actions { display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
-  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
-  .del-link { font-size: 12.5px; font-weight: normal; color: #e86b6b; white-space: nowrap; cursor: pointer; }
-  .del-link:hover { text-decoration: underline; }
   p { margin-bottom: 12px; }
 
   .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
@@ -383,7 +380,6 @@
       </div>
     </div>
     <div class="modal-actions">
-      <button class="btn-danger" id="deleteSecModalBtn" style="display:none; margin-right:auto;" onclick="deleteEditingSectionFromModal()">🗑️ 이 문단 삭제</button>
       <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
       <button class="btn-primary" onclick="saveSectionEdit()">저장 및 이력 기록</button>
     </div>
@@ -577,8 +573,6 @@
     tocList.innerHTML = "";
     container.innerHTML = "";
 
-    const canDelete = (docState.sections || []).length > 1;
-
     docState.sections.forEach((sec, idx) => {
       if (sec.showNumbersRef && !(sec.body || "").trim()) {
         sec.body = makeMainArticleRefHtml("numbers.html", "던전 앤 스톤/넘버스 정보");
@@ -599,7 +593,6 @@
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchorId}">${num}.</a> ${sec.heading}</span>
         <span class="sec-actions">
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
-          ${canDelete ? `<span class="del-link" onclick="deleteSectionDirectly('${sec.id}')">[삭제]</span>` : ""}
         </span>
       `;
       container.appendChild(h2);
@@ -680,13 +673,11 @@
   }
 
   function openSectionEditor(secId) {
-    const delBtn = document.getElementById("deleteSecModalBtn");
     if (!secId) {
       document.getElementById("editingSecId").value = "";
       document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
       document.getElementById("secHeadingInput").value = "";
       document.getElementById("secContentInput").value = "";
-      delBtn.style.display = "none";
     } else {
       const sec = docState.sections.find(s => s.id === secId);
       if (!sec) return;
@@ -694,7 +685,6 @@
       document.getElementById("secModalTitle").textContent = `📝 '${sec.heading}' 문단 편집`;
       document.getElementById("secHeadingInput").value = sec.heading;
       document.getElementById("secContentInput").value = sec.body || "";
-      delBtn.style.display = docState.sections.length > 1 ? "inline-block" : "none";
     }
     document.getElementById("secEditorInput").value = "";
     document.getElementById("secSummaryInput").value = "";
@@ -725,25 +715,6 @@
     const summary = document.getElementById("secSummaryInput").value || defaultSummary;
     await persistIndex(editor, summary);
     closeModal("sectionEditModal");
-  }
-
-  async function deleteSectionDirectly(secId) {
-    if ((docState.sections || []).length <= 1) {
-      alert("최소 1개의 문단은 남아 있어야 합니다.");
-      return;
-    }
-    const target = docState.sections.find(s => s.id === secId);
-    if (!target) return;
-    if (!confirm(`'${target.heading}' 문단을 삭제하시겠습니까? (삭제 후에도 '🕒 역사'에서 복원할 수 있습니다.)`)) return;
-    docState.sections = docState.sections.filter(s => s.id !== secId);
-    await persistIndex("편집자", `'${target.heading}' 문단 삭제`);
-  }
-
-  async function deleteEditingSectionFromModal() {
-    const secId = document.getElementById("editingSecId").value;
-    if (!secId) return;
-    closeModal("sectionEditModal");
-    await deleteSectionDirectly(secId);
   }
 
   async function openHistoryModal() {
