@@ -47,7 +47,7 @@
 
   .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
   .nav-dropdown-menu {
-    display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 160px;
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 165px;
     background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
     box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
   }
@@ -81,7 +81,6 @@
   .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: visible; background: var(--bg-card); position: relative; }
   .btn-group > button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .btn-group > button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
-  .btn-group > button:last-child, .btn-group > .more-wrap > button { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .btn-group > button:hover, .more-btn:hover { background: var(--hover-bg); color: var(--accent-color); }
   .btn-group > button.active-edit { background: var(--hover-bg); color: var(--accent-color); font-weight: bold; }
   .star-count { font-size: 11px; color: var(--text-muted); background: var(--hover-bg); padding: 1px 6px; border-radius: 10px; }
@@ -89,7 +88,7 @@
   .more-wrap { position: relative; display: flex; }
   .more-btn { background: var(--bg-card); border: none; padding: 6px 10px; font-size: 13px; cursor: pointer; color: var(--text-main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
   .more-menu {
-    display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 155px;
+    display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 165px;
     background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
     box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
   }
@@ -110,8 +109,6 @@
 
   .edit-only { display: none !important; }
   body.edit-mode .edit-only { display: inline-flex !important; }
-  body.edit-mode .edit-only-block { display: block !important; }
-  .edit-only-block { display: none !important; }
 
   .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
@@ -136,7 +133,7 @@
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
-  .sec-actions { display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
+  .sec-actions { gap: 10px; flex-shrink: 0; align-items: center; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
   p { margin-bottom: 12px; line-height: 1.65; }
@@ -268,18 +265,18 @@
         <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
-      <span class="nav-item" onclick="location.href='numbers.html'">⚔️ 넘버스 도감</span>
+      <span class="nav-item" onclick="location.href='numbers.html'">🃏 넘버스 도감</span>
       <div class="nav-dropdown" id="specialNavDropdown">
         <span class="nav-item" onclick="toggleNavDropdown(event)">★ 특수 기능 ▾</span>
         <div class="nav-dropdown-menu">
           <button type="button" onclick="closeNavDropdown(); openQuickCreateDoc();">📄 새 문서 만들기</button>
           <button type="button" onclick="closeNavDropdown(); toggleEditMode(true);">✎ 문서 편집 모드</button>
-          <button type="button" onclick="closeNavDropdown(); location.href='numbers.html';">🃏 넘버스 도감 이동</button>
+          <button type="button" onclick="closeNavDropdown(); openTitleEditor();">🏷️ 제목 변경</button>
         </div>
       </div>
     </div>
     <div class="nav-right">
-      <button class="random-btn" title="넘버스 도감으로 이동" onclick="location.href='numbers.html'">🔀</button>
+      <button class="random-btn" title="랜덤 문서" onclick="location.href='numbers.html'">🔀</button>
       <div class="search-box">
         <input type="text" placeholder="여기에서 검색">
         <button title="검색">🔍</button>
@@ -308,7 +305,7 @@
           <button type="button" class="more-btn" onclick="toggleDocMoreMenu(event)" title="더보기">⋮</button>
           <div class="more-menu">
             <button type="button" onclick="closeDocMoreMenu(); toggleEditMode(true);">✎ 편집 모드 켜기</button>
-            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();">🏷️ 문서 제목 변경</button>
+            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();">🏷️ 제목 변경</button>
             <button type="button" onclick="closeDocMoreMenu(); openSectionEditor(null);">➕ 문단 추가</button>
             <button type="button" onclick="closeDocMoreMenu(); openQuickCreateDoc();">📄 새 문서 만들기</button>
           </div>
@@ -317,11 +314,10 @@
     </div>
 
     <div class="edit-mode-bar">
-      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단의 <code>[편집]</code>을 누르거나 새 문단을 추가할 수 있습니다.</span>
+      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집이나 새 문단을 추가할 수 있습니다.</span>
       <div class="edit-mode-actions">
         <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
         <button type="button" class="tool-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
-        <button type="button" class="tool-btn" onclick="openQuickCreateDoc()">📄 새 문서</button>
         <button type="button" class="tool-btn" onclick="toggleEditMode(false)">읽기 모드로 돌아가기</button>
       </div>
     </div>
@@ -356,7 +352,7 @@
     <div class="widget">
       <div class="widget-title">
         <span>📚 만들어진 새 문서 보기</span>
-        <a href="javascript:void(0)" class="edit-only" onclick="openQuickCreateDoc()" style="font-size:12px;">+ 만들기</a>
+        <a href="javascript:void(0)" onclick="openQuickCreateDoc()" style="font-size:12px;">+ 만들기</a>
       </div>
       <ul class="widget-list" id="createdDocsSidebarList">
         <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">도감</span></li>
@@ -530,8 +526,6 @@
 </div>
 
 <script>
-  const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-
   function toggleEditMode(forceState) {
     const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
     document.body.classList.toggle("edit-mode", next);
@@ -564,6 +558,8 @@
     closeNavDropdown();
     closeDocMoreMenu();
   });
+
+  const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
   function makeMainArticleRefHtml(url, label) {
     const safeUrl = url.replace(/"/g, "&quot;");
