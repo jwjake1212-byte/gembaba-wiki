@@ -12,6 +12,10 @@
     --border-color: #33353a; --border-box: #44474e;
     --accent-color: #e69d35; --accent-hover: #c47f1d;
     --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
+    --card-bg-start: #182328; --card-bg-end: #12181c;
+    --card-border: #b5945b; --card-gem: #67c5cc;
+    --card-title: #f2c265; --card-stat: #67baf0;
+    --card-text: #e4e1d8; --card-muted: #9ea8ac;
   }
   body.light-mode {
     --bg-body: #f5f6f7; --bg-card: #ffffff; --header-bg: #008275;
@@ -19,6 +23,10 @@
     --border-color: #e1e8ed; --border-box: #d0d7de;
     --accent-color: #0275d8; --accent-hover: #0157a3;
     --hover-bg: #f4f5f7;
+    --card-bg-start: #eef4f6; --card-bg-end: #e3ecef;
+    --card-border: #008275; --card-gem: #0275d8;
+    --card-title: #00665c; --card-stat: #0157a3;
+    --card-text: #222629; --card-muted: #5c666b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
   html, body { overflow-x: hidden; width: 100%; }
@@ -62,16 +70,16 @@
   .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
 
-  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 26px; }
+  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 4px 0; }
+  .toc li { margin: 5px 0; }
 
-  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
-  p { margin-bottom: 12px; }
+  p { margin-bottom: 12px; line-height: 1.65; }
 
   .overview-note {
     font-size: 13.5px;
@@ -80,7 +88,8 @@
     border-left: 3px solid var(--accent-color);
     padding: 8px 12px;
     border-radius: 0 4px 4px 0;
-    margin-bottom: 16px;
+    margin-bottom: 18px;
+    line-height: 1.55;
   }
 
   .filter-toolbar {
@@ -91,7 +100,7 @@
     border: 1px solid var(--border-box);
     border-radius: var(--radius-sm);
     padding: 12px 14px;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
   }
   .filter-search {
     width: 100%;
@@ -137,50 +146,50 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: linear-gradient(180deg, #17272c 0%, #101b1f 100%);
-    border: 2px solid #c9a86a;
+    background: linear-gradient(180deg, var(--card-bg-start) 0%, var(--card-bg-end) 100%);
+    border: 1.5px solid var(--card-border);
     border-radius: 8px;
     padding: 16px 18px;
-    color: #ece8df;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(201, 168, 106, 0.25);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    color: var(--card-text);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, border-color 0.15s ease;
     word-break: keep-all;
     overflow-wrap: break-word;
   }
-  .ingame-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(242, 200, 107, 0.5); }
-  .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: #79d2d8; text-shadow: 0 0 4px rgba(121, 210, 216, 0.6); line-height: 1; }
+  .ingame-card:hover { transform: translateY(-2px); border-color: var(--accent-color); }
+  .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: var(--card-gem); line-height: 1; }
   .ingame-card::before { top: 5px; left: 6px; }
   .ingame-card::after { top: 5px; right: 6px; }
 
-  .card-title { font-size: 19px; font-weight: 800; color: #f4c668; letter-spacing: -0.3px; margin-bottom: 2px; }
-  .card-slot { font-size: 13px; color: #9ba5a8; margin-bottom: 8px; }
-  .card-item-level { font-size: 14px; font-weight: 700; color: #6cc2f5; margin-bottom: 4px; }
-  .card-meta-line { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(201, 168, 106, 0.22); }
-  .meta-gold { color: #e8be6b; }
-  .meta-indestructible { color: #c7cdd1; }
-  .card-indestructible-line { font-size: 13.5px; font-weight: 600; color: #c7cdd1; margin-top: -4px; margin-bottom: 6px; }
-  .card-warning { font-size: 13.5px; font-weight: 700; color: #e86b6b; margin-bottom: 6px; }
-  .card-req { font-size: 13.5px; font-weight: 600; color: #b4bec2; margin-bottom: 6px; }
-  .card-weapon-tags { font-size: 13px; color: #aeb8bc; margin-bottom: 6px; }
+  .card-title { font-size: 18.5px; font-weight: 800; color: var(--card-title); letter-spacing: -0.3px; margin-bottom: 2px; line-height: 1.35; }
+  .card-slot { font-size: 13px; color: var(--card-muted); margin-bottom: 8px; line-height: 1.4; }
+  .card-item-level { font-size: 13.5px; font-weight: 700; color: var(--card-stat); margin-bottom: 4px; line-height: 1.4; }
+  .card-meta-line { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(181, 148, 91, 0.25); line-height: 1.4; }
+  .meta-gold { color: var(--card-title); }
+  .meta-indestructible { color: var(--card-muted); }
+  .card-indestructible-line { font-size: 13px; font-weight: 600; color: var(--card-muted); margin-bottom: 6px; line-height: 1.4; }
+  .card-warning { font-size: 13px; font-weight: 700; color: #e06363; margin-bottom: 6px; line-height: 1.45; }
+  .card-req { font-size: 13px; font-weight: 600; color: var(--card-muted); margin-bottom: 6px; line-height: 1.45; }
+  .card-weapon-tags { font-size: 13px; color: var(--card-muted); margin-bottom: 6px; line-height: 1.5; }
   .card-stats { list-style: none; margin: 0 0 8px 0; padding: 0; }
-  .card-stats li { font-size: 14px; font-weight: 700; color: #6cc2f5; line-height: 1.5; }
-  .card-lore { font-size: 13.5px; color: #e6e2d8; margin-bottom: 8px; line-height: 1.55; }
+  .card-stats li { font-size: 13.5px; font-weight: 700; color: var(--card-stat); line-height: 1.5; margin-bottom: 2px; }
+  .card-lore { font-size: 13.5px; color: var(--card-text); margin-bottom: 8px; line-height: 1.55; }
   .card-effects { list-style: none; margin: 0 0 8px 0; padding: 0; }
-  .card-effects li { font-size: 13.5px; color: #f3f1ec; line-height: 1.55; margin-bottom: 3px; }
-  .card-active { font-size: 13.5px; color: #f3f1ec; line-height: 1.55; margin: 4px 0 8px; }
-  .active-name { color: #f4c668; font-weight: 700; }
-  .active-cool { color: #9aa5a8; }
-  .card-subnote { font-size: 13px; color: #9ba5a8; margin-bottom: 6px; }
-  .card-condition { font-size: 13.5px; font-weight: 600; color: #7cc4fa; margin-top: 4px; }
-  .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.14); font-size: 12.5px; color: #a4b2b6; line-height: 1.45; }
-  .card-source-label { color: #e8be6b; font-weight: 700; margin-right: 4px; }
+  .card-effects li { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin-bottom: 3px; }
+  .card-active { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin: 4px 0 8px; }
+  .active-name { color: var(--card-title); font-weight: 700; }
+  .active-cool { color: var(--card-muted); }
+  .card-subnote { font-size: 12.5px; color: var(--card-muted); margin-bottom: 6px; line-height: 1.5; }
+  .card-condition { font-size: 13px; font-weight: 600; color: var(--card-stat); margin-top: 4px; line-height: 1.45; }
+  .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(158, 168, 172, 0.25); font-size: 12.5px; color: var(--card-muted); line-height: 1.45; }
+  .card-source-label { color: var(--card-title); font-weight: 700; margin-right: 4px; }
   .card-actions { display: flex; gap: 6px; margin-top: 8px; }
-  .card-mini-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(201,168,106,0.4); color: #f4c668; font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
-  .card-mini-btn:hover { background: rgba(244,198,104,0.2); }
+  .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+  .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
 
-  .c-green { color: #67d66d; font-weight: 700; }
-  .c-red { color: #eb5e5e; font-weight: 700; }
-  .c-yellow { color: #f2c85b; font-weight: 700; }
+  .c-green { color: #52c45a; font-weight: 700; }
+  .c-red { color: #e05252; font-weight: 700; }
+  .c-yellow { color: #e5b842; font-weight: 700; }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
@@ -306,8 +315,8 @@
         <span id="tocArrow">⌄</span>
       </div>
       <ul id="tocList">
-        <li><a href="#s-1">1.</a> 개요</li>
-        <li><a href="#s-2">2.</a> 넘버스 도감</li>
+        <li><a href="#s-1">1.</a> <a href="#s-1">개요</a></li>
+        <li><a href="#s-2">2.</a> <a href="#s-2">넘버스 도감</a></li>
       </ul>
     </div>
 
