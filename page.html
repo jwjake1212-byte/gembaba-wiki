@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>새 문서 - 겜바바 팬위키</title>
+<script src="wiki-sync.js"></script>
+<style>
+  :root {
+    --bg-body: #141517; --bg-card: #1c1d1f; --header-bg: #242629;
+    --text-main: #dddddd; --text-title: #ffffff; --text-muted: #999999;
+    --border-color: #33353a; --border-box: #44474e;
+    --accent-color: #e69d35; --accent-hover: #c47f1d;
+    --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
+  }
+  body.light-mode {
+    --bg-body: #f5f6f7; --bg-card: #ffffff; --header-bg: #008275;
+    --text-main: #373a3c; --text-title: #111111; --text-muted: #777777;
+    --border-color: #e1e8ed; --border-box: #d0d7de;
+    --accent-color: #0275d8; --accent-hover: #0157a3;
+    --hover-bg: #f4f5f7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  html, body { overflow-x: hidden; width: 100%; }
+  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; word-break: keep-all; overflow-wrap: break-word; }
+  a { color: var(--accent-color); text-decoration: none; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+  header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
+  .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; white-space: nowrap; }
+  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; }
+  body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
+  .nav-item { cursor: pointer; opacity: 0.9; white-space: nowrap; }
+  .nav-item:hover { opacity: 1; color: var(--accent-color); }
+  .nav-right { display: flex; align-items: center; gap: 6px; }
+  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 6px; border-radius: var(--radius-sm); }
+
+  .container { max-width: 1200px; margin: 16px auto; display: flex; gap: 16px; padding: 0 15px; }
+  .main-content { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px 30px; min-width: 0; }
+  .sidebar { width: 280px; flex-shrink: 0; }
+
+  .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
+  .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
+  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); }
+  .btn-group button:last-child { border-right: none; }
+  .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
+  .toc ul { list-style: none; padding-left: 0; margin-top: 8px; }
+  .toc li { margin: 4px 0; }
+
+  h2 { font-size: 22px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 26px 0 12px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); cursor: pointer; }
+  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 18px; font-size: 14px; }
+  .section-body { margin-bottom: 14px; white-space: pre-line; }
+
+  .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
+  .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); }
+  .widget-list { list-style: none; }
+  .widget-list li { padding: 8px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+  .widget-list li:last-child { border-bottom: none; }
+
+  .wiki-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+  .wiki-modal-backdrop.open { display: flex; }
+  .wiki-modal { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-md); padding: 20px 22px; color: var(--text-main); }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-box); }
+  .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
+  .form-row input, .form-row textarea { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px; }
+  .form-row textarea { min-height: 110px; resize: vertical; }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; }
+  body.light-mode .btn-primary { color: #fff; }
+  .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; }
+  .history-item { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .history-meta { font-size: 12.5px; color: var(--text-muted); }
+  .history-summary { font-size: 13.5px; color: var(--text-title); font-weight: 600; margin-top: 2px; }
+
+  @media (max-width: 850px) {
+    .container { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .form-grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="nav-left">
+      <a href="index.html" class="logo">
+        <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
+      </a>
+      <a href="index.html" class="nav-item">🏠 대문</a>
+      <span class="nav-item" onclick="openCreateDocModal()">📄 새 문서</span>
+      <span class="nav-item" onclick="openSectionEditor(null)">➕ 문단 추가</span>
+      <span class="nav-item" onclick="openHistoryModal()">🕒 역사</span>
+    </div>
+    <div class="nav-right">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="라이트/다크모드 전환">☀️</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <main class="main-content">
+    <div class="doc-top">
+      <div>
+        <h1 class="doc-title" id="docTitleHeading">문서 불러오는 중...</h1>
+        <div class="doc-meta" id="docMeta"></div>
+      </div>
+      <div class="btn-group">
+        <button onclick="openCreateDocModal()">📄 새 문서</button>
+        <button onclick="openTitleEditor()">✎ 제목 변경</button>
+        <button onclick="openSectionEditor(null)">➕ 문단 추가</button>
+        <button onclick="openHistoryModal()">🕒 역사</button>
+      </div>
+    </div>
+
+    <div class="toc">
+      <strong>목차</strong>
+      <ul id="tocList"></ul>
+    </div>
+
+    <div id="sectionsContainer"></div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="widget">
+      <div class="widget-title"><span>📚 생성된 문서 목록</span></div>
+      <ul class="widget-list" id="docIndexList">
+        <li><a href="index.html">던전 앤 스톤 (본문)</a></li>
+        <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<!-- 새 문서 만들기 모달 -->
+<div class="wiki-modal-backdrop" id="createDocModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>📄 새 문서 만들기</h3>
+      <button class="modal-close" onclick="closeModal('createDocModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>문서 제목 *</label>
+      <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/등장인물 및 종족">
+    </div>
+    <div class="form-row">
+      <label>문서 슬러그/키 (영문·숫자·하이픈 권장, 비워두면 자동 생성)</label>
+      <input type="text" id="newPageSlugInput" placeholder="예: characters">
+    </div>
+    <div class="form-row">
+      <label>첫 문단 제목</label>
+      <input type="text" id="newPageFirstHeadingInput" value="개요">
+    </div>
+    <div class="form-row">
+      <label>첫 문단 본문</label>
+      <textarea id="newPageFirstBodyInput" placeholder="새 문서의 첫 내용을 입력하세요."></textarea>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="newPageEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="newPageSummaryInput" placeholder="예: 새 문서 생성">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('createDocModal')">취소</button>
+      <button class="btn-primary" onclick="createNewWikiPage()">문서 생성 및 이동</button>
+    </div>
+  </div>
+</div>
+
+<!-- 제목 변경 모달 -->
+<div class="wiki-modal-backdrop" id="titleEditModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>✎ 문서 제목 변경</h3>
+      <button class="modal-close" onclick="closeModal('titleEditModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>새 문서 제목 *</label>
+      <input type="text" id="newDocTitleInput">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="titleEditorInput">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="titleSummaryInput">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('titleEditModal')">취소</button>
+      <button class="btn-primary" onclick="saveDocTitle()">제목 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 문단 편집/추가 모달 -->
+<div class="wiki-modal-backdrop" id="sectionEditModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3 id="secModalTitle">문단 편집</h3>
+      <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
+    </div>
+    <input type="hidden" id="editingSecId">
+    <div class="form-row">
+      <label>문단 제목 *</label>
+      <input type="text" id="secHeadingInput">
+    </div>
+    <div class="form-row">
+      <label>문단 본문</label>
+      <textarea id="secContentInput"></textarea>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="secEditorInput">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="secSummaryInput">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
+      <button class="btn-primary" onclick="saveSectionEdit()">저장 및 이력 기록</button>
+    </div>
+  </div>
+</div>
+
+<!-- 역사 및 복원 모달 -->
+<div class="wiki-modal-backdrop" id="historyModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>🕒 문서 역사 및 복원</h3>
+      <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
+    </div>
+    <div id="historyList"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('historyModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const INDEX_LIST_KEY = "wiki_doc_index";
+  const params = new URLSearchParams(location.search);
+  const slug = (params.get("doc") || "sample_page").trim();
+  const docKey = `custom_doc_${slug}`;
+
+  let docState = null;
+  let historyList = [];
+
+  function nowStr() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function sanitizeSlug(raw) {
+    const cleaned = (raw || "").trim().toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+    return cleaned || `doc-${Date.now().toString(36)}`;
+  }
+
+  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function toggleTheme() {
+    document.body.classList.toggle("light-mode");
+    document.getElementById("themeIcon").textContent = document.body.classList.contains("light-mode") ? "🌙" : "☀️";
+  }
+
+  function openCreateDocModal() {
+    document.getElementById("newPageTitleInput").value = "";
+    document.getElementById("newPageSlugInput").value = "";
+    document.getElementById("newPageFirstHeadingInput").value = "개요";
+    document.getElementById("newPageFirstBodyInput").value = "";
+    document.getElementById("newPageEditorInput").value = "";
+    document.getElementById("newPageSummaryInput").value = "";
+    openModal("createDocModal");
+  }
+
+  async function registerInDocIndex(targetSlug, title) {
+    const currentList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
+    const filtered = Array.isArray(currentList) ? currentList.filter(item => item.slug !== targetSlug) : [];
+    filtered.unshift({ slug: targetSlug, title });
+    await WikiSync.saveDocAndRevision(
+      INDEX_LIST_KEY,
+      filtered.slice(0, 50),
+      "시스템",
+      `문서 목록 등록: ${title}`,
+      nowStr()
+    );
+    renderDocIndexSidebar(filtered);
+  }
+
+  function renderDocIndexSidebar(items) {
+    const ul = document.getElementById("docIndexList");
+    const base = `
+      <li><a href="index.html">던전 앤 스톤 (본문)</a></li>
+      <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a></li>
+    `;
+    const custom = (items || []).map(it =>
+      `<li><a href="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</a></li>`
+    ).join("");
+    ul.innerHTML = base + custom;
+  }
+
+  async function createNewWikiPage() {
+    const title = document.getElementById("newPageTitleInput").value.trim();
+    if (!title) { alert("문서 제목을 입력해주세요."); return; }
+    const targetSlug = sanitizeSlug(document.getElementById("newPageSlugInput").value || title);
+    const firstHeading = document.getElementById("newPageFirstHeadingInput").value.trim() || "개요";
+    const firstBody = document.getElementById("newPageFirstBodyInput").value;
+    const editor = document.getElementById("newPageEditorInput").value;
+    const summary = document.getElementById("newPageSummaryInput").value || `'${title}' 문서 생성`;
+    const ts = nowStr();
+
+    const newDoc = {
+      title,
+      updatedAt: ts,
+      sections: [{ id: "s1", heading: firstHeading, body: firstBody }]
+    };
+
+    await WikiSync.saveDocAndRevision(`custom_doc_${targetSlug}`, newDoc, editor, summary, ts);
+    await registerInDocIndex(targetSlug, title);
+    location.href = `page.html?doc=${encodeURIComponent(targetSlug)}`;
+  }
+
+  function renderPage() {
+    if (!docState) return;
+    document.title = `${docState.title} - 겜바바 팬위키`;
+    document.getElementById("docTitleHeading").textContent = docState.title;
+    document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
+
+    const toc = document.getElementById("tocList");
+    const container = document.getElementById("sectionsContainer");
+    toc.innerHTML = "";
+    container.innerHTML = "";
+
+    (docState.sections || []).forEach((sec, idx) => {
+      const num = idx + 1;
+      const anchor = `s-${num}`;
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="#${anchor}">${num}.</a> ${sec.heading}`;
+      toc.appendChild(li);
+
+      const h2 = document.createElement("h2");
+      h2.id = anchor;
+      h2.innerHTML = `
+        <span><a href="#${anchor}">${num}.</a> ${sec.heading}</span>
+        <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
+      `;
+      container.appendChild(h2);
+
+      const div = document.createElement("div");
+      div.innerHTML = (sec.body && sec.body.trim())
+        ? `<div class="section-body">${sec.body}</div>`
+        : `<div class="stub-box">📝 이 문단은 아직 내용이 작성되지 않았습니다. <a href="javascript:void(0)" onclick="openSectionEditor('${sec.id}')">[편집]</a>을 눌러 내용을 추가해 보세요.</div>`;
+      container.appendChild(div);
+    });
+  }
+
+  async function persistCurrentDoc(editor, summary) {
+    docState.updatedAt = nowStr();
+    const snap = JSON.parse(JSON.stringify(docState));
+    const rev = await WikiSync.saveDocAndRevision(docKey, snap, editor, summary, docState.updatedAt);
+    historyList.unshift({ id: rev.id, time: rev.created_at_str, editor: rev.editor, summary: rev.summary, snapshot: snap });
+    await registerInDocIndex(slug, docState.title);
+    renderPage();
+  }
+
+  function openTitleEditor() {
+    document.getElementById("newDocTitleInput").value = docState.title;
+    document.getElementById("titleEditorInput").value = "";
+    document.getElementById("titleSummaryInput").value = "";
+    openModal("titleEditModal");
+  }
+
+  async function saveDocTitle() {
+    const t = document.getElementById("newDocTitleInput").value.trim();
+    if (!t) { alert("제목을 입력해주세요."); return; }
+    const prev = docState.title;
+    docState.title = t;
+    const editor = document.getElementById("titleEditorInput").value;
+    const summary = document.getElementById("titleSummaryInput").value || `제목 변경: '${prev}' → '${t}'`;
+    await persistCurrentDoc(editor, summary);
+    closeModal("titleEditModal");
+  }
+
+  function openSectionEditor(secId) {
+    if (!secId) {
+      document.getElementById("editingSecId").value = "";
+      document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
+      document.getElementById("secHeadingInput").value = "";
+      document.getElementById("secContentInput").value = "";
+    } else {
+      const sec = docState.sections.find(s => s.id === secId);
+      if (!sec) return;
+      document.getElementById("editingSecId").value = sec.id;
+      document.getElementById("secModalTitle").textContent = `📝 '${sec.heading}' 문단 편집`;
+      document.getElementById("secHeadingInput").value = sec.heading;
+      document.getElementById("secContentInput").value = sec.body || "";
+    }
+    document.getElementById("secEditorInput").value = "";
+    document.getElementById("secSummaryInput").value = "";
+    openModal("sectionEditModal");
+  }
+
+  async function saveSectionEdit() {
+    const secId = document.getElementById("editingSecId").value;
+    const heading = document.getElementById("secHeadingInput").value.trim();
+    if (!heading) { alert("문단 제목을 입력해주세요."); return; }
+    const body = document.getElementById("secContentInput").value;
+    const editor = document.getElementById("secEditorInput").value;
+    let defaultSummary = "";
+
+    if (!secId) {
+      docState.sections.push({ id: "sec-" + Date.now(), heading, body });
+      defaultSummary = `'${heading}' 문단 추가`;
+    } else {
+      const sec = docState.sections.find(s => s.id === secId);
+      if (sec) { sec.heading = heading; sec.body = body; }
+      defaultSummary = `'${heading}' 문단 수정`;
+    }
+
+    const summary = document.getElementById("secSummaryInput").value || defaultSummary;
+    await persistCurrentDoc(editor, summary);
+    closeModal("sectionEditModal");
+  }
+
+  async function openHistoryModal() {
+    historyList = await WikiSync.loadRevisions(docKey);
+    const el = document.getElementById("historyList");
+    el.innerHTML = historyList.length
+      ? historyList.map((h, i) => `
+          <div class="history-item">
+            <div>
+              <div class="history-meta">${h.time} · 작성자: <strong>${h.editor}</strong> ${i === 0 ? "(현재 버전)" : ""}</div>
+              <div class="history-summary">${h.summary}</div>
+            </div>
+            <button class="btn-secondary" onclick="restoreRev('${h.id}')">이 버전으로 복원</button>
+          </div>
+        `).join("")
+      : "<p>저장된 수정 이력이 없습니다.</p>";
+    openModal("historyModal");
+  }
+
+  async function restoreRev(id) {
+    const found = historyList.find(h => h.id === id);
+    if (!found || !found.snapshot) return;
+    if (!confirm(`${found.time} (${found.summary}) 버전으로 복원하시겠습니까?`)) return;
+    docState = JSON.parse(JSON.stringify(found.snapshot));
+    await persistCurrentDoc("복원 기능", `'${found.time}' 버전 복원`);
+    closeModal("historyModal");
+  }
+
+  async function initPage() {
+    const fallback = {
+      title: slug === "sample_page" ? "새 문서" : slug,
+      updatedAt: nowStr(),
+      sections: [{ id: "s1", heading: "개요", body: "" }]
+    };
+    docState = await WikiSync.loadDoc(docKey, fallback);
+    historyList = await WikiSync.loadRevisions(docKey);
+    const idxList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
+    renderDocIndexSidebar(idxList);
+    renderPage();
+  }
+
+  initPage();
+</script>
+</body>
+</html>
