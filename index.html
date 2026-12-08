@@ -78,6 +78,8 @@
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
   .toc li { margin: 5px 0; }
+  .toc a.toc-has-ref { color: #ffd43b; font-weight: 700; }
+  .toc a.toc-has-ref:hover { color: #ffe066; }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
@@ -95,7 +97,6 @@
   .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
   .section-body { margin-bottom: 14px; white-space: pre-line; }
 
-  /* 초록색 본문 안내 배지 */
   .main-article-ref { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 14px; font-size: 14.5px; color: var(--text-main); white-space: normal; }
   .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; margin-top: 2px; }
 
@@ -256,7 +257,7 @@
     <div class="toc-media-wrapper">
       <div class="toc" id="tocBox">
         <div class="toc-header" onclick="toggleToc()">
-          <span>📑 만들어진 문단 목록</span>
+          <span>목차</span>
           <span id="tocArrow">⌄</span>
         </div>
         <ul id="tocList"></ul>
@@ -448,6 +449,11 @@
     return `<div class="main-article-ref"><span class="ref-badge-icon" aria-hidden="true">${GREEN_BADGE_ICON_SVG}</span><span>자세한 내용은 ${linkTag} 문서를 참고하십시오.</span></div>`;
   }
 
+  function hasDocReferenceNotice(bodyHtml) {
+    const raw = String(bodyHtml || "");
+    return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+  }
+
   const INITIAL_DOC = {
     title: "던전 앤 스톤",
     updatedAt: "2026-12-07 15:36:00",
@@ -568,7 +574,6 @@
     container.innerHTML = "";
 
     docState.sections.forEach((sec, idx) => {
-      // 구버전 호환(showNumbersRef가 true이고 body가 비어 있을 경우 자동 보정)
       if (sec.showNumbersRef && !(sec.body || "").trim()) {
         sec.body = makeMainArticleRefHtml("numbers.html", "던전 앤 스톤/넘버스 정보");
         sec.showNumbersRef = false;
@@ -576,8 +581,10 @@
 
       const num = idx + 1;
       const anchorId = `s-${num}`;
+      const highlighted = hasDocReferenceNotice(sec.body);
+
       const li = document.createElement("li");
-      li.innerHTML = `<a href="#${anchorId}">${num}. ${sec.heading}</a>`;
+      li.innerHTML = `<a href="#${anchorId}" class="${highlighted ? "toc-has-ref" : ""}">${num}. ${sec.heading}</a>`;
       tocList.appendChild(li);
 
       const h2 = document.createElement("h2");
