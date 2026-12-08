@@ -1031,7 +1031,7 @@
     }
   }
 
-  async function deleteCurrentDocument() {
+ async function deleteCurrentDocument() {
     if (PROTECTED_SLUGS.includes(slug)) {
       alert("기본 문서는 삭제할 수 없습니다.");
       return;
@@ -1050,15 +1050,26 @@
       const nextList = Array.isArray(currentList) ? currentList.filter(it => it.slug !== slug) : [];
       await WikiSync.saveDocAndRevision(INDEX_LIST_KEY, nextList, "편집자", `'${title}' 문서 삭제`, nowStr());
 
-      if (typeof WikiSync.saveDoc === "function") {
-        await WikiSync.saveDoc(docKey, null);
-      } else {
-        await WikiSync.saveDocAndRevision(docKey, null, "편집자", `'${title}' 문서 삭제됨`, nowStr());
+      // null 대신 빈 문서 객체로 안전하게 덮어써서 saveDoc/Supabase null 오류 방지
+      const emptyDoc = {
+        title,
+        updatedAt: nowStr(),
+        cardSectionTitle: "도감 카드",
+        sections: [],
+        items: [],
+        footnotes: [],
+        deleted: true
+      };
+      try {
+        await WikiSync.saveDocAndRevision(docKey, emptyDoc, "편집자", `'${title}' 문서 삭제됨`, nowStr());
+      } catch (innerErr) {
+        console.warn("문서 본문 덮어쓰기 경고:", innerErr);
       }
 
       location.href = "index.html";
     } catch (e) {
-      alert("문서 삭제 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+      console.error("문서 삭제 오류:", e);
+      alert("문서 삭제 중 오류가 발생했습니다. 브라우저 콘솔(F12) 오류를 확인해 주세요.");
       if (btn) {
         btn.textContent = "🗑️ 문서 삭제";
         btn.disabled = false;
