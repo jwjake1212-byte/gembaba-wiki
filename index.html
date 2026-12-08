@@ -77,9 +77,7 @@
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 240px; font-size: 14px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 5px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .toc-del-btn { font-size: 11.5px; color: #e86b6b; cursor: pointer; opacity: 0.85; }
-  .toc-del-btn:hover { opacity: 1; text-decoration: underline; }
+  .toc li { margin: 5px 0; }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
@@ -89,11 +87,9 @@
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
-  .sec-actions { display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
+  .sec-actions { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
-  .del-link { font-size: 12.5px; font-weight: normal; color: #e86b6b; white-space: nowrap; cursor: pointer; }
-  .del-link:hover { text-decoration: underline; }
   p { margin-bottom: 12px; }
 
   .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
@@ -385,7 +381,6 @@
   </div>
 </div>
 
-<!-- 문단 본문용 링크 넣기 모달 -->
 <div class="wiki-modal-backdrop" id="indexLinkModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -540,16 +535,11 @@
     tocList.innerHTML = "";
     container.innerHTML = "";
 
-    const canDelete = docState.sections.length > 1;
-
     docState.sections.forEach((sec, idx) => {
       const num = idx + 1;
       const anchorId = `s-${num}`;
       const li = document.createElement("li");
-      li.innerHTML = `
-        <a href="#${anchorId}">${num}. ${sec.heading}</a>
-        ${canDelete ? `<span class="toc-del-btn" onclick="deleteSectionById('${sec.id}')">[삭제]</span>` : ""}
-      `;
+      li.innerHTML = `<a href="#${anchorId}">${num}. ${sec.heading}</a>`;
       tocList.appendChild(li);
 
       const h2 = document.createElement("h2");
@@ -558,7 +548,6 @@
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchorId}">${num}.</a> ${sec.heading}</span>
         <span class="sec-actions">
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
-          ${canDelete ? `<span class="del-link" onclick="deleteSectionById('${sec.id}')">[삭제]</span>` : ""}
         </span>
       `;
       container.appendChild(h2);
@@ -706,7 +695,9 @@
     closeModal("sectionEditModal");
   }
 
-  async function deleteSectionById(secId) {
+  async function deleteEditingSectionFromModal() {
+    const secId = document.getElementById("editingSecId").value;
+    if (!secId) return;
     if (docState.sections.length <= 1) {
       alert("최소 1개의 문단은 남아 있어야 합니다.");
       return;
@@ -715,14 +706,9 @@
     if (!target) return;
     if (!confirm(`'${target.heading}' 문단을 삭제하시겠습니까? (삭제 후에도 '🕒 역사'에서 복원할 수 있습니다.)`)) return;
     docState.sections = docState.sections.filter(s => s.id !== secId);
-    await persistIndex("편집자", `'${target.heading}' 문단 삭제`);
-  }
-
-  async function deleteEditingSectionFromModal() {
-    const secId = document.getElementById("editingSecId").value;
-    if (!secId) return;
+    const editor = document.getElementById("secEditorInput").value || "편집자";
     closeModal("sectionEditModal");
-    await deleteSectionById(secId);
+    await persistIndex(editor, `'${target.heading}' 문단 삭제`);
   }
 
   async function openHistoryModal() {
