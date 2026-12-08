@@ -96,6 +96,14 @@
     text-decoration: none;
     cursor: pointer;
   }
+  .toc li.toc-has-ref .toc-sec-link {
+    color: var(--accent-color);
+    cursor: pointer;
+  }
+  .toc li.toc-has-ref .toc-sec-link:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+  }
   .toc .toc-sec-link:hover {
     text-decoration: none;
   }
@@ -238,11 +246,11 @@
   .tool-btn.green:hover { background: rgba(0,164,115,0.15); }
   .tool-btn.note-subtle { padding: 3px 8px; font-size: 11.5px; color: var(--text-muted); border-style: dashed; }
   .tool-btn.note-subtle:hover { color: var(--accent-color); border-color: var(--accent-color); border-style: solid; }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 9px 18px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 14px; }
   body.light-mode .btn-primary { color: #fff; }
   .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 9px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; }
-  .btn-danger { background: #7f2424; color: #fff; border: none; padding: 7px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; margin-right: auto; }
+  .btn-danger { background: #7f2424; color: #fff; border: none; padding: 7px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; }
   .history-item { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .history-meta { font-size: 12.5px; color: var(--text-muted); }
   .history-summary { font-size: 13.5px; color: var(--text-title); font-weight: 600; margin-top: 2px; }
@@ -349,7 +357,7 @@
       <div class="filter-pills" id="categoryFilterPills">
         <button class="pill-btn active" data-cat="전체" onclick="setCategoryFilter('전체', this)">전체</button>
         <button class="pill-btn" data-cat="정수" onclick="setCategoryFilter('정수', this)">정수</button>
-        <button class="pill-btn" data-cat="몬스터" onclick="setCategoryFilter('몬스터', this)">몬스터</button>
+        <button class="pill-btn" data-cat="등장인물" onclick="setCategoryFilter('등장인물', this)">등장인물</button>
         <button class="pill-btn" data-cat="종족" onclick="setCategoryFilter('종족', this)">종족</button>
         <button class="pill-btn" data-cat="지역" onclick="setCategoryFilter('지역', this)">지역</button>
         <button class="pill-btn" data-cat="장비" onclick="setCategoryFilter('장비', this)">장비</button>
@@ -397,7 +405,7 @@
     </div>
     <div class="form-row">
       <label>도감 이름 *</label>
-      <input type="text" id="cardSectionTitleInput" placeholder="예: 정수 도감, 몬스터 도감">
+      <input type="text" id="cardSectionTitleInput" placeholder="예: 정수 도감, 등장인물 도감">
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('cardSectionTitleModal')">취소</button>
@@ -475,6 +483,7 @@
       <input type="text" id="secEditorInput" placeholder="비워두면 '익명 편집자'로 표시됩니다">
     </div>
     <div class="modal-actions">
+      <button class="btn-danger" id="deleteSecModalBtn" style="display:none; margin-right:auto;" onclick="deleteEditingSectionFromModal()">🗑️ 이 문단 삭제</button>
       <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
       <button class="btn-primary" onclick="saveSectionEdit()">저장하기</button>
     </div>
@@ -1171,19 +1180,11 @@
     docState.sections.forEach((sec, idx) => {
       const num = idx + 1;
       const anchor = `s-${num}`;
-      const refUrl = extractReferenceTargetUrl(sec.body);
-      const highlighted = Boolean(refUrl) || hasDocReferenceNotice(sec.body);
+      const highlighted = hasDocReferenceNotice(sec.body);
 
       const li = document.createElement("li");
       if (highlighted) li.className = "toc-has-ref";
-      if (refUrl) {
-        const safeRefUrl = escapeHtmlText(refUrl);
-        const isExternal = /^https?:\/\//i.test(refUrl);
-        const extAttr = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
-        li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="#${anchor}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
-      } else {
-        li.innerHTML = `<a href="#${anchor}" class="toc-num-link">${num}.</a><span>${escapeHtmlText(sec.heading)}</span>`;
-      }
+      li.innerHTML = `<a href="#${anchor}" class="toc-num-link">${num}.</a><a href="#${anchor}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
       toc.appendChild(li);
 
       const h2 = document.createElement("h2");
@@ -1204,7 +1205,7 @@
     });
 
     const cardsTocLi = document.createElement("li");
-    cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">#</a><span>${escapeHtmlText(docState.cardSectionTitle)}</span>`;
+    cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">#</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
     toc.appendChild(cardsTocLi);
 
     renderRecentWidget();
@@ -1239,11 +1240,13 @@
   }
 
   function openSectionEditor(secId) {
+    const delBtn = document.getElementById("deleteSecModalBtn");
     if (!secId) {
       document.getElementById("editingSecId").value = "";
       document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
       document.getElementById("secHeadingInput").value = "";
       document.getElementById("secContentInput").value = "";
+      delBtn.style.display = "none";
     } else {
       const sec = docState.sections.find(s => s.id === secId);
       if (!sec) return;
@@ -1251,6 +1254,7 @@
       document.getElementById("secModalTitle").textContent = `✏️ '${sec.heading}' 편집하기`;
       document.getElementById("secHeadingInput").value = sec.heading;
       document.getElementById("secContentInput").value = sec.body || "";
+      delBtn.style.display = docState.sections.length > 1 ? "inline-block" : "none";
     }
     document.getElementById("secEditorInput").value = "";
     openModal("sectionEditModal");
@@ -1275,6 +1279,22 @@
 
     await persistCurrentDoc(editor, summary);
     closeModal("sectionEditModal");
+  }
+
+  async function deleteEditingSectionFromModal() {
+    const secId = document.getElementById("editingSecId").value;
+    if (!secId) return;
+    if ((docState.sections || []).length <= 1) {
+      alert("최소 1개의 문단은 남아 있어야 합니다.");
+      return;
+    }
+    const target = docState.sections.find(s => s.id === secId);
+    if (!target) return;
+    if (!confirm(`'${target.heading}' 문단을 삭제할까요? (삭제 후에도 '🕒 역사'에서 복원할 수 있습니다.)`)) return;
+    docState.sections = docState.sections.filter(s => s.id !== secId);
+    const editor = document.getElementById("secEditorInput").value || "편집자";
+    closeModal("sectionEditModal");
+    await persistCurrentDoc(editor, `'${target.heading}' 문단 삭제`);
   }
 
   function openItemEditor(dataIndex) {
