@@ -53,6 +53,8 @@
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
   .toc ul { list-style: none; padding-left: 0; margin-top: 8px; }
   .toc li { margin: 4px 0; }
+  .toc a.toc-has-ref { color: #ffd43b; font-weight: 700; }
+  .toc a.toc-has-ref:hover { color: #ffe066; }
 
   h2 { font-size: 22px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 26px 0 12px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .sec-btns { display: flex; gap: 6px; }
@@ -62,6 +64,9 @@
   .stub-box { border: 1px dashed var(--border-box); background: var(--hover-bg); border-radius: 8px; padding: 18px; margin: 12px 0 18px; text-align: center; }
   .stub-box p { margin-bottom: 10px; color: var(--text-muted); font-size: 14px; }
   .section-body { margin-bottom: 14px; white-space: pre-line; }
+
+  .main-article-ref { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 14px; font-size: 14.5px; color: var(--text-main); white-space: normal; }
+  .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; margin-top: 2px; }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); }
@@ -83,6 +88,8 @@
   .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
   .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
   .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .tool-btn.green { border-color: #00a473; color: #36d399; }
+  .tool-btn.green:hover { background: rgba(0,164,115,0.15); }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 9px 18px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 14px; }
   body.light-mode .btn-primary { color: #fff; }
@@ -132,7 +139,7 @@
     </div>
 
     <div class="toc">
-      <strong>📑 목차</strong>
+      <strong>목차</strong>
       <ul id="tocList"></ul>
     </div>
 
@@ -172,7 +179,8 @@
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<s>', '</s>')"><s>취소선</s></button>
-        <button type="button" class="tool-btn" onclick="openLinkInsertModal('newPageFirstBodyInput')">🔗 링크 넣기</button>
+        <button type="button" class="tool-btn" onclick="openLinkInsertModal('newPageFirstBodyInput', 'link')">🔗 링크 넣기</button>
+        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('newPageFirstBodyInput', 'badge')">📗 본문 안내 넣기</button>
       </div>
       <textarea id="newPageFirstBodyInput" placeholder="여기에 내용을 편하게 적어주세요."></textarea>
     </div>
@@ -194,7 +202,7 @@
       <h3 id="secModalTitle">✏️ 내용 편집하기</h3>
       <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
     </div>
-    <div class="helper-tip">글자를 드래그한 뒤 위 버튼을 누르면 <strong>굵게</strong>나 <u>밑줄</u>, <strong>링크</strong>를 쉽게 넣을 수 있습니다.</div>
+    <div class="helper-tip">글자를 드래그한 뒤 위 버튼을 누르면 <strong>굵게</strong>나 <u>밑줄</u>, <strong>링크</strong>, <strong>본문 안내</strong>를 쉽게 넣을 수 있습니다.</div>
     <input type="hidden" id="editingSecId">
     <div class="form-row">
       <label>문단 제목 *</label>
@@ -207,7 +215,8 @@
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<s>', '</s>')"><s>취소선</s></button>
         <button type="button" class="tool-btn" onclick="insertBullet('secContentInput')">• 목록 추가</button>
-        <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput')">🔗 링크 넣기</button>
+        <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput', 'link')">🔗 링크 넣기</button>
+        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('secContentInput', 'badge')">📗 본문 안내 넣기</button>
       </div>
       <textarea id="secContentInput" placeholder="내용을 입력하세요."></textarea>
     </div>
@@ -259,18 +268,19 @@
   </div>
 </div>
 
-<!-- 5. 초보자용 링크 넣기 모달 -->
+<!-- 5. 초보자용 링크 / 본문 안내 넣기 모달 -->
 <div class="wiki-modal-backdrop" id="linkInsertModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3>🔗 링크 넣기</h3>
+      <h3 id="linkModalTitle">🔗 링크 넣기</h3>
       <button class="modal-close" onclick="closeModal('linkInsertModal')">✕</button>
     </div>
-    <div class="helper-tip">위키 안의 다른 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다. (URL 넣기가 번거로우면 취소해도 됩니다.)</div>
+    <div class="helper-tip" id="linkModalTip">위키 안의 다른 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다.</div>
     <input type="hidden" id="linkTargetTextareaId">
+    <input type="hidden" id="linkInsertMode" value="link">
     <div class="form-row">
-      <label>1. 화면에 보일 글자 *</label>
-      <input type="text" id="linkLabelInput" placeholder="예: 넘버스 정보 보기 또는 공식 사이트">
+      <label>1. 화면에 보일 문서 이름 *</label>
+      <input type="text" id="linkLabelInput" placeholder="예: 던전 앤 스톤 또는 공식 사이트">
     </div>
     <div class="form-row">
       <label>2. 연결할 위키 문서 선택 (선택)</label>
@@ -282,16 +292,32 @@
     </div>
     <div class="form-row">
       <label>3. 연결할 주소(URL)</label>
-      <input type="text" id="linkUrlInput" placeholder="예: https://example.com 또는 page.html?doc=...">
+      <input type="text" id="linkUrlInput" placeholder="예: index.html 또는 page.html?doc=...">
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('linkInsertModal')">취소</button>
-      <button class="btn-primary" onclick="insertLinkIntoTextarea()">링크 넣기</button>
+      <button class="btn-primary" onclick="insertLinkIntoTextarea()">넣기</button>
     </div>
   </div>
 </div>
 
 <script>
+  const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+
+  function makeMainArticleRefHtml(url, label) {
+    const safeUrl = url.replace(/"/g, "&quot;");
+    const isExt = /^https?:\/\//i.test(url);
+    const linkTag = isExt
+      ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : `<a href="${safeUrl}">${label}</a>`;
+    return `<div class="main-article-ref"><span class="ref-badge-icon" aria-hidden="true">${GREEN_BADGE_ICON_SVG}</span><span>자세한 내용은 ${linkTag} 문서를 참고하십시오.</span></div>`;
+  }
+
+  function hasDocReferenceNotice(bodyHtml) {
+    const raw = String(bodyHtml || "");
+    return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+  }
+
   const INDEX_LIST_KEY = "wiki_doc_index";
   const params = new URLSearchParams(location.search);
   const slug = (params.get("doc") || "sample_page").trim();
@@ -338,7 +364,7 @@
     sel.innerHTML = baseOptions + docOptions;
   }
 
-  function openLinkInsertModal(textareaId) {
+  function openLinkInsertModal(textareaId, mode = "link") {
     const ta = document.getElementById(textareaId);
     savedSelectionRange = {
       start: ta ? ta.selectionStart : 0,
@@ -347,6 +373,14 @@
     const selectedText = ta ? ta.value.substring(savedSelectionRange.start, savedSelectionRange.end).trim() : "";
 
     document.getElementById("linkTargetTextareaId").value = textareaId;
+    document.getElementById("linkInsertMode").value = mode;
+    if (mode === "badge") {
+      document.getElementById("linkModalTitle").textContent = "📗 본문 안내(초록 아이콘) 넣기";
+      document.getElementById("linkModalTip").innerHTML = "선택한 문서로 연결되는 <strong>초록색 문서 아이콘 + '자세한 내용은 ~ 문서를 참고하십시오.'</strong> 줄을 넣습니다.";
+    } else {
+      document.getElementById("linkModalTitle").textContent = "🔗 링크 넣기";
+      document.getElementById("linkModalTip").innerHTML = "위키 안의 다른 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다.";
+    }
     document.getElementById("linkLabelInput").value = selectedText;
     document.getElementById("linkUrlInput").value = "";
     document.getElementById("linkWikiDocSelect").value = "";
@@ -366,6 +400,7 @@
 
   function insertLinkIntoTextarea() {
     const textareaId = document.getElementById("linkTargetTextareaId").value;
+    const mode = document.getElementById("linkInsertMode").value;
     const label = document.getElementById("linkLabelInput").value.trim();
     const url = document.getElementById("linkUrlInput").value.trim();
     const ta = document.getElementById(textareaId);
@@ -379,16 +414,21 @@
       return;
     }
 
-    const isExternal = /^https?:\/\//i.test(url);
-    const safeUrl = url.replace(/"/g, "&quot;");
-    const linkHtml = isExternal
-      ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
-      : `<a href="${safeUrl}">${label}</a>`;
+    let insertedHtml = "";
+    if (mode === "badge") {
+      insertedHtml = makeMainArticleRefHtml(url, label);
+    } else {
+      const isExternal = /^https?:\/\//i.test(url);
+      const safeUrl = url.replace(/"/g, "&quot;");
+      insertedHtml = isExternal
+        ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
+        : `<a href="${safeUrl}">${label}</a>`;
+    }
 
     if (ta) {
       const before = ta.value.substring(0, savedSelectionRange.start);
       const after = ta.value.substring(savedSelectionRange.end);
-      ta.value = before + linkHtml + after;
+      ta.value = before + insertedHtml + after;
       ta.focus();
     }
     closeModal("linkInsertModal");
@@ -475,8 +515,10 @@
     (docState.sections || []).forEach((sec, idx) => {
       const num = idx + 1;
       const anchor = `s-${num}`;
+      const highlighted = hasDocReferenceNotice(sec.body);
+
       const li = document.createElement("li");
-      li.innerHTML = `<a href="#${anchor}">${num}.</a> ${sec.heading}`;
+      li.innerHTML = `<a href="#${anchor}" class="${highlighted ? "toc-has-ref" : ""}">${num}. ${sec.heading}</a>`;
       toc.appendChild(li);
 
       const h2 = document.createElement("h2");
