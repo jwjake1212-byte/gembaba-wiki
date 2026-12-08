@@ -146,9 +146,13 @@
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-box); }
   .modal-head h3 { font-size: 18px; color: var(--text-title); }
   .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+  .helper-tip { font-size: 12.5px; color: var(--text-muted); background: var(--hover-bg); padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
+  .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
+  .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
   .form-row { margin-bottom: 12px; }
   .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
-  .form-row input, .form-row textarea {
+  .form-row input, .form-row textarea, .form-row select {
     width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
     border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
   }
@@ -355,8 +359,13 @@
       <input type="text" id="secHeadingInput" placeholder="예: 등장인물 및 종족">
     </div>
     <div class="form-row">
-      <label>문단 본문 (비워두면 미작성 안내 박스가 표시됩니다)</label>
-      <textarea id="secContentInput"></textarea>
+      <label>문단 본문</label>
+      <div class="editor-toolbar">
+        <button type="button" class="tool-btn" onclick="wrapSectionText('<b>', '</b>')"><b>굵게</b></button>
+        <button type="button" class="tool-btn" onclick="wrapSectionText('<u>', '</u>')"><u>밑줄</u></button>
+        <button type="button" class="tool-btn" onclick="openIndexLinkModal()">🔗 링크 넣기</button>
+      </div>
+      <textarea id="secContentInput" placeholder="내용을 적거나 [🔗 링크 넣기]로 다른 문서·URL을 연결하세요."></textarea>
     </div>
     <div class="form-grid-2">
       <div class="form-row">
@@ -372,6 +381,37 @@
       <button class="btn-danger" id="deleteSecModalBtn" style="display:none; margin-right:auto;" onclick="deleteEditingSectionFromModal()">🗑️ 이 문단 삭제</button>
       <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
       <button class="btn-primary" onclick="saveSectionEdit()">저장 및 이력 기록</button>
+    </div>
+  </div>
+</div>
+
+<!-- 문단 본문용 링크 넣기 모달 -->
+<div class="wiki-modal-backdrop" id="indexLinkModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>🔗 문단 본문에 링크 넣기</h3>
+      <button class="modal-close" onclick="closeModal('indexLinkModal')">✕</button>
+    </div>
+    <div class="helper-tip">위키 안의 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다.</div>
+    <div class="form-row">
+      <label>1. 화면에 보일 글자 *</label>
+      <input type="text" id="idxLinkLabelInput" placeholder="예: 넘버스 정보 보기 또는 공식 사이트">
+    </div>
+    <div class="form-row">
+      <label>2. 위키 문서 선택 (선택)</label>
+      <select id="idxLinkDocSelect" onchange="applyIndexSelectedDoc()">
+        <option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>
+        <option value="index.html">던전 앤 스톤 (대문)</option>
+        <option value="numbers.html">던전 앤 스톤/넘버스 정보</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>3. 연결할 주소(URL)</label>
+      <input type="text" id="idxLinkUrlInput" placeholder="예: https://example.com 또는 page.html?doc=...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('indexLinkModal')">취소</button>
+      <button class="btn-primary" onclick="insertIndexLink()">본문에 넣기</button>
     </div>
   </div>
 </div>
@@ -413,11 +453,76 @@
 
   let docState = null;
   let indexHistory = [];
+  let savedSecRange = { start: 0, end: 0 };
 
   function nowStr() {
     const d = new Date();
     const pad = n => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function wrapSectionText(openTag, closeTag) {
+    const el = document.getElementById("secContentInput");
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    const selected = el.value.substring(start, end) || "내용";
+    el.value = el.value.substring(0, start) + openTag + selected + closeTag + el.value.substring(end);
+    el.focus();
+  }
+
+  function syncIndexLinkOptions(items) {
+    const sel = document.getElementById("idxLinkDocSelect");
+    if (!sel) return;
+    const base = `
+      <option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>
+      <option value="index.html">던전 앤 스톤 (대문)</option>
+      <option value="numbers.html">던전 앤 스톤/넘버스 정보</option>
+    `;
+    const custom = (items || []).map(it =>
+      `<option value="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</option>`
+    ).join("");
+    sel.innerHTML = base + custom;
+  }
+
+  function openIndexLinkModal() {
+    const ta = document.getElementById("secContentInput");
+    savedSecRange = { start: ta ? ta.selectionStart : 0, end: ta ? ta.selectionEnd : 0 };
+    const selected = ta ? ta.value.substring(savedSecRange.start, savedSecRange.end).trim() : "";
+    document.getElementById("idxLinkLabelInput").value = selected;
+    document.getElementById("idxLinkUrlInput").value = "";
+    document.getElementById("idxLinkDocSelect").value = "";
+    openModal("indexLinkModal");
+  }
+
+  function applyIndexSelectedDoc() {
+    const sel = document.getElementById("idxLinkDocSelect");
+    const urlInput = document.getElementById("idxLinkUrlInput");
+    const labelInput = document.getElementById("idxLinkLabelInput");
+    if (!sel.value) return;
+    urlInput.value = sel.value;
+    if (!labelInput.value.trim()) {
+      labelInput.value = sel.options[sel.selectedIndex].text;
+    }
+  }
+
+  function insertIndexLink() {
+    const label = document.getElementById("idxLinkLabelInput").value.trim();
+    const url = document.getElementById("idxLinkUrlInput").value.trim();
+    const ta = document.getElementById("secContentInput");
+    if (!label) { alert("화면에 보일 글자를 입력해주세요!"); return; }
+    if (!url) { alert("위키 문서를 고르거나 연결할 URL을 입력해주세요!"); return; }
+
+    const isExternal = /^https?:\/\//i.test(url);
+    const safeUrl = url.replace(/"/g, "&quot;");
+    const linkHtml = isExternal
+      ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : `<a href="${safeUrl}">${label}</a>`;
+
+    if (ta) {
+      ta.value = ta.value.substring(0, savedSecRange.start) + linkHtml + ta.value.substring(savedSecRange.end);
+      ta.focus();
+    }
+    closeModal("indexLinkModal");
   }
 
   function renderStub(secId) {
@@ -493,11 +598,13 @@
     const ul = document.getElementById("createdDocsSidebarList");
     if (!ul) return;
     const items = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
+    const arr = Array.isArray(items) ? items : [];
     const base = `<li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">도감</span></li>`;
-    const custom = (Array.isArray(items) ? items : []).map(it =>
+    const custom = arr.map(it =>
       `<li><a href="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</a> <span class="time">새 문서</span></li>`
     ).join("");
     ul.innerHTML = base + custom;
+    syncIndexLinkOptions(arr);
   }
 
   async function loadIndexState() {
