@@ -146,19 +146,8 @@
     word-break: keep-all;
     overflow-wrap: break-word;
   }
-  .ingame-card:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(242, 200, 107, 0.5);
-  }
-  .ingame-card::before,
-  .ingame-card::after {
-    content: "◆";
-    position: absolute;
-    font-size: 9px;
-    color: #79d2d8;
-    text-shadow: 0 0 4px rgba(121, 210, 216, 0.6);
-    line-height: 1;
-  }
+  .ingame-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(242, 200, 107, 0.5); }
+  .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: #79d2d8; text-shadow: 0 0 4px rgba(121, 210, 216, 0.6); line-height: 1; }
   .ingame-card::before { top: 5px; left: 6px; }
   .ingame-card::after { top: 5px; right: 6px; }
 
@@ -199,7 +188,6 @@
   .widget-list li:last-child { border-bottom: none; }
   .time { color: var(--text-muted); font-size: 11px; white-space: nowrap; flex-shrink: 0; }
 
-  /* 편집 / 역사 모달 */
   .wiki-modal-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
     z-index: 2000; align-items: center; justify-content: center; padding: 16px;
@@ -219,14 +207,13 @@
     width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
     border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
   }
-  .form-row textarea { min-height: 90px; resize: vertical; }
+  .form-row textarea { min-height: 80px; resize: vertical; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
   body.light-mode .btn-primary { color: #fff; }
   .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13.5px; }
   .btn-danger { background: #7f2424; color: #fff; border: none; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; }
-
   .history-item {
     border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm);
     padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -281,6 +268,7 @@
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
       <span class="nav-item">💬 최근 토론</span>
+      <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
       <span class="nav-item" onclick="openItemEditor(null)">➕ 넘버스 추가</span>
     </div>
     <div class="nav-right">
@@ -305,13 +293,13 @@
 
     <div class="doc-top">
       <div class="doc-title-area">
-        <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
+        <h1 class="doc-title" id="docTitleHeading">던전 앤 스톤/넘버스 정보</h1>
         <div class="doc-meta" id="docMeta">최근 수정 시각: 2026-12-07 18:15:00</div>
       </div>
       <div class="btn-group">
         <button onclick="location.href='index.html'">← 본문으로</button>
-        <button onclick="openOverviewEditor()">📝 편집</button>
-        <button onclick="openItemEditor(null)">➕ 항목 추가</button>
+        <button onclick="openTitleEditor()">✎ 제목 변경</button>
+        <button onclick="openOverviewEditor()">📝 개요 편집</button>
         <button onclick="openHistoryModal()">🕒 역사</button>
       </div>
     </div>
@@ -394,6 +382,34 @@
   <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="맨 아래로">↓</button>
 </div>
 
+<!-- 문서 제목 변경 모달 -->
+<div class="wiki-modal-backdrop" id="titleEditModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>✎ 문서 제목 변경</h3>
+      <button class="modal-close" onclick="closeModal('titleEditModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>새 문서 제목 *</label>
+      <input type="text" id="newDocTitleInput">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="titleEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="titleSummaryInput" placeholder="예: 문서 제목 수정">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('titleEditModal')">취소</button>
+      <button class="btn-primary" onclick="saveDocTitle()">제목 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- 개요 편집 모달 -->
 <div class="wiki-modal-backdrop" id="overviewModal">
   <div class="wiki-modal">
@@ -406,7 +422,7 @@
       <input type="text" id="ovEditor" placeholder="예: 탐험가A">
     </div>
     <div class="form-row">
-      <label>개요 본문 (HTML 태그 가능)</label>
+      <label>개요 본문</label>
       <textarea id="ovTextInput"></textarea>
     </div>
     <div class="form-row">
@@ -434,7 +450,7 @@
     <input type="hidden" id="editItemIndex">
     <div class="form-grid-2">
       <div class="form-row">
-        <label>번호 (예: 24, ???, 공백 가능)</label>
+        <label>번호</label>
         <input type="text" id="itemNoInput">
       </div>
       <div class="form-row">
@@ -453,7 +469,7 @@
       </div>
       <div class="form-row">
         <label>등급</label>
-        <input type="text" id="itemTierInput" placeholder="예: 트리플 넘버스">
+        <input type="text" id="itemTierInput">
       </div>
     </div>
     <div class="form-row">
@@ -508,6 +524,7 @@
 
 <script>
   const INITIAL_OVERVIEW = {
+    docTitle: "던전 앤 스톤/넘버스 정보",
     text: "<strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.",
     note: "※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.",
     updatedAt: "2026-12-07 18:15:00"
@@ -645,6 +662,9 @@
   }
 
   function applyOverviewToDom() {
+    const title = overviewData.docTitle || INITIAL_OVERVIEW.docTitle;
+    document.title = `${title} - 겜바바 팬위키`;
+    document.getElementById("docTitleHeading").textContent = title;
     document.getElementById("overviewText").innerHTML = overviewData.text;
     document.getElementById("overviewNote").innerHTML = overviewData.note;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${overviewData.updatedAt}`;
@@ -665,6 +685,24 @@
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function openTitleEditor() {
+    document.getElementById("newDocTitleInput").value = overviewData.docTitle || INITIAL_OVERVIEW.docTitle;
+    document.getElementById("titleEditorInput").value = "";
+    document.getElementById("titleSummaryInput").value = "";
+    openModal("titleEditModal");
+  }
+
+  function saveDocTitle() {
+    const t = document.getElementById("newDocTitleInput").value.trim();
+    if (!t) { alert("제목을 입력해주세요."); return; }
+    const prev = overviewData.docTitle || INITIAL_OVERVIEW.docTitle;
+    overviewData.docTitle = t;
+    const editor = document.getElementById("titleEditorInput").value;
+    const summary = document.getElementById("titleSummaryInput").value || `제목 변경: '${prev}' → '${t}'`;
+    persistState(editor, summary);
+    closeModal("titleEditModal");
+  }
 
   function openOverviewEditor() {
     document.getElementById("ovEditor").value = "";
