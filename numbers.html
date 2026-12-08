@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>던전 앤 스톤 - 겜바바 팬위키</title>
+<title>던전 앤 스톤/넘버스 정보 - 겜바바 팬위키</title>
 <style>
   :root {
     --bg-body: #141517; --bg-card: #1c1d1f; --header-bg: #242629;
@@ -11,8 +11,6 @@
     --border-color: #33353a; --border-box: #44474e;
     --accent-color: #e69d35; --accent-hover: #c47f1d;
     --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
-    --popup-bg: #1c1d1f; --popup-border: #44474e;
-    --popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
   }
   body.light-mode {
     --bg-body: #f5f6f7; --bg-card: #ffffff; --header-bg: #008275;
@@ -20,8 +18,6 @@
     --border-color: #e1e8ed; --border-box: #d0d7de;
     --accent-color: #0275d8; --accent-hover: #0157a3;
     --hover-bg: #f4f5f7;
-    --popup-bg: #ffffff; --popup-border: #d0d7de;
-    --popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
   html, body { overflow-x: hidden; width: 100%; }
@@ -34,107 +30,167 @@
   .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
   .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
-  .logo:hover { color: #f0f0f0; text-decoration: none; }
   .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
-  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; transition: background 0.15s ease; white-space: nowrap; }
-  .logo:hover .logo-sub { background: var(--accent-hover); }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
 
-  .nav-item { cursor: pointer; opacity: 0.9; transition: color 0.15s ease; white-space: nowrap; }
+  .nav-item { cursor: pointer; opacity: 0.9; white-space: nowrap; }
   .nav-item:hover { opacity: 1; color: var(--accent-color); }
-  body.light-mode .nav-item:hover { color: #e0f2f1; }
-
   .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
-  .random-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
   .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 8px; display: flex; align-items: center; }
-  .search-box:focus-within { border-color: var(--accent-color); }
   .search-box input { border: none; outline: none; font-size: 13px; width: 155px; background: transparent; color: var(--text-main); }
   .search-box button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 4px; flex-shrink: 0; }
-  .search-box button:hover { color: var(--accent-color); }
   .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 6px; border-radius: var(--radius-sm); flex-shrink: 0; }
-  .icon-btn:hover { background: rgba(255,255,255,0.12); }
 
   .container { max-width: 1200px; margin: 16px auto; display: flex; gap: 16px; padding: 0 15px; }
   .main-content { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px 30px; min-width: 0; }
   .sidebar { width: 280px; flex-shrink: 0; }
 
+  .parent-banner { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13.5px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
   .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
   .doc-title-area { min-width: 0; }
-  .doc-title-area .doc-title { font-size: 32px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
+  .doc-title-area .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
   .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
   .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
   .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
   .btn-group button:last-child { border-right: none; }
   .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
-  .star-count { font-size: 11px; color: var(--text-muted); background: var(--hover-bg); padding: 1px 6px; border-radius: 10px; }
 
   .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
 
-  .toc-media-wrapper { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 30px; flex-wrap: wrap; }
-  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 210px; font-size: 14px; }
+  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 26px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
   .toc li { margin: 4px 0; }
-
-  .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
-  .media-box:hover { border-color: var(--accent-hover); }
-  .media-screen { position: relative; height: 210px; background: #ffffff; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; text-align: center; overflow: hidden; }
-  .media-caption { padding: 8px 12px; text-align: center; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border-box); background: var(--bg-card); }
 
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
-  .edit-link:hover { color: var(--accent-hover); }
   p { margin-bottom: 12px; }
 
-  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
-  .section-body { margin-bottom: 14px; white-space: pre-line; }
-
-  .main-article-ref {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin: 10px 0 18px;
-    font-size: 14.5px;
-    color: var(--text-main);
-  }
-  .ref-badge-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background-color: #00a473;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
-  .footnote-ref { font-size: 12px; vertical-align: super; color: var(--accent-color); cursor: pointer; transition: color 0.15s ease; padding: 0 2px; }
-  .footnote-ref:hover { color: var(--accent-hover); text-decoration: underline; }
-
-  #footnote-popup {
-    position: absolute;
-    display: none;
-    width: max-content;
-    max-width: 440px;
-    background: var(--popup-bg);
-    color: var(--text-main);
-    border: 1px solid var(--popup-border);
-    border-radius: 6px;
-    padding: 13px 16px;
+  .overview-note {
     font-size: 13.5px;
-    line-height: 1.6;
-    box-shadow: var(--popup-shadow);
-    z-index: 1000;
-    word-break: keep-all;
+    color: var(--text-muted);
+    background: var(--hover-bg);
+    border-left: 3px solid var(--accent-color);
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 16px;
   }
 
-  .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 40px; padding-top: 15px; font-size: 13px; color: var(--text-main); }
-  .footnotes-area div { margin-bottom: 6px; }
+  .filter-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .filter-search {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+  }
+  .filter-search:focus { border-color: var(--accent-color); }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    color: var(--text-main);
+    padding: 5px 11px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .pill-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #141517;
+    font-weight: bold;
+  }
+  body.light-mode .pill-btn.active { color: #ffffff; }
+
+  .result-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+  .numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .ingame-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: linear-gradient(180deg, #17272c 0%, #101b1f 100%);
+    border: 2px solid #c9a86a;
+    border-radius: 8px;
+    padding: 16px 18px;
+    color: #ece8df;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(201, 168, 106, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .ingame-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(242, 200, 107, 0.5);
+  }
+  .ingame-card::before,
+  .ingame-card::after {
+    content: "◆";
+    position: absolute;
+    font-size: 9px;
+    color: #79d2d8;
+    text-shadow: 0 0 4px rgba(121, 210, 216, 0.6);
+    line-height: 1;
+  }
+  .ingame-card::before { top: 5px; left: 6px; }
+  .ingame-card::after { top: 5px; right: 6px; }
+
+  .card-title { font-size: 19px; font-weight: 800; color: #f4c668; letter-spacing: -0.3px; margin-bottom: 2px; }
+  .card-slot { font-size: 13px; color: #9ba5a8; margin-bottom: 8px; }
+  .card-item-level { font-size: 14px; font-weight: 700; color: #6cc2f5; margin-bottom: 4px; }
+  .card-meta-line { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(201, 168, 106, 0.22); }
+  .meta-gold { color: #e8be6b; }
+  .meta-indestructible { color: #c7cdd1; }
+  .card-indestructible-line { font-size: 13.5px; font-weight: 600; color: #c7cdd1; margin-top: -4px; margin-bottom: 6px; }
+  .card-warning { font-size: 13.5px; font-weight: 700; color: #e86b6b; margin-bottom: 6px; }
+  .card-req { font-size: 13.5px; font-weight: 600; color: #b4bec2; margin-bottom: 6px; }
+  .card-weapon-tags { font-size: 13px; color: #aeb8bc; margin-bottom: 6px; }
+  .card-stats { list-style: none; margin: 0 0 8px 0; padding: 0; }
+  .card-stats li { font-size: 14px; font-weight: 700; color: #6cc2f5; line-height: 1.5; }
+  .card-lore { font-size: 13.5px; color: #e6e2d8; margin-bottom: 8px; line-height: 1.55; }
+  .card-effects { list-style: none; margin: 0 0 8px 0; padding: 0; }
+  .card-effects li { font-size: 13.5px; color: #f3f1ec; line-height: 1.55; margin-bottom: 3px; }
+  .card-active { font-size: 13.5px; color: #f3f1ec; line-height: 1.55; margin: 4px 0 8px; }
+  .active-name { color: #f4c668; font-weight: 700; }
+  .active-cool { color: #9aa5a8; }
+  .card-subnote { font-size: 13px; color: #9ba5a8; margin-bottom: 6px; }
+  .card-condition { font-size: 13.5px; font-weight: 600; color: #7cc4fa; margin-top: 4px; }
+  .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.14); font-size: 12.5px; color: #a4b2b6; line-height: 1.45; }
+  .card-source-label { color: #e8be6b; font-weight: 700; margin-right: 4px; }
+  .card-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .card-mini-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(201,168,106,0.4); color: #f4c668; font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+  .card-mini-btn:hover { background: rgba(244,198,104,0.2); }
+
+  .c-green { color: #67d66d; font-weight: 700; }
+  .c-red { color: #eb5e5e; font-weight: 700; }
+  .c-yellow { color: #f2c85b; font-weight: 700; }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
@@ -142,17 +198,6 @@
   .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .widget-list li:last-child { border-bottom: none; }
   .time { color: var(--text-muted); font-size: 11px; white-space: nowrap; flex-shrink: 0; }
-
-  .realtime-widget { position: relative; }
-  .realtime-ticker { height: 36px; overflow: hidden; position: relative; padding: 0 15px; cursor: pointer; }
-  .realtime-track { display: block; margin-top: 0px; }
-  .realtime-slide { height: 36px; display: flex; align-items: center; justify-content: flex-start; font-size: 13.5px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .realtime-dropdown { display: none; list-style: none; margin: 0; padding: 0; background: var(--bg-card); }
-  .realtime-dropdown li { height: 36px; padding: 0 15px; border-bottom: 1px solid var(--border-color); font-size: 13.5px; display: flex; align-items: center; justify-content: flex-start; text-align: left; }
-  .realtime-dropdown li:last-child { border-bottom: none; }
-  .realtime-rank { font-weight: bold; color: var(--text-title); margin-right: 10px; width: 18px; display: inline-block; text-align: left; flex-shrink: 0; }
-  .realtime-widget:hover .realtime-ticker { display: none; }
-  .realtime-widget:hover .realtime-dropdown { display: block; }
 
   /* 편집 / 역사 모달 */
   .wiki-modal-backdrop {
@@ -174,13 +219,14 @@
     width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
     border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
   }
-  .form-row textarea { min-height: 110px; resize: vertical; }
+  .form-row textarea { min-height: 90px; resize: vertical; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
   body.light-mode .btn-primary { color: #fff; }
   .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13.5px; }
   .btn-danger { background: #7f2424; color: #fff; border: none; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; }
+
   .history-item {
     border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm);
     padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -189,7 +235,7 @@
   .history-summary { font-size: 13.5px; color: var(--text-title); font-weight: 600; margin-top: 2px; }
 
   .floating-nav { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; opacity: 0.92; }
-  .floating-nav button { width: 36px; height: 36px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .floating-nav button { width: 36px; height: 36px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 14px; cursor: pointer; }
   .floating-nav button:last-child { border-bottom: none; }
   .floating-nav button:hover { background: var(--hover-bg); color: var(--accent-color); }
 
@@ -206,15 +252,14 @@
     .container { flex-direction: column; margin: 10px auto; padding: 0 10px; gap: 12px; }
     .main-content { padding: 18px 16px; }
     .sidebar { width: 100%; }
-    .doc-title-area .doc-title { font-size: 24px; }
+    .doc-title-area .doc-title { font-size: 22px; }
     .btn-group { width: 100%; }
     .btn-group button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
-    .toc-media-wrapper { flex-direction: column; gap: 16px; margin-bottom: 22px; }
     .toc { width: 100%; min-width: 0; }
-    .media-box { width: 100%; margin-left: 0; }
-    .media-screen { height: 170px; }
     h2 { font-size: 19px; margin: 24px 0 12px; }
-    #footnote-popup { max-width: calc(100vw - 24px); }
+    .numbers-grid { grid-template-columns: 1fr; }
+    .ingame-card { padding: 14px 15px; }
+    .card-title { font-size: 17.5px; }
     .form-grid-2 { grid-template-columns: 1fr; }
   }
 </style>
@@ -236,7 +281,7 @@
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
       <span class="nav-item">💬 최근 토론</span>
-      <span class="nav-item" onclick="openSectionEditor('s1')">✏️ 본문 편집</span>
+      <span class="nav-item" onclick="openItemEditor(null)">➕ 넘버스 추가</span>
     </div>
     <div class="nav-right">
       <button class="random-btn" title="랜덤 문서">🔀</button>
@@ -254,108 +299,86 @@
 
 <div class="container">
   <main class="main-content">
+    <div class="parent-banner">
+      <span>⬆️ 상위 문서:</span> <a href="index.html"><strong>던전 앤 스톤</strong></a>
+    </div>
+
     <div class="doc-top">
       <div class="doc-title-area">
-        <h1 class="doc-title">던전 앤 스톤</h1>
-        <div class="doc-meta" id="docMeta">최근 수정 시각: 2026-12-07 15:36:00</div>
+        <h1 class="doc-title">던전 앤 스톤/넘버스 정보</h1>
+        <div class="doc-meta" id="docMeta">최근 수정 시각: 2026-12-07 18:15:00</div>
       </div>
       <div class="btn-group">
-        <button onclick="toggleStar()"><span id="starIcon" style="font-size: 14px; transition: color 0.15s;">☆</span> <span class="star-count" id="starCount">7</span></button>
-        <button onclick="openSectionEditor('s1')">📝 편집</button>
-        <button>💬 토론</button>
+        <button onclick="location.href='index.html'">← 본문으로</button>
+        <button onclick="openOverviewEditor()">📝 편집</button>
+        <button onclick="openItemEditor(null)">➕ 항목 추가</button>
         <button onclick="openHistoryModal()">🕒 역사</button>
-        <button>⋮</button>
       </div>
     </div>
 
     <div class="category-box">
-      <span>분류:</span> <a href="#">던전 앤 스톤</a> | <a href="#">겜바바</a> | <a href="#">팬게임</a> | <a href="#">인디 게임</a>
+      <span>분류:</span> <a href="index.html">던전 앤 스톤</a> | <a href="numbers.html">넘버스</a> | <a href="#">아이템</a>
     </div>
 
-    <div class="toc-media-wrapper">
-      <div class="toc" id="tocBox">
-        <div class="toc-header" onclick="toggleToc()">
-          <span>목차</span>
-          <span id="tocArrow">⌄</span>
-        </div>
-        <ul id="tocList">
-          <li><a href="#s-1">1.</a> 개요</li>
-          <li><a href="#s-2">2.</a> 정수 정보</li>
-          <li><a href="#s-3">3.</a> 넘버스 정보</li>
-          <li><a href="#s-4">4.</a> 등장인물 및 종족</li>
-        </ul>
+    <div class="toc" id="tocBox">
+      <div class="toc-header" onclick="toggleToc()">
+        <span>목차</span>
+        <span id="tocArrow">⌄</span>
       </div>
-
-      <div class="media-box">
-        <div class="media-screen">
-          <img src="logo.png" alt="던전 앤 스톤 로고" style="max-width: 92%; max-height: 185px; object-fit: contain;">
-        </div>
-        <div class="media-caption">&lt;던전 앤 스톤&gt;의 로고<a href="#fn-1" class="footnote-ref" data-target="fn-1">[1]</a>.</div>
-      </div>
+      <ul id="tocList">
+        <li><a href="#s-1">1.</a> 개요</li>
+        <li><a href="#s-2">2.</a> 넘버스 도감</li>
+      </ul>
     </div>
 
     <h2 id="s-1">
       <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
-      <span class="edit-link" onclick="openSectionEditor('s1')">[편집]</span>
+      <span class="edit-link" onclick="openOverviewEditor()">[편집]</span>
     </h2>
-    <div id="sec-s1"></div>
+    <p id="overviewText"><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.</p>
+    <div class="overview-note" id="overviewNote">※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.</div>
 
     <h2 id="s-2">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 정수 정보</span>
-      <span class="edit-link" onclick="openSectionEditor('s2')">[편집]</span>
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 도감</span>
+      <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
     </h2>
-    <div id="sec-s2"></div>
 
-    <h2 id="s-3">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-3">3.</a> 넘버스 정보</span>
-      <span class="edit-link" onclick="openSectionEditor('s3')">[편집]</span>
-    </h2>
-    <div class="main-article-ref">
-      <span class="ref-badge-icon" aria-hidden="true">
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/>
-          <line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span>자세한 내용은 <a href="numbers.html">던전 앤 스톤/넘버스 정보</a> 문서를 참고하십시오.</span>
+    <div class="filter-toolbar">
+      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 24, 187), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+      <div class="filter-pills" id="slotFilterPills">
+        <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
+        <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
+        <button class="pill-btn" data-slot="지팡이" onclick="setSlotFilter('지팡이', this)">지팡이</button>
+        <button class="pill-btn" data-slot="마도구" onclick="setSlotFilter('마도구', this)">마도구</button>
+        <button class="pill-btn" data-slot="방패" onclick="setSlotFilter('방패', this)">방패</button>
+        <button class="pill-btn" data-slot="투구" onclick="setSlotFilter('투구', this)">투구</button>
+        <button class="pill-btn" data-slot="갑옷" onclick="setSlotFilter('갑옷', this)">갑옷</button>
+        <button class="pill-btn" data-slot="신발" onclick="setSlotFilter('신발', this)">신발</button>
+        <button class="pill-btn" data-slot="팔목" onclick="setSlotFilter('팔목', this)">팔목</button>
+        <button class="pill-btn" data-slot="허리띠" onclick="setSlotFilter('허리띠', this)">허리띠</button>
+        <button class="pill-btn" data-slot="목걸이" onclick="setSlotFilter('목걸이', this)">목걸이</button>
+        <button class="pill-btn" data-slot="귀걸이" onclick="setSlotFilter('귀걸이', this)">귀걸이</button>
+        <button class="pill-btn" data-slot="반지" onclick="setSlotFilter('반지', this)">반지</button>
+        <button class="pill-btn" data-slot="부적" onclick="setSlotFilter('부적', this)">부적</button>
+        <button class="pill-btn" data-slot="도구" onclick="setSlotFilter('도구', this)">도구</button>
+        <button class="pill-btn" data-slot="소모품" onclick="setSlotFilter('소모품', this)">소모품</button>
+      </div>
     </div>
-    <div id="sec-s3"></div>
 
-    <h2 id="s-4">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-4">4.</a> 등장인물 및 종족</span>
-      <span class="edit-link" onclick="openSectionEditor('s4')">[편집]</span>
-    </h2>
-    <div id="sec-s4"></div>
+    <div class="result-count" id="resultCount">총 0개의 넘버스 아이템이 등록되어 있습니다.</div>
 
-    <div class="footnotes-area">
-      <div id="fn-1"><a href="#s-1">[1]</a> 작품 공식 타이틀 로고이다.</div>
-    </div>
+    <div class="numbers-grid" id="numbersGrid"></div>
   </main>
 
   <aside class="sidebar">
-    <div class="widget realtime-widget">
-      <div class="widget-title">
-        <span>📊 실시간 검색어</span>
-        <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">전체 ▾</span>
-      </div>
-      <div class="realtime-ticker" id="realtimeTicker">
-        <div class="realtime-track" id="realtimeTrack"></div>
-      </div>
-      <ul class="realtime-dropdown" id="realtimeList"></ul>
-    </div>
-
     <div class="widget">
       <div class="widget-title"><span>🕒 최근 변경</span> <span style="cursor:pointer" onclick="openHistoryModal()">›</span></div>
-      <ul class="widget-list" id="recentChangesList">
-        <li><a href="index.html">던전 앤 스톤</a> <span class="time">방금 전</span></li>
-        <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">1분 전</span></li>
+      <ul class="widget-list" id="recentChangesWidget">
+        <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">방금 전</span></li>
+        <li><a href="index.html">던전 앤 스톤</a> <span class="time">1분 전</span></li>
         <li><a href="#">던전 앤 스톤/등장인물</a> <span class="time">2분 전</span></li>
         <li><a href="#">정수 시스템</a> <span class="time">4분 전</span></li>
         <li><a href="#">미궁 계층표</a> <span class="time">7분 전</span></li>
-        <li><a href="#">겜바바</a> <span class="time">12분 전</span></li>
       </ul>
     </div>
   </aside>
@@ -365,73 +388,210 @@
   겜바바 팬위키 | 본 페이지는 팬메이드 위키 템플릿입니다.
 </footer>
 
-<div id="footnote-popup"></div>
-
-<!-- 문단 편집 모달 -->
-<div class="wiki-modal-backdrop" id="sectionEditModal">
-  <div class="wiki-modal">
-    <div class="modal-head">
-      <h3 id="secModalTitle">문단 편집</h3>
-      <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
-    </div>
-    <input type="hidden" id="editingSecKey">
-    <div class="form-grid-2">
-      <div class="form-row">
-        <label>작성자 닉네임</label>
-        <input type="text" id="secEditorInput" placeholder="예: 기여자">
-      </div>
-      <div class="form-row">
-        <label>편집 요약</label>
-        <input type="text" id="secSummaryInput" placeholder="예: 정수 정보 내용 추가">
-      </div>
-    </div>
-    <div class="form-row">
-      <label>문단 내용 (비워두면 미작성 안내 박스가 표시됩니다)</label>
-      <textarea id="secContentInput"></textarea>
-    </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
-      <button class="btn-primary" onclick="saveSectionEdit()">저장 및 이력 기록</button>
-    </div>
-  </div>
-</div>
-
-<!-- 역사 및 복원 모달 -->
-<div class="wiki-modal-backdrop" id="indexHistoryModal">
-  <div class="wiki-modal">
-    <div class="modal-head">
-      <h3>🕒 문서 역사 및 복원</h3>
-      <button class="modal-close" onclick="closeModal('indexHistoryModal')">✕</button>
-    </div>
-    <div id="indexHistoryList"></div>
-    <div class="modal-actions" style="justify-content:space-between;">
-      <button class="btn-danger" onclick="resetIndexInitial()">초기 상태로 복원</button>
-      <button class="btn-secondary" onclick="closeModal('indexHistoryModal')">닫기</button>
-    </div>
-  </div>
-</div>
-
 <div class="floating-nav">
   <button onclick="document.getElementById('tocBox').scrollIntoView({behavior: 'smooth'})" title="목차로 이동">☰</button>
   <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="맨 위로">↑</button>
   <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="맨 아래로">↓</button>
 </div>
 
-<script>
-  const SEC_LABELS = { s1: "1. 개요", s2: "2. 정수 정보", s3: "3. 넘버스 정보 (추가 설명)", s4: "4. 등장인물 및 종족" };
-  const INITIAL_SECTIONS = {
-    s1: "<p><strong>던전 앤 스톤</strong>은 아우릴 가비스가 개발한 미궁 탐색 및 생존 게임으로, 겜바바 팬위키에서 다루는 핵심 타이틀이다.</p>",
-    s2: "",
-    s3: "",
-    s4: ""
-  };
-  const KEY_SECTIONS = "gbaba_index_sections_v1";
-  const KEY_HIST = "gbaba_index_history_v1";
-  const KEY_META = "gbaba_index_meta_v1";
+<!-- 개요 편집 모달 -->
+<div class="wiki-modal-backdrop" id="overviewModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>📝 개요 편집</h3>
+      <button class="modal-close" onclick="closeModal('overviewModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>작성자 닉네임</label>
+      <input type="text" id="ovEditor" placeholder="예: 탐험가A">
+    </div>
+    <div class="form-row">
+      <label>개요 본문 (HTML 태그 가능)</label>
+      <textarea id="ovTextInput"></textarea>
+    </div>
+    <div class="form-row">
+      <label>주석</label>
+      <input type="text" id="ovNoteInput">
+    </div>
+    <div class="form-row">
+      <label>편집 요약</label>
+      <input type="text" id="ovSummaryInput" placeholder="예: 개요 설명 보완">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('overviewModal')">취소</button>
+      <button class="btn-primary" onclick="saveOverview()">저장 및 이력 기록</button>
+    </div>
+  </div>
+</div>
 
-  let sectionsState = {};
-  let indexHistory = [];
-  let docMeta = { updatedAt: "2026-12-07 15:36:00" };
+<!-- 넘버스 항목 추가/수정 모달 -->
+<div class="wiki-modal-backdrop" id="itemModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3 id="itemModalTitle">넘버스 항목 편집</h3>
+      <button class="modal-close" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <input type="hidden" id="editItemIndex">
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>번호 (예: 24, ???, 공백 가능)</label>
+        <input type="text" id="itemNoInput">
+      </div>
+      <div class="form-row">
+        <label>아이템 이름 *</label>
+        <input type="text" id="itemNameInput" required>
+      </div>
+      <div class="form-row">
+        <label>부위/슬롯</label>
+        <select id="itemSlotInput">
+          <option value="무기">무기</option><option value="지팡이">지팡이</option><option value="마도구">마도구</option>
+          <option value="방패">방패</option><option value="투구">투구</option><option value="갑옷">갑옷</option>
+          <option value="신발">신발</option><option value="팔목">팔목</option><option value="허리띠">허리띠</option>
+          <option value="목걸이">목걸이</option><option value="귀걸이">귀걸이</option><option value="반지">반지</option>
+          <option value="부적">부적</option><option value="도구">도구</option><option value="소모품">소모품</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>등급</label>
+        <input type="text" id="itemTierInput" placeholder="예: 트리플 넘버스">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>스탯 (줄바꿈으로 여러 줄 입력)</label>
+      <textarea id="itemStatsInput" style="min-height:65px;"></textarea>
+    </div>
+    <div class="form-row">
+      <label>설명 (Lore)</label>
+      <textarea id="itemLoreInput" style="min-height:65px;"></textarea>
+    </div>
+    <div class="form-row">
+      <label>특수 효과 (줄바꿈으로 여러 줄 입력)</label>
+      <textarea id="itemEffectsInput" style="min-height:70px;"></textarea>
+    </div>
+    <div class="form-row">
+      <label>획득처</label>
+      <input type="text" id="itemSourceInput">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="itemEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="itemSummaryInput" placeholder="예: 획득처 정보 추가">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteItemBtn" style="display:none; margin-right:auto;" onclick="deleteCurrentItem()">항목 삭제</button>
+      <button class="btn-secondary" onclick="closeModal('itemModal')">취소</button>
+      <button class="btn-primary" onclick="saveItemEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 역사 및 복원 모달 -->
+<div class="wiki-modal-backdrop" id="historyModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>🕒 문서 역사 및 복원</h3>
+      <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">저장된 이전 스냅샷을 선택해 즉시 복원하거나, 기본 상태로 초기화할 수 있습니다.</p>
+    <div id="historyList"></div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn-danger" onclick="resetToInitialState()">초기 기본 상태로 복원</button>
+      <button class="btn-secondary" onclick="closeModal('historyModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const INITIAL_OVERVIEW = {
+    text: "<strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.",
+    note: "※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.",
+    updatedAt: "2026-12-07 18:15:00"
+  };
+
+  const INITIAL_NUMBERS = [
+    { no: "", name: "고뇌의 화관", slot: "투구", itemLevel: "아이템 레벨 0", tier: "넘버스", indestructible: false, indestructibleLine: "파괴불가 (하급)", stats: [], lore: "블랙 · 화이트 꽃이 하나씩 번갈아 끼워진 화관. 번호가 없다.", effects: ["· 정신 계열의 해로운 효과를 받지 않는다", "· 대가: 신성력도 받지 않는다 (신성 피해 · 치유 · 축복)"], subnote: "착용하기 전에 충분한 고민이 필요하다.<br>넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "???", name: "허공을 딛는 장화", slot: "신발", tier: "시크릿 넘버스", indestructible: true, stats: [], lore: "어느 목록에도 번호가 없는 장화. 발목의 바람 깃이 허공을 붙잡는다.", active: { name: "(A) 허공 걸음", desc: "바라보는 쪽으로 허공을 딛고 단숨에 건너뛴다. 벽 · 바위 · 나무 · 낭떠러지가 길을 막으면 발이 떨어지지 않는다.", cool: "(쿨 1초 · 영혼력 2)" }, effects: [], condition: "", source: "5층 대마경에서 밀라로든을 잡으면 확률적으로 드랍한다고는 하지만 확실하지 않은 정보입니다." },
+    { no: "3", name: "아이기스의 장벽", slot: "방패", subSlot: "아이템 레벨 520", tier: "싱글 넘버스", indestructible: false, warning: "바바리안·인간 전용 · 쓸 수 없음", stats: ["막기 피해 감소 75% · 6등급 이상 몬스터의 일격 45%", "방어 각도 150°", "물리내성 +40", "골강도 +40", "항마력 +40"], lore: "번호가 한 자리뿐인 보구. 회색, 보석 장식 하나 없는 방패. 절대 파괴되지 않는다고 기록되어 있다.", effects: ["· 방패로 막으면 모든 피해를 흡수한다 (방패보다 큰 투사체 · 광역은 막지 못한다)", "· 둘레의 결속한 동료가 받는 마법 피해 감소 · 약한 마법은 듣지 않는다", "· 위협 수치가 500 이상일 시 모든 몬스터가 착용자를 우선적으로 공격함", "· 모든 방어 계열 능력치 증가", "· 아이기스의 유물을 두 개 이상 착용하면 영혼의 조각이 공명한다 — 모든 재생 속도 대폭 상승", "· 사용 효과: 지정 대상 효과를 대신해서 받습니다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 아이기스의 장벽 「지정 대상 효과를 대신해서 받습니다.」", desc: "지정한 동료(커서가 가리키는 동료, 없으면 가장 가까운 동료)에게 오는 대상 지정 효과를 잠시 대신 맞는다. 막기 · 흡수는 그대로 적용된다.", cool: "(쿨 60초 · 영혼력 25)" }, condition: "", source: "획득처 미상" },
+    { no: "8", name: "바람지기 엘리넬의 천궁", slot: "무기", subSlot: "아이템 레벨 500", tier: "싱글 넘버스", indestructible: false, warning: "요정 전용 · 쓸 수 없음", stats: ["무기 공격력 145"], weaponTags: "휘두르기 보통 · 거의 밀지 않는다", extraStats: ["민첩성 +40", "명중률 +40", "시각 +20"], lore: "번호가 한 자리뿐인 보구. 바람을 길들였다는 요정 사수 엘리넬의 활. 시위를 놓는 순간 바람이 화살을 떠민다.", effects: ["· 화살 · 볼트 피해 25% 증가", "· 18m 넘게 떨어진 적에게 주는 피해 20% 증가", "· 사용 효과 [천궁 개방]: 10초 동안 화살 피해 40% · 이동 속도 15% 증가 (대기 60초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)", activeAfterSubnote: { name: "(A) 천궁 개방", desc: "10초 동안 화살 피해 40% · 이동 속도 15% 증가", cool: "(쿨 60초 · 영혼력 25)" }, condition: "", source: "획득처 미상" },
+    { no: "11", name: "쓰러진 거인 바르곤의 대검", slot: "무기", subSlot: "아이템 레벨 500", tier: "더블 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["무기 공격력 215"], weaponTags: "휘두르기 느림 · 길다<br>양손 무기 · 방패 칸이 잠긴다 · 둘레를 크게 베는 연격<br>검 쳐내기 49% · 6등급 이상 몬스터의 일격 29% · 120°", extraStats: ["근력 +45", "절삭력 +40"], lore: "번호가 두 자리뿐인 보구. 거인을 베어 넘겼다는 전사 바르곤의 대검. 너무 무거워 바바리안이 아니면 들어 올리지도 못한다.", effects: ["· 근접 피해 20% 증가", "· 생명력이 50% 이상인 적에게 주는 피해 15% 증가", "· 사용 효과 [거인 베기]: 둘레 4.5m 를 크게 베어 공격력의 4배 물리 피해 · 1초 동안 굳힌다 (보스급은 절반) (대기 40초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)", activeAfterSubnote: { name: "(A) 거인 베기", desc: "둘레 4.5m 를 크게 베어 공격력의 4배 물리 피해 · 1초 동안 굳힌다 (보스급은 절반)", cool: "(쿨 40초 · 영혼력 25)" }, condition: "", source: "획득처 미상" },
+    { no: "15", name: "순례자 아벨린의 목걸이", slot: "목걸이", tier: "더블 넘버스", indestructible: true, stats: ["항마력 +30", "신성내성 +20", "자연재생력 +15"], lore: "번호가 두 자리뿐인 보구. 미궁에서 일곱 번 죽었다 살아났다는 순례자 아벨린의 목걸이.", effects: ["· 받는 마법(원소) 피해 15% 감소", "· 죽음에 이르는 피해를 받으면 생명력 30%로 버티고 1.5초 동안 피해를 받지 않는다 (대기 300초 · 즉사기는 막지 못한다)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "17", name: "명계의 지팡이", slot: "무기", subSlot: "아이템 레벨 470", tier: "더블 넘버스", indestructible: true, warning: "인간(이능술사) 전용 · 쓸 수 없음", stats: ["이능 배율 ×2.12"], weaponTags: "전격구 = (기본 + 이능 × 3) × 이능 배율", extraStats: ["정신력 +45", "항마력 +20"], lore: "더블 넘버스 중에서도 최상위 넘버에 속하는 보구이자, 네크로맨서의 졸업 무구로 여겨지는 지팡이. 여러모로 리스크가 있는 무구다.", effects: ["· 사용 효과 [명계의 부름]: 대상을 지정해 캐릭터와 함께 명계로 — 30초 동안 외부의 그 어느 누구도 간섭할 수 없다", "· 명계의 축복: 명계에서 캐릭터는 '비생명체' 판정을 받으며 절대 죽지 않는다 · 지정한 대상에게 주는 피해 30% 증가", "· 반드시 둘 중 하나가 죽어야만 돌아올 수 있다 — 끝날 때 대상이 살아 있으면 캐릭터가 쓰러진다", "· 보스급은 지정할 수 없다"], subnote: "동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 명계의 부름 「캐릭터와 지정한 대상이 명계의 부름을 받습니다.」", desc: "지정한 적과 함께 30초 동안 명계로 — 외부의 누구도 간섭할 수 없고, 캐릭터는 죽지 않는다. 끝날 때 대상이 살아 있으면 캐릭터가 쓰러진다. 보스급은 지정할 수 없다.", cool: "(쿨 300초 · 영혼력 40)" }, condition: "", source: "획득처 미상" },
+    { no: "19", name: "이그제니스 마룡검", slot: "무기", subSlot: "아이템 레벨 470", tier: "더블 넘버스", indestructible: true, req: "용인 · 인간 전용", stats: ["무기 공격력 202"], weaponTags: "휘두르기 빠름 · 길다", extraStats: ["근력 +30", "절삭력 +40", "민첩성 +20"], lore: "물리 피해를 크게 증폭시키며, 상황에 따라 물리 피해를 마법 피해로 전환시킬 수 있는 변환계 장검.", effects: ["· 물리 피해 35% 증가", "· 마법 피해로 들어가는 쪽이 더 아프면 일격이 마법 피해로 전환된다 (항마력이 약한 적)"], condition: "", source: "획득처 미상" },
+    { no: "20", name: "왕관 없는 왕의 투구", slot: "투구", itemLevel: "아이템 레벨 260", tier: "더블 넘버스", indestructible: true, req: "바바리안 전용", stats: ["물리내성 +45", "골강도 +30", "항마력 +20"], lore: "번호가 두 자리뿐인 보구. 왕관 대신 이 투구를 썼다는 어느 부족장의 유품. 무릎이 꺾이는 순간 터져 나온 일갈에 적들이 얼어붙었다고 한다.", effects: ["· 받는 모든 피해 8% 감소", "· [일갈] 생명력이 40% 아래로 떨어지면 둘레 6m의 적을 2초 동안 굳힌다 (보스급은 절반 · 대기 60초)", "· [일갈] 뒤 8초 동안 받는 모든 피해 30% 감소"], condition: "", source: "획득처 미상" },
+    { no: "23", name: "현자 오르펠의 메아리", slot: "귀걸이", tier: "더블 넘버스", indestructible: true, stats: ["정신력 +35", "항마력 +30"], lore: "번호가 두 자리뿐인 보구. 한 번 외운 주문을 두 번 울리게 했다는 현자 오르펠의 귀걸이.", effects: ["· [메아리] 마법 · 스킬이 맞으면 때때로 0.6초 뒤 같은 자리에 메아리가 울려 그 피해의 50%를 한 번 더 준다", "· 정수 액티브 스킬 대기시간 10% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "24", name: "성좌술사 이렌의 성표", slot: "마도구", subSlot: "아이템 레벨 290", tier: "더블 넘버스", indestructible: true, warning: "인간(마법사) 전용 · 쓸 수 없음", stats: ["마력 +90", "마력 회복 +7"], lore: "번호가 두 자리뿐인 보구. 별자리를 읽어 마력을 길어 올렸다는 성좌술사 이렌의 성표. 마법이 닿은 자리마다 별이 하나씩 새겨진다.", effects: ["· 마법 · 스킬 피해 12% 증가", "· [성좌] 마법 · 스킬이 닿을 때마다 별을 하나 새긴다 — 7번째 별에 별자리가 이어져 둘레 5m 의 적 모두에게 공격력의 3배 신성 피해", "· 사용 효과 [별의 되돌림]: 마력(영혼력)을 최대치의 40%만큼 곧바로 채운다 (대기 120초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)", activeAfterSubnote: { name: "(A) 별의 되돌림", desc: "마력(영혼력)을 최대치의 40%만큼 곧바로 채운다", cool: "(쿨 120초)" }, condition: "", source: "획득처 미상" },
+    { no: "26", name: "백은 기사단장의 판금", slot: "갑옷", itemLevel: "아이템 레벨 300", tier: "더블 넘버스", indestructible: true, warning: "기사 전용 · 쓸 수 없음", stats: ["물리내성 +170", "골강도 +40", "항마력 +30"], lore: "번호가 두 자리뿐인 보구. 왕가 백은 기사단의 단장만이 입었다는 판금 갑옷. 단장은 언제나 적장과 일대일로 맞섰다.", effects: ["· [일대일] 곁(12m)에 적이 하나뿐이면 주는 모든 피해 20% 증가", "· [일대일] 곁(12m)에 적이 하나뿐이면 받는 모든 피해 15% 감소"], condition: "", source: "획득처 미상" },
+    { no: "29", name: "은빛 사슴왕의 가죽옷", slot: "갑옷", itemLevel: "아이템 레벨 290", tier: "더블 넘버스", indestructible: true, req: "요정 전용", stats: ["물리내성 +85", "민첩성 +50", "명중률 +30"], lore: "번호가 두 자리뿐인 보구. 숲의 사슴왕이 내어 준 가죽으로 지었다는 요정의 가죽옷. 덤벼드는 사냥꾼을 비웃듯 튀어 오른다.", effects: ["· 화살 · 볼트 피해 12% 증가", "· [도약] 맞으면 3초 동안 이동 속도 35% · 화살 피해 25% 증가 (대기 8초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "30", name: "흑표 무리왕의 털가죽", slot: "갑옷", itemLevel: "아이템 레벨 300", tier: "더블 넘버스", indestructible: false, indestructibleLine: "파괴불가 (하급)", req: "수인 전용", stats: ["물리내성 +130", "민첩성 +40", "유연성 +40"], lore: "번호가 두 자리뿐인 보구. 흑표 무리를 이끌던 왕의 털가죽. 무리와 함께 사냥할 때 가장 사납다.", effects: ["· [무리 사냥] 결속 동료가 친 적을 캐릭터가 치면 피해 25% 증가, 캐릭터가 친 적을 동료가 치면 동료 피해 25% 증가 (4초 표식)", "· 생명력이 50% 이하일 때 받는 피해 15% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "33", name: "떠돌이 점술사의 부적", slot: "부적", tier: "더블 넘버스", indestructible: true, stats: ["시각 +25", "정신력 +20", "항마력 +20"], lore: "번호가 두 자리뿐인 보구. 이름 모를 떠돌이 점술사가 남긴 부적. 들어서는 곳마다 그날의 점괘를 속삭인다.", effects: ["· [점괘] 하루 · 들어서는 곳마다 점괘가 하나 뜬다 — 주는 피해 · 받는 피해 · 이동 속도 · 대기시간 가운데 하나가 15% 좋아진다", "· 적을 쓰러뜨리면 영혼력(마법사는 마력) 4% 회복"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "72", name: "겨울 마녀의 눈물", slot: "목걸이", tier: "더블 넘버스", indestructible: true, stats: ["냉기내성 +20", "항마력 +10"], lore: "번호가 두 자리뿐인 보구. 겨울 마녀가 흘렸다는 얼어붙은 눈물방울. 주인을 해치는 자를 얼린다.", effects: ["· 맞으면 때때로 둘레 4m 에 냉기 폭발 — 공격력의 1.2배 · 1초 동안 얼어붙게 한다", "· 일격마다 한기가 스며든다 — 쌓이면 얼어붙는다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "93", name: "심연 낚시꾼의 지팡이", slot: "지팡이", subSlot: "아이템 레벨 360", tier: "더블 넘버스", indestructible: true, warning: "인간(마법사) 전용 · 쓸 수 없음", stats: ["주문 위력 150"], weaponTags: "화염구 · 주문 피해 = 주문 위력 × (1 + 마력/100)", extraStats: ["마력 +55", "마력 회복 +3"], lore: "번호가 두 자리뿐인 보구. 빛이 닿지 않는 곳에서 마력을 낚았다는 마법사의 지팡이.", effects: ["· 마법 · 스킬마다 곁의 다른 적(6m 안)에게 튀어 그 피해의 40%를 어둠 피해로 준다", "· 어두운 곳에서 마법 · 스킬 피해 15% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "177", name: "하늘 계단의 귀걸이", slot: "귀걸이", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "하늘로 이어진 계단을 본뜬 귀걸이. 바닥에 퍼지는 장판형 범위 공격에 받는 피해가 30% 줄어든다.", effects: [], condition: "", source: "4층 천공의 탑에서 77층까지 올라간 뒤, 77번 점프하시면 획득할 수 있습니다." },
+    { no: "187", name: "노을 사냥꾼의 장궁", slot: "무기", subSlot: "아이템 레벨 360", tier: "트리플 넘버스", indestructible: true, warning: "요정 전용 · 쓸 수 없음", stats: ["무기 공격력 118"], weaponTags: "휘두르기 보통 · 거의 밀지 않는다", extraStats: ["민첩성 +30", "명중률 +30"], lore: "트리플 넘버스. 해가 지기 전에 사냥을 끝냈다는 노을 사냥꾼의 장궁. 숨이 붙은 것을 오래 두지 않는다.", effects: ["· 생명력이 12% 이하인 적(보스급 제외)을 치면 숨통을 끊는다", "· 화살 · 볼트 피해 10% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "6층 균열 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "233", name: "강철비 쇠뇌", slot: "무기", subSlot: "아이템 레벨 360", tier: "트리플 넘버스", indestructible: true, warning: "인간 전용 · 쓸 수 없음", stats: ["무기 공격력 112"], weaponTags: "석궁 · 장전 보통 · 한 발이 묵직하다 · 방패와 함께 든다", extraStats: ["명중률 +35"], lore: "트리플 넘버스. 볼트가 박히면 파편이 비처럼 흩어진다는 길잡이의 쇠뇌. 발을 붙이고 쏠 때 가장 무섭다.", effects: ["· 화살 · 볼트마다 곁의 다른 적(3m 안)에게 튀어 그 피해의 35%를 물리 피해로 준다", "· 멈춰 서 있으면 화살 · 볼트 피해 20% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "302", name: "둘째 맹세 — 검의 반지", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: ["근력 +10", "명중률 +15"], lore: "트리플 넘버스. '세 맹세' 가운데 둘째. 함께 싸우는 자의 칼끝을 벼린다.", effects: ["· 결속 동료가 주는 피해 12% 증가", "· [세트] 셋째 맹세 — 귀환의 귀걸이와 함께 끼면 — 주는 모든 피해 5% 증가"], condition: "", source: "획득처 미상" },
+    { no: "303", name: "셋째 맹세 — 귀환의 귀걸이", slot: "귀걸이", tier: "트리플 넘버스", indestructible: true, stats: ["지구력 +15", "자연재생력 +10"], lore: "트리플 넘버스. '세 맹세' 가운데 셋째. 모두 함께 돌아가겠다는 맹세.", effects: ["· 결속 동료가 둘 넘게 곁에 있으면 생명력이 초당 0.4% 찬다", "· [세트] 첫째 맹세 — 방패의 목걸이와 함께 끼면 — 정수 액티브 스킬 대기시간 8% 감소"], condition: "", source: "획득처 미상" },
+    { no: "399", name: "침묵의 우리", slot: "부적", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "트리플 넘버스. 그 안에서는 이능이 봉인되는 건 물론, 마법도 신성력도 오러도 쓸 수 없다.", effects: ["· 사용 효과 [침묵의 우리]: 10초 동안 둘레 8m 에 우리를 세운다 — 안의 몬스터는 기술을 쓰지 못하고(보스급은 짧게), 캐릭터도 정수의 스킬을 쓸 수 없다. 우리 밖의 공격은 우리 안에 닿지 않는다 (대기 180초)"], subnote: "동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 침묵의 우리", desc: "10초 동안 둘레 8m 에 우리를 세운다 — 안의 몬스터는 기술을 쓰지 못하고(보스급은 짧게), 캐릭터도 정수의 스킬을 쓸 수 없다. 우리 밖의 공격은 우리 안에 닿지 않는다", cool: "(쿨 180초 · 영혼력 30)" }, condition: "", source: "획득처 미상" },
+    { no: "444", name: "데드리우스의 초대장", slot: "부적", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "밀랍 봉인까지 되어 있는 우편물. 이걸 지니고 있으면 불사종으로 분류된 마물에게 공격을 받지 않게 된다. 설령 소유자가 공격을 할지라도.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 밀랍 봉인", desc: "밀랍으로 봉인된 우편물. 「절대 밀랍을 뜯거나 하면 안 돼요.」", cool: "(쿨 3초)" }, condition: "", source: "획득처 미상" },
+    { no: "512", name: "세르벤의 빌린 숨", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "미궁에서 죽음이 닿는 순간, 빌려 둔 숨 한 모금이 너를 라프도니아로 데려간다. 미궁에서 얻은 것은 가져가지 못한다. (도시 밖에서만)", effects: [], subnote: "한 번 쓰면 숨은 돌아오지 않는다.", condition: "", source: "5층 대마경 지옥불 협곡에 있는 클랜이 점거 중인 거울에서 나오는 이스톨토스를 처치하면 확률적으로 드랍합니다." },
+    { no: "535", name: "극지 방패", slot: "방패", subSlot: "아이템 레벨 300", tier: "트리플 넘버스", indestructible: true, warning: "바바리안·인간 전용 · 쓸 수 없음", stats: ["막기 피해 감소 70% · 6등급 이상 몬스터의 일격 42%", "방어 각도 160°", "냉기내성 +30", "물리내성 +25"], lore: "트리플 넘버스. 방패를 든 바바리안이 졸업 방패를 구하기 전까지 요긴하게 쓰는 물건.", effects: ["· 방패로 막으면 가까운 공격자를 2초 동안 느리게 만든다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "1층 균열 빙하굴 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "588", name: "심판관의 저울", slot: "목걸이", tier: "트리플 넘버스", indestructible: true, stats: ["정신력 +15", "신성내성 +15"], lore: "트리플 넘버스. 기울어진 쪽을 끝내 떨어뜨린다는 심판관의 저울 목걸이.", effects: ["· 생명력이 8% 이하인 적(보스급 제외)을 치면 숨통을 끊는다", "· 생명력이 30% 이하인 적에게 주는 피해 15% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "3층 균열 백색신전 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "687", name: "공성 살육자", slot: "무기", subSlot: "아이템 레벨 400", tier: "트리플 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["무기 공격력 95"], weaponTags: "휘두르기 느림 · 길다 · 밀어낸다", lore: "트리플 넘버스. 팔아도 좋고, 바꿔 드는 무기로 써도 좋을 귀한 철퇴. 성벽을 부수려고 만든 듯 무겁다.", effects: ["· 「근력 수치가 40% 증가합니다.」", "· 「민첩성 수치가 80% 감소합니다.」"], condition: "", source: "획득처 미상" },
+    { no: "760", name: "화룡의 반지", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: ["화염내성 +25"], lore: "트리플 넘버스. 화룡의 숨결이 깃들었다는 화염 계열 반지.", effects: ["· 화염 피해 20% 증가", "· 일격이 때때로 적을 불태운다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "761", name: "로암의 용광로 망치", slot: "무기", subSlot: "아이템 레벨 360", tier: "트리플 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["무기 공격력 80"], weaponTags: "휘두르기 느림 · 밀어낸다", extraStats: ["근력 +25", "화염내성 +15"], lore: "트리플 넘버스. 대장장이 로암의 용광로에서 식지 않은 채 꺼냈다는 망치.", effects: ["· 근접 일격마다 그 피해의 25%만큼 화염 피해가 더 들어간다 (방어 · 항마력 무시)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "3층 균열 백색신전 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "777", name: "마카이로의 보관함", slot: "소모품", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "검은 정육면체 상자. 손을 올리면 면이 하나씩 펼쳐지며 안의 것이 드러난다 — 무엇이 나올지는 열어 봐야 안다. 한 번 쓰면 사라진다.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "4층 균열 황금 유적에서 계단 반대로 쭉 위로 올라가면 획득할 수 있습니다." },
+    { no: "981", name: "반딧불 반지", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: ["시각 +15", "후각 +10"], lore: "트리플 넘버스. 숨겨진 것을 찾으면 반딧불처럼 깜빡인다는 반지.", effects: ["· 쓰러뜨린 적이 때때로 마석을 하나 더 떨군다"], condition: "", source: "획득처 미상" },
+    { no: "989", name: "순환의 보주", slot: "목걸이", tier: "트리플 넘버스", indestructible: true, stats: ["영혼력 +15", "정신력 +10"], lore: "트리플 넘버스. 부상을 입지 않은 동안 힘이 끝없이 돈다는 보주. 신관이 꼈을 때 가장 효율이 좋다고 한다.", effects: ["· 부상을 입지 않은 상태(생명력 95% 이상)에서 영혼력 · 마력 회복 속도 150% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "1001", name: "알론소의 여행 가방", slot: "부적", tier: "쿼드 넘버스", indestructible: true, stats: ["지구력 +10", "인식방해 +5"], lore: "가방 모양이지만 부적이다. 번호는 낮지 않아도 아주 귀한 물건.", effects: ["· 마물들에게 공격받지 않을 확률이 오른다 — 몬스터가 잘 알아채지 못한다", "· 반경 15m 안에서 몬스터가 죽으면 때때로 마석을 하나 더 얻는다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "1846", name: "약초꾼 미라의 풀물 팔찌", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: ["독내성 +10"], lore: "평생 독초와 약초를 가려 캤다는 미라의 팔찌. 풀물이 배어 아무리 씻어도 초록빛이 남는다.", effects: ["· 생명력이 초당 0.4% 찬다", "· 받는 지속 피해 15% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "2390", name: "주정뱅이 볼코의 술병", slot: "부적", tier: "쿼드 넘버스", indestructible: true, stats: ["고통내성 +10", "독내성 +5"], lore: "바닥이 보이지 않는다는 볼코의 술병. 언제 마셔도 독하고, 언제 마셔도 조금 남아 있다.", effects: ["· 취기 동안 주는 피해 15% 증가 · 받는 피해 10% 증가", "· 사용 효과 [한 모금]: 생명력을 최대치의 20%만큼 곧바로 채우고 15초 동안 취한다 (대기 90초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", activeAfterSubnote: { name: "(A) 한 모금", desc: "생명력을 최대치의 20%만큼 곧바로 채우고 15초 동안 취한다.", cool: "(쿨 90초)" }, condition: "", source: "획득처 미상" },
+    { no: "2578", name: "하늘갑주", slot: "갑옷", itemLevel: "아이템 레벨 240", tier: "쿼드 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["물리내성 +165", "골강도 +30", "항마력 +25"], lore: "스탯이나 재생을 올려 주지는 않지만, 방어력 하나만큼은 상위권에 속하는 갑옷. '구명 조끼'라고도 부른다.", effects: [], condition: "", source: "획득처 미상" },
+    { no: "2764", name: "황금 독니", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: ["근력 +25", "민첩성 +20", "독내성 +40"], lore: "황금 유적 보물방에 봉인되어 있던 반지. 수호자의 독니를 본뜬 송곳니가 솟아 있다.", effects: [], condition: "", source: "4층 균열 황금 유적 보스를 처치한 뒤 왼쪽 방으로 이동해 중앙쪽 철창을 선택하면 획득할 수 있습니다." },
+    { no: "2988", name: "수호병단의 징표", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "별다른 능력치나 사용 효과는 없지만, 착용 시 방패에 충격 흡수 옵션을 50% 붙여 준다. (방패로 막을 때 받는 피해가 절반이 되고, 무거운 일격에도 밀려나지 않는다)", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "3112", name: "수호자의 팔목 보호대", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "받는 모든 피해가 늘 조금 줄어든다. 사용하면 적들을 강하게 밀쳐내며, 잠시 아군에게 부여된 모든 해로운 효과에 면역을 갖는다 — 그동안 얼마나 맞아 왔는지에 따라 길어진다.", active: { name: "(A) 수호자의 팔목 보호대", desc: "적들을 강하게 밀쳐내며, 일시적으로 아군에게 부여된 모든 해로운 효과에 면역을 갖습니다. (평소 줄여 온 피해가 많을수록 오래 간다)", cool: "(쿨 120초)" }, effects: [], condition: "", source: "1층 균열 핏빛 성채 보스방 입구에 있는 가고일 석상 두 개를 부수면, 보스방 왼쪽 위 상자에서 드랍됩니다." },
+    { no: "3120", name: "두 번째 심장", slot: "부적", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "심장에 즉사 판정 대미지가 들어왔을 때 발동되는 소모품형 넘버스 아이템. 한 번 되살리고 사라진다.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "3150", name: "룩베르타의 비둘기 장화", slot: "신발", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "3천 번대 넘버스 아이템. 비전투 시에만 쓸 수 있다는 제약이 있지만, 미궁에서 아주 유용하다.", effects: ["· 착용자가 3초 동안 싸우지 않으면(치기 · 맞기 · 휘두르기 · 시전) 지면에서 살짝 떠올라 이동 속도가 1.8배가 된다", "· 그동안 영혼력이 조금씩 든다 · 싸움에 끼어드는 순간 풀린다", "· 배 위 · 물속 · 탈것 위에서는 듣지 않는다"], condition: "", source: "클랜 상점에서 판매하는 건 7일 기간제지만, 황혼의 비탈길에 스폰되는 황혼 늑대를 처치하면 낮은 확률로 영구제를 드랍합니다." },
+    { no: "3348", name: "드워프 광부 도른의 곡괭이 펜던트", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["근력 +5"], lore: "백 년 동안 같은 갱도를 판 드워프 광부 도른의 펜던트. 단단한 것을 보면 손이 근질거린다.", effects: ["· 물리 방어가 단단한 몬스터에게 주는 피해 20% 증가", "· 둔기로 치면 근접 피해가 8% 더 증가", "· 단단한 몬스터를 쓰러뜨리면 때때로 마석을 하나 더 캐낸다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "3417", name: "흩어지지 않는 별", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "별빛 하나가 박힌 낡은 금반지. 손가락에 끼면 숨이 고르게 가라앉는다. 모으는 기술(차징 · 영창)이 피해를 받아도 흩어지지 않는다. 넉백 · 혼란 · 기절 · 정신착란에는 그대로 풀린다.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "3666", name: "웃는 광대의 가면", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["인식방해 +10", "투쟁심 +10"], lore: "벗겨 내도 웃음소리가 남는다는 가면. 광대는 늘 공평했다 — 웃음은 양쪽 모두에게 돌아간다.", effects: ["· 일격이 때때로 2배로 들어간다", "· 받는 일격도 때때로 1.5배로 들어온다 (저주)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "3819", name: "문지기의 수수께끼", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "작은 금속 얼굴이 매달린 목걸이. 가끔 혼잣말을 한다.", effects: ["[구역질] 지속 시간 절반.", "얼음 폭풍이 오기 30초 전에 미리 알려 준다."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다." },
+    { no: "3873", name: "항해사의 나침반", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "어느 항해사가 목에 걸고 다녔다는 놋쇠 나침반. 바늘은 늘 물길이 트인 쪽을 가리킨다고 한다. 이것을 걸고 직접 키를 잡으면 배가 15% 더 빠르게 나아간다.", effects: [], condition: "", source: "칠흑의 강어귀에 스폰되는 갈대숨 늪도롱뇽을 처치하면 확률적으로 드랍합니다." },
+    { no: "4241", name: "폭풍 추적자 에이다의 귀걸이", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["번개내성 +10"], lore: "평생 폭풍을 쫓아다녔다는 에이다의 세 가지 유품 중 하나. 천둥이 치기 전에 먼저 운다.", effects: ["· 번개 피해 12% 증가", "· 에이다의 유품 둘: 일격이 때때로 벼락을 부른다 (그 일격의 40%)", "· 에이다의 유품 셋: 벼락이 더 자주 떨어지고, 떨어질 때마다 2초 동안 이동 속도 20% 증가"], condition: "", source: "획득처 미상" },
+    { no: "4404", name: "영혼 세정의 성배", slot: "소모품", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "영혼에 스며든 것을 씻어 낸다는 은빛 성배. 잔에 고인 물은 아무리 기울여도 흘러넘치지 않는다.", effects: ["· 사용하면 영혼에 스며든 정수 하나를 골라 지운다 — 어떤 정수든 지울 수 있다 (스톤이 들지 않는다)", "· 지우고 나면 성배는 부서져 사라진다"], subnote: "몸에 지니는 물건이 아니다 — 동료에게는 효과가 없다", condition: "", source: "획득처 미상" },
+    { no: "4471", name: "머미의 수의", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "은빛 쇳가루가 배어 든 낡은 수의를 감아 만든 허리띠.", effects: ["[한기]가 쌓이는 속도 40% 감소.", "냉기 내성 +40."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 나오는 머미를 처치하면 확률적으로 드랍합니다." },
+    { no: "4521", name: "태양신의 눈", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["시각 +30", "화염감응도 +30", "화염내성 +30"], lore: "황금 유적 보물방에 봉인되어 있던 목걸이. 한가운데 붉은 눈이 박힌 태양 원반.", effects: [], condition: "", source: "4층 균열 황금 유적 보스를 처치한 뒤 왼쪽 방으로 이동해 왼쪽 철창을 선택하면 획득할 수 있습니다." },
+    { no: "4528", name: "수호자의 의안", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "강철 구 속에 비스듬한 청백 렌즈가 박힌 귀걸이.", effects: ["반투명한 몬스터가 다가오면 발밑에 붉은 테두리가 보인다.", "얼음 폭풍 속 시야 60% 증가."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다." },
+    { no: "4702", name: "철비늘 손목 갑", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "검은 쇠비늘을 겹겹이 엮은 손목 갑.", effects: ["발 묶임 · 동결 시간 40% 감소.", "[한기]로 걸음이 느려지는 몫 40% 감소."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다." },
+    { no: "5207", name: "종자 에델의 닳은 검대", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, warning: "기사 전용 · 쓸 수 없음", stats: ["물리내성 +10", "골강도 +5"], lore: "끝내 기사 서임을 받지 못한 종자 에델의 검대. 지킬 사람이 곁에 있을 때만 그는 기사였다.", effects: ["· 반경 12m 안의 결속 동료 누군가의 생명력이 50% 아래면: 주는 피해 12% 증가 · 받는 피해 12% 감소", "· 방패를 들고 있으면 받는 물리 피해 5% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "1층 균열 핏빛성채 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "5328", name: "무리왕 그르의 송곳니 목걸이", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, warning: "수인 전용 · 쓸 수 없음", stats: ["후각 +10"], lore: "한 번 문 사냥감은 놓지 않았다는 수인 무리왕 그르의 송곳니. 피 냄새를 맡으면 목걸이가 떨린다.", effects: ["· 같은 대상을 연달아 칠 때마다 그 대상에게 주는 피해 3% 증가 (최대 8겹 · 3초 쉬거나 대상을 바꾸면 사라진다)", "· 적을 쓰러뜨리면 3초 동안 이동 속도 20% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "5683", name: "마탑 사서 오벨의 책갈피", slot: "반지", tier: "쿼드 넘버스", indestructible: true, warning: "인간(마법사) 전용 · 쓸 수 없음", stats: ["마력 +10"], lore: "마탑 서고의 모든 금서를 한 번씩은 펼쳐 봤다는 사서 오벨의 책갈피. 주인의 학파를 알아본다.", effects: ["· 주문 · 스킬 피해 8% 증가 · 적을 쓰러뜨리면 마력 2% 회복", "· 학파의 결: 알테미온 — 번개 · 냉기 주문 피해가 10% 더 증가 / 렝만 — 주문에 맞은 적의 회복이 3초 동안 줄어든다 / 스페리스 — 주문이 때때로 마력을 3%만큼 돌려준다 / 파멸학자 — 화염 주문 피해가 10% 더 증가"], condition: "", source: "획득처 미상" },
+    { no: "5991", name: "독사의 송곳니", slot: "무기", subSlot: "아이템 레벨 300", tier: "쿼드 넘버스", indestructible: true, warning: "수인 전용 · 쓸 수 없음", stats: ["무기 공격력 72"], weaponTags: "휘두르기 아주 느림 · 짧다 · 거의 밀지 않는다", extraStats: ["민첩성 +30", "절삭력 +30"], lore: "사용 효과는 없지만 코어 아이템으로 꼽히는 쌍검.", effects: ["· 근접 일격이 방어(물리내성)를 35% 꿰뚫는다 — 관통력 보너스", "· 캐릭터가 입힌 중독 피해 2배"], condition: "", source: "획득처 미상" },
+    { no: "6111", name: "운명 추적자", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "감지 계열의 마도구. 주변에 무슨 일이 생기면 반지에 불이 들어와 앞날을 점친다.", effects: ["<span class='c-green'>녹색</span>은 좋은 일, <span class='c-red'>적색</span>은 나쁜 일, <span class='c-yellow'>황색</span>은 좋을 수도 나쁠 수도 있는 일."], subnote: "탐험가들은 신호등 반지라고 부른다.", condition: "", source: "6층 피오네 섬에서 라플레 미믹을 처치하면 드랍합니다." },
+    { no: "6198", name: "잠든 왕의 허리띠", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: ["골강도 +35", "물리내성 +25", "지구력 +30"], lore: "황금 유적 보물방에 봉인되어 있던 허리띠. 차면 몸이 관처럼 단단해진다.", effects: [], condition: "", source: "획득처 미상" },
+    { no: "6362", name: "마녀 사냥꾼의 팔찌", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "은 말뚝이 마녀의 눈을 꿰뚫은 문양의 가죽 팔찌.", effects: ["마녀의 숲에서 [마녀의 눈]이 더디게 뜨이고, 카니바로의 [추격 화살] · [마력 지뢰]에 덜 다친다.", "이것을 찬 자는 언젠가 작위를 받을 가능성이 조금 오른다고 한다."], condition: "", source: "3층 마녀의 숲에서 나오는 카니바로를 잡으면 확률적으로 드랍합니다." },
+    { no: "6831", name: "세 번째 토끼발", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: ["유연성 +10"], lore: "행운의 토끼발은 늘 세 번째 것이 진짜라고들 한다. 앞의 두 개를 가졌던 사람들은 이야기를 남기지 못했다.", effects: ["· 살아남은 일격으로 생명력이 15% 아래로 떨어지면 생명력 20% 회복 · 2초 동안 받는 피해 50% 감소 (숨 고르기 5분)", "· 죽음 그 자체를 막지는 못한다"], condition: "", source: "획득처 미상" },
+    { no: "7319", name: "떠버리 시인 로엘의 깃펜", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["정신력 +10"], lore: "원정대를 따라다니며 영웅담을 지어 팔던 시인 로엘의 깃펜. 주인이 싸우면 저절로 움직인다.", effects: ["· 적을 쓰러뜨린 뒤 8초 안에 또 쓰러뜨릴 때마다 주는 피해 2.5% 증가 (최대 8겹)", "· 5겹째에는 깃펜이 영웅담 한 줄을 끄적인다"], condition: "", source: "획득처 미상" },
+    { no: "7611", name: "시체술사의 기만", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: ["어둠내성 +10", "영혼력 +5"], lore: "보석 세 개가 박힌 팔찌. 보석 셋 — 3회 쓰면 부서진다.", effects: ["· 착용자가 죽음에 달하는 피해를 받으면 가사 상태에 빠지며 4초 동안 피해를 받지 않는다 · 쓸 때마다 보석 하나가 꺼진다 (즉사기는 막지 못한다)", "· 공명: 시체술사의 오만과 함께 착용하면, 둘 중 하나의 효과가 발동될 때 생명력이 50% 더 찬다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "7612", name: "시체술사의 오만", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: ["어둠내성 +10", "골강도 +5"], lore: "해골 모양의 허리띠. 시체술사의 기만과 짝을 이룬다.", effects: ["· 생명력이 25% 아래로 떨어지면 [오만] — 8초 동안 주는 피해 30% 증가 (대기 180초)", "· 공명: 시체술사의 기만과 함께 착용하면, 둘 중 하나의 효과가 발동될 때 생명력이 50% 더 찬다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "7777", name: "가르파스의 목걸이", slot: "도구", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "보석 안에 무언가가 일렁인다. 마석을 바치면 무언가를 만든다.", effects: [], condition: "", source: "황도 카르논 왼쪽에 문이 열린 곳으로 들어가, 안에 있는 기사와 대련해 승리하면 획득할 수 있습니다. 또한 5층 균열에서 확률적으로 드랍합니다." },
+    { no: "8820", name: "철벽", slot: "신발", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "사용 시 3초간 물리 내성 및 항마력이 2배 상승한다.", active: { name: "(A) 철벽", desc: "사용 시 3초간 물리 내성 및 항마력이 2배 상승합니다.", cool: "(쿨 60초)" }, effects: [], condition: "", source: "원래 잡화 상점에서 팔았었지만 한정 수량이 정해져 있어 지금은 판매하지 않으며, 탐험가들의 누적 사망 수가 쌓여야만 다시 판매될 것으로 추측됩니다." },
+    { no: "9367", name: "수도승 하인의 백팔 염주", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["정신력 +10"], lore: "백팔 번 고개를 넘으며 한 알씩 꿰었다는 수도승 하인의 염주. 쥐고 있으면 숨이 고르게 된다.", effects: ["· 정수 액티브 스킬 대기시간 6% 감소", "· 부상을 입지 않은 상태(생명력 90% 이상)에서 영혼력 · 마력 회복 속도 10% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "9981", name: "조난자의 기력 반지", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: ["지구력 +10", "냉기내성 +5"], lore: "배를 잃고 홀로 떠돌던 이가 끝까지 버텼다는 반지. 넘버스라고 전부 비싼 것은 아니다.", effects: ["· 곁에 결속 동료가 없으면(홀로) 기력이 초당 3% 찬다", "· 곁에 결속 동료가 없으면(홀로) 생명력이 초당 0.3% 찬다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" }
+  ];
+
+  const STORAGE_KEY_DATA = "gbaba_numbers_data_v1";
+  const STORAGE_KEY_OVERVIEW = "gbaba_numbers_overview_v1";
+  const STORAGE_KEY_HISTORY = "gbaba_numbers_history_v1";
+
+  let numbersData = [];
+  let overviewData = {};
+  let historyLog = [];
+  let currentSlot = "전체";
 
   function nowStr() {
     const d = new Date();
@@ -439,188 +599,307 @@
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
 
-  function renderStub(secKey) {
-    return `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="openSectionEditor('${secKey}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
-  }
-
-  function renderSections() {
-    ["s1", "s2", "s3", "s4"].forEach(k => {
-      const target = document.getElementById("sec-" + k);
-      const val = (sectionsState[k] || "").trim();
-      if (!val) {
-        target.innerHTML = (k === "s3") ? "" : renderStub(k);
-      } else {
-        target.innerHTML = `<div class="section-body">${sectionsState[k]}</div>`;
-      }
-    });
-    document.getElementById("docMeta").textContent = `최근 수정 시각: ${docMeta.updatedAt}`;
-  }
-
-  function loadIndexState() {
+  function loadState() {
     try {
-      const s = localStorage.getItem(KEY_SECTIONS);
-      const h = localStorage.getItem(KEY_HIST);
-      const m = localStorage.getItem(KEY_META);
-      sectionsState = s ? JSON.parse(s) : Object.assign({}, INITIAL_SECTIONS);
-      docMeta = m ? JSON.parse(m) : { updatedAt: "2026-12-07 15:36:00" };
-      indexHistory = h ? JSON.parse(h) : [{
-        id: "idx-init", time: docMeta.updatedAt, editor: "초기 문서", summary: "본문 초기 버전",
-        sections: Object.assign({}, INITIAL_SECTIONS), meta: Object.assign({}, docMeta)
-      }];
+      const savedData = localStorage.getItem(STORAGE_KEY_DATA);
+      const savedOv = localStorage.getItem(STORAGE_KEY_OVERVIEW);
+      const savedHist = localStorage.getItem(STORAGE_KEY_HISTORY);
+      numbersData = savedData ? JSON.parse(savedData) : JSON.parse(JSON.stringify(INITIAL_NUMBERS));
+      overviewData = savedOv ? JSON.parse(savedOv) : JSON.parse(JSON.stringify(INITIAL_OVERVIEW));
+      historyLog = savedHist ? JSON.parse(savedHist) : [
+        {
+          id: "init-1",
+          time: INITIAL_OVERVIEW.updatedAt,
+          editor: "초기 문서",
+          summary: "넘버스 도감 초기 버전",
+          overview: JSON.parse(JSON.stringify(INITIAL_OVERVIEW)),
+          items: JSON.parse(JSON.stringify(INITIAL_NUMBERS))
+        }
+      ];
     } catch (e) {
-      sectionsState = Object.assign({}, INITIAL_SECTIONS);
-      indexHistory = [];
+      numbersData = JSON.parse(JSON.stringify(INITIAL_NUMBERS));
+      overviewData = JSON.parse(JSON.stringify(INITIAL_OVERVIEW));
+      historyLog = [];
     }
-    renderSections();
+    applyOverviewToDom();
+    renderRecentWidget();
   }
 
-  function persistIndex(editor, summary) {
-    docMeta.updatedAt = nowStr();
-    localStorage.setItem(KEY_SECTIONS, JSON.stringify(sectionsState));
-    localStorage.setItem(KEY_META, JSON.stringify(docMeta));
-    indexHistory.unshift({
-      id: "idx-" + Date.now(),
-      time: docMeta.updatedAt,
+  function persistState(editor, summary) {
+    const ts = nowStr();
+    overviewData.updatedAt = ts;
+    localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(numbersData));
+    localStorage.setItem(STORAGE_KEY_OVERVIEW, JSON.stringify(overviewData));
+    historyLog.unshift({
+      id: "rev-" + Date.now(),
+      time: ts,
       editor: (editor || "익명 편집자").trim(),
-      summary: (summary || "본문 수정").trim(),
-      sections: Object.assign({}, sectionsState),
-      meta: Object.assign({}, docMeta)
+      summary: (summary || "문서 내용 수정").trim(),
+      overview: JSON.parse(JSON.stringify(overviewData)),
+      items: JSON.parse(JSON.stringify(numbersData))
     });
-    if (indexHistory.length > 30) indexHistory = indexHistory.slice(0, 30);
-    localStorage.setItem(KEY_HIST, JSON.stringify(indexHistory));
-    renderSections();
+    if (historyLog.length > 30) historyLog = historyLog.slice(0, 30);
+    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(historyLog));
+    applyOverviewToDom();
+    renderRecentWidget();
+  }
+
+  function applyOverviewToDom() {
+    document.getElementById("overviewText").innerHTML = overviewData.text;
+    document.getElementById("overviewNote").innerHTML = overviewData.note;
+    document.getElementById("docMeta").textContent = `최근 수정 시각: ${overviewData.updatedAt}`;
+  }
+
+  function renderRecentWidget() {
+    const ul = document.getElementById("recentChangesWidget");
+    if (!ul || !historyLog.length) return;
+    const top = historyLog.slice(0, 3).map(h =>
+      `<li><a href="javascript:void(0)" onclick="openHistoryModal()">${h.summary}</a> <span class="time">${h.editor}</span></li>`
+    ).join("");
+    ul.innerHTML = top + `
+      <li><a href="index.html">던전 앤 스톤</a> <span class="time">본문</span></li>
+      <li><a href="#">정수 시스템</a> <span class="time">4분 전</span></li>
+      <li><a href="#">미궁 계층표</a> <span class="time">7분 전</span></li>
+    `;
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  function openSectionEditor(secKey) {
-    document.getElementById("editingSecKey").value = secKey;
-    document.getElementById("secModalTitle").textContent = `📝 ${SEC_LABELS[secKey]} 편집`;
-    document.getElementById("secEditorInput").value = "";
-    document.getElementById("secSummaryInput").value = "";
-    document.getElementById("secContentInput").value = sectionsState[secKey] || "";
-    openModal("sectionEditModal");
+  function openOverviewEditor() {
+    document.getElementById("ovEditor").value = "";
+    document.getElementById("ovTextInput").value = overviewData.text;
+    document.getElementById("ovNoteInput").value = overviewData.note;
+    document.getElementById("ovSummaryInput").value = "";
+    openModal("overviewModal");
   }
 
-  function saveSectionEdit() {
-    const k = document.getElementById("editingSecKey").value;
-    sectionsState[k] = document.getElementById("secContentInput").value;
-    const editor = document.getElementById("secEditorInput").value;
-    const summary = document.getElementById("secSummaryInput").value || `${SEC_LABELS[k]} 수정`;
-    persistIndex(editor, summary);
-    closeModal("sectionEditModal");
+  function saveOverview() {
+    overviewData.text = document.getElementById("ovTextInput").value;
+    overviewData.note = document.getElementById("ovNoteInput").value;
+    const editor = document.getElementById("ovEditor").value;
+    const summary = document.getElementById("ovSummaryInput").value || "개요 수정";
+    persistState(editor, summary);
+    closeModal("overviewModal");
+  }
+
+  function openItemEditor(dataIndex) {
+    const delBtn = document.getElementById("deleteItemBtn");
+    if (dataIndex === null || dataIndex === undefined) {
+      document.getElementById("itemModalTitle").textContent = "➕ 새 넘버스 항목 추가";
+      document.getElementById("editItemIndex").value = "";
+      document.getElementById("itemNoInput").value = "";
+      document.getElementById("itemNameInput").value = "";
+      document.getElementById("itemSlotInput").value = "반지";
+      document.getElementById("itemTierInput").value = "쿼드 넘버스";
+      document.getElementById("itemStatsInput").value = "";
+      document.getElementById("itemLoreInput").value = "";
+      document.getElementById("itemEffectsInput").value = "";
+      document.getElementById("itemSourceInput").value = "획득처 미상";
+      delBtn.style.display = "none";
+    } else {
+      const it = numbersData[dataIndex];
+      document.getElementById("itemModalTitle").textContent = `📝 넘버스 수정: ${it.name}`;
+      document.getElementById("editItemIndex").value = String(dataIndex);
+      document.getElementById("itemNoInput").value = it.no || "";
+      document.getElementById("itemNameInput").value = it.name || "";
+      document.getElementById("itemSlotInput").value = it.slot || "기타";
+      document.getElementById("itemTierInput").value = it.tier || "";
+      document.getElementById("itemStatsInput").value = (it.stats || []).join("\n");
+      document.getElementById("itemLoreInput").value = it.lore || "";
+      document.getElementById("itemEffectsInput").value = (it.effects || []).join("\n");
+      document.getElementById("itemSourceInput").value = it.source || "";
+      delBtn.style.display = "inline-block";
+    }
+    document.getElementById("itemEditorInput").value = "";
+    document.getElementById("itemSummaryInput").value = "";
+    openModal("itemModal");
+  }
+
+  function saveItemEdit() {
+    const name = document.getElementById("itemNameInput").value.trim();
+    if (!name) { alert("아이템 이름을 입력해주세요."); return; }
+    const idxStr = document.getElementById("editItemIndex").value;
+    const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+
+    const payload = {
+      no: document.getElementById("itemNoInput").value.trim(),
+      name,
+      slot: document.getElementById("itemSlotInput").value,
+      tier: document.getElementById("itemTierInput").value.trim() || "넘버스",
+      indestructible: true,
+      stats: statsLines,
+      lore: document.getElementById("itemLoreInput").value.trim(),
+      effects: effectLines,
+      source: document.getElementById("itemSourceInput").value.trim() || "획득처 미상"
+    };
+
+    let defaultSummary = "";
+    if (idxStr !== "") {
+      const idx = parseInt(idxStr, 10);
+      numbersData[idx] = Object.assign({}, numbersData[idx], payload);
+      defaultSummary = `'${name}' 항목 수정`;
+    } else {
+      numbersData.push(payload);
+      defaultSummary = `'${name}' 항목 추가`;
+    }
+
+    const editor = document.getElementById("itemEditorInput").value;
+    const summary = document.getElementById("itemSummaryInput").value || defaultSummary;
+    persistState(editor, summary);
+    closeModal("itemModal");
+    renderNumbers();
+  }
+
+  function deleteCurrentItem() {
+    const idxStr = document.getElementById("editItemIndex").value;
+    if (idxStr === "") return;
+    const idx = parseInt(idxStr, 10);
+    const removed = numbersData[idx];
+    if (!confirm(`'${removed.name}' 항목을 삭제하시겠습니까?`)) return;
+    numbersData.splice(idx, 1);
+    const editor = document.getElementById("itemEditorInput").value;
+    const summary = document.getElementById("itemSummaryInput").value || `'${removed.name}' 항목 삭제`;
+    persistState(editor, summary);
+    closeModal("itemModal");
+    renderNumbers();
   }
 
   function openHistoryModal() {
-    const list = document.getElementById("indexHistoryList");
-    list.innerHTML = indexHistory.map((h, i) => `
-      <div class="history-item">
-        <div>
-          <div class="history-meta">${h.time} · 작성자: <strong>${h.editor}</strong> ${i === 0 ? "(현재 버전)" : ""}</div>
-          <div class="history-summary">${h.summary}</div>
+    const list = document.getElementById("historyList");
+    if (!historyLog.length) {
+      list.innerHTML = "<p>저장된 수정 이력이 없습니다.</p>";
+    } else {
+      list.innerHTML = historyLog.map((h, i) => `
+        <div class="history-item">
+          <div>
+            <div class="history-meta">${h.time} · 작성자: <strong>${h.editor}</strong> ${i === 0 ? "(현재 버전)" : ""}</div>
+            <div class="history-summary">${h.summary}</div>
+          </div>
+          <button class="btn-secondary" onclick="restoreRevision('${h.id}')">이 버전으로 복원</button>
         </div>
-        <button class="btn-secondary" onclick="restoreIndexRev('${h.id}')">이 버전으로 복원</button>
-      </div>
-    `).join("");
-    openModal("indexHistoryModal");
+      `).join("");
+    }
+    openModal("historyModal");
   }
 
-  function restoreIndexRev(id) {
-    const found = indexHistory.find(h => h.id === id);
+  function restoreRevision(revId) {
+    const found = historyLog.find(h => h.id === revId);
     if (!found) return;
     if (!confirm(`${found.time} (${found.summary}) 버전으로 복원하시겠습니까?`)) return;
-    sectionsState = Object.assign({}, found.sections);
-    persistIndex("복원 기능", `'${found.time}' 버전 복원`);
-    closeModal("indexHistoryModal");
+    overviewData = JSON.parse(JSON.stringify(found.overview));
+    numbersData = JSON.parse(JSON.stringify(found.items));
+    persistState("복원 기능", `'${found.time}' 버전 복원`);
+    closeModal("historyModal");
+    renderNumbers();
   }
 
-  function resetIndexInitial() {
-    if (!confirm("본문 수정 내역을 초기화하시겠습니까?")) return;
-    localStorage.removeItem(KEY_SECTIONS);
-    localStorage.removeItem(KEY_HIST);
-    localStorage.removeItem(KEY_META);
-    loadIndexState();
-    closeModal("indexHistoryModal");
+  function resetToInitialState() {
+    if (!confirm("모든 사용자 수정 내역을 지우고 초기 기본 상태로 되돌리시겠습니까?")) return;
+    localStorage.removeItem(STORAGE_KEY_DATA);
+    localStorage.removeItem(STORAGE_KEY_OVERVIEW);
+    localStorage.removeItem(STORAGE_KEY_HISTORY);
+    loadState();
+    closeModal("historyModal");
+    renderNumbers();
   }
 
-  const trendingData = [
-    { rank: 1, keyword: "던전 앤 스톤", url: "index.html" },
-    { rank: 2, keyword: "던전 앤 스톤/넘버스 정보", url: "numbers.html" },
-    { rank: 3, keyword: "정수 조합법", url: "#" },
-    { rank: 4, keyword: "미궁 공략", url: "#" },
-    { rank: 5, keyword: "겜바바", url: "#" },
-    { rank: 6, keyword: "라프도니아", url: "#" },
-    { rank: 7, keyword: "악령 시스템", url: "#" },
-    { rank: 8, keyword: "노아르크", url: "#" },
-    { rank: 9, keyword: "히든 보스", url: "#" },
-    { rank: 10, keyword: "겜바바 팬위키:대문", url: "index.html" }
-  ];
-
-  const realtimeTrack = document.getElementById('realtimeTrack');
-  const realtimeList = document.getElementById('realtimeList');
-  realtimeTrack.innerHTML = '';
-  realtimeList.innerHTML = '';
-
-  const slideItems = trendingData.concat([trendingData[0]]);
-  for (let i = 0; i < slideItems.length; i++) {
-    const div = document.createElement('div');
-    div.className = 'realtime-slide';
-    div.innerHTML = '<span class="realtime-rank">' + slideItems[i].rank + '</span><a href="' + slideItems[i].url + '">' + slideItems[i].keyword + '</a>';
-    realtimeTrack.appendChild(div);
+  function setSlotFilter(slot, btnEl) {
+    currentSlot = slot;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    renderNumbers();
   }
 
-  for (let i = 0; i < trendingData.length; i++) {
-    const li = document.createElement('li');
-    li.innerHTML = '<span class="realtime-rank">' + trendingData[i].rank + '</span><a href="' + trendingData[i].url + '">' + trendingData[i].keyword + '</a>';
-    realtimeList.appendChild(li);
+  function renderNumbers() {
+    const query = document.getElementById('numberSearchInput').value.trim().toLowerCase();
+    const grid = document.getElementById('numbersGrid');
+    const countEl = document.getElementById('resultCount');
+
+    const indexed = numbersData.map((item, idx) => ({ item, idx }));
+    const filtered = indexed.filter(({ item }) => {
+      const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot);
+      const activeText = item.active ? `${item.active.name} ${item.active.desc}` : "";
+      const activeAfterText = item.activeAfterSubnote ? `${item.activeAfterSubnote.name} ${item.activeAfterSubnote.desc}` : "";
+      const searchableText = [
+        item.no, item.name, item.slot, item.subSlot || "", item.itemLevel || "", item.tier,
+        item.indestructibleLine || "", item.warning || "", item.req || "", item.weaponTags || "",
+        (item.stats || []).join(" "), (item.extraStats || []).join(" "),
+        item.lore, activeText, activeAfterText,
+        (item.effects || []).join(" "), item.subnote || "", item.condition, item.source
+      ].join(" ").toLowerCase();
+      const matchQuery = !query || searchableText.includes(query);
+      return matchSlot && matchQuery;
+    });
+
+    filtered.sort((a, b) => {
+      const numA = parseInt(a.item.no, 10);
+      const numB = parseInt(b.item.no, 10);
+      if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, 'ko');
+      if (isNaN(numA)) return -1;
+      if (isNaN(numB)) return 1;
+      return numA - numB;
+    });
+
+    countEl.textContent = `검색 결과: 총 ${filtered.length}개의 넘버스 아이템`;
+    grid.innerHTML = "";
+
+    filtered.forEach(({ item, idx }) => {
+      const card = document.createElement('div');
+      card.className = 'ingame-card';
+
+      const titleDisplay = item.no ? `No. ${item.no} ${item.name}` : item.name;
+      const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
+      const slotDisplay = item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot;
+      const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : '';
+      const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : '';
+      const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
+      const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : '';
+      const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
+      const statsHtml = (item.stats && item.stats.length > 0) ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
+      const extraStatsHtml = (item.extraStats && item.extraStats.length > 0) ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
+      const activeHtml = item.active ? `<div class="card-active"><span class="active-name">${item.active.name}</span> ${item.active.desc} <span class="active-cool">${item.active.cool}</span></div>` : '';
+      const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join('')}</ul>` : '';
+      const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
+      const activeAfterHtml = item.activeAfterSubnote ? `<div class="card-active"><span class="active-name">${item.activeAfterSubnote.name}</span> ${item.activeAfterSubnote.desc} <span class="active-cool">${item.activeAfterSubnote.cool}</span></div>` : '';
+      const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
+      const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
+
+      card.innerHTML = `
+        <div class="card-title">${titleDisplay}</div>
+        <div class="card-slot">${slotDisplay}</div>
+        ${itemLevelHtml}
+        <div class="card-meta-line">
+          <span class="meta-gold">${metaPrefix}</span>${indestructibleHtml}
+        </div>
+        ${indestructibleLineHtml}
+        ${warningHtml}
+        ${reqHtml}
+        ${statsHtml}
+        ${weaponTagsHtml}
+        ${extraStatsHtml}
+        <div class="card-lore">${item.lore}</div>
+        ${activeHtml}
+        ${effectsHtml}
+        ${subnoteHtml}
+        ${activeAfterHtml}
+        ${conditionHtml}
+        <div class="card-source">
+          <div><span class="card-source-label">획득처:</span>${item.source || '정보 없음'}</div>
+          <div class="card-actions">
+            <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
   }
-
-  let slideIdx = 0;
-  let isPaused = false;
-  const rowHeight = 36;
-  const realtimeWidget = document.querySelector('.realtime-widget');
-
-  realtimeWidget.addEventListener('mouseenter', function() { isPaused = true; });
-  realtimeWidget.addEventListener('mouseleave', function() { isPaused = false; });
-
-  setInterval(function() {
-    if (isPaused) return;
-    slideIdx++;
-    realtimeTrack.style.transition = 'margin-top 0.45s ease-in-out';
-    realtimeTrack.style.marginTop = '-' + (slideIdx * rowHeight) + 'px';
-
-    if (slideIdx >= trendingData.length) {
-      setTimeout(function() {
-        realtimeTrack.style.transition = 'none';
-        slideIdx = 0;
-        realtimeTrack.style.marginTop = '0px';
-        void realtimeTrack.offsetHeight;
-      }, 480);
-    }
-  }, 2000);
 
   function toggleTheme() {
     document.body.classList.toggle('light-mode');
     const icon = document.getElementById('themeIcon');
     icon.textContent = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
-  }
-
-  let starred = false;
-  function toggleStar() {
-    const countEl = document.getElementById('starCount');
-    const starIcon = document.getElementById('starIcon');
-    let count = parseInt(countEl.textContent, 10);
-    starred = !starred;
-    if (starred) {
-      countEl.textContent = count + 1;
-      starIcon.textContent = '★';
-      starIcon.style.color = '#f5b800';
-    } else {
-      countEl.textContent = count - 1;
-      starIcon.textContent = '☆';
-      starIcon.style.color = '';
-    }
   }
 
   function toggleToc() {
@@ -635,40 +914,8 @@
     }
   }
 
-  const popup = document.getElementById('footnote-popup');
-  const refs = document.querySelectorAll('.footnote-ref');
-  let hideTimer = null;
-
-  function showFootnotePopup(ref) {
-    clearTimeout(hideTimer);
-    const targetId = ref.getAttribute('data-target');
-    const targetEl = targetId ? document.getElementById(targetId) : null;
-    popup.innerHTML = targetEl ? targetEl.innerHTML : (ref.getAttribute('data-note') || '');
-    popup.style.display = 'block';
-    const rect = ref.getBoundingClientRect();
-    const popupRect = popup.getBoundingClientRect();
-    const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
-    const scrollY = window.pageYOffset || document.documentElement.scrollTop;
-    let left = rect.left + rect.width / 2 - popupRect.width / 2;
-    left = Math.max(12, Math.min(left, window.innerWidth - popupRect.width - 12));
-    let top = rect.top + scrollY - popupRect.height - 10;
-    if (rect.top - popupRect.height - 10 < 12) top = rect.bottom + scrollY + 10;
-    popup.style.left = (left + scrollX) + 'px';
-    popup.style.top = top + 'px';
-  }
-
-  function scheduleHidePopup() {
-    hideTimer = setTimeout(function() { popup.style.display = 'none'; }, 150);
-  }
-
-  refs.forEach(function(ref) {
-    ref.addEventListener('mouseenter', function() { showFootnotePopup(ref); });
-    ref.addEventListener('mouseleave', scheduleHidePopup);
-  });
-  popup.addEventListener('mouseenter', function() { clearTimeout(hideTimer); });
-  popup.addEventListener('mouseleave', scheduleHidePopup);
-
-  loadIndexState();
+  loadState();
+  renderNumbers();
 </script>
 </body>
 </html>
