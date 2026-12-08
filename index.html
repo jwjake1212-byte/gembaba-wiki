@@ -79,10 +79,31 @@
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 240px; font-size: 14px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 5px 0; }
-  .toc li a { color: var(--text-main); font-weight: normal; text-decoration: none; }
-  .toc li a:hover { text-decoration: underline; }
-  .toc .toc-num { color: var(--toc-num-color); font-weight: normal; margin-right: 4px; }
+  .toc li { margin: 5px 0; color: var(--text-main); font-weight: normal; }
+  .toc li.toc-has-ref { color: var(--accent-color); }
+  .toc .toc-num-link {
+    color: var(--toc-num-color);
+    font-weight: normal;
+    text-decoration: none;
+    margin-right: 4px;
+    cursor: pointer;
+  }
+  .toc li.toc-has-ref .toc-num-link {
+    color: var(--accent-color);
+    font-weight: normal;
+  }
+  .toc .toc-num-link:hover {
+    text-decoration: underline;
+  }
+  .toc .toc-sec-link {
+    color: inherit;
+    font-weight: normal;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .toc .toc-sec-link:hover {
+    text-decoration: none;
+  }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
@@ -470,9 +491,15 @@
     return `<div class="main-article-ref"><span class="ref-badge-icon" aria-hidden="true">${GREEN_BADGE_ICON_SVG}</span><span>자세한 내용은 ${linkTag} 문서를 참고하십시오.</span></div>`;
   }
 
+  function extractReferenceTargetUrl(bodyHtml) {
+    const raw = String(bodyHtml || "");
+    const match = raw.match(/자세한 내용은\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
+    return match ? match[1] : null;
+  }
+
   function hasDocReferenceNotice(bodyHtml) {
     const raw = String(bodyHtml || "");
-    return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+    return Boolean(extractReferenceTargetUrl(raw)) || raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
   }
 
   const INITIAL_DOC = {
@@ -733,9 +760,19 @@
 
       const num = idx + 1;
       const anchorId = `s-${num}`;
+      const refUrl = extractReferenceTargetUrl(sec.body);
+      const highlighted = Boolean(refUrl) || hasDocReferenceNotice(sec.body);
 
       const li = document.createElement("li");
-      li.innerHTML = `<a href="#${anchorId}"><span class="toc-num">${num}.</span> ${escapeHtmlText(sec.heading)}</a>`;
+      if (highlighted) li.className = "toc-has-ref";
+      if (refUrl) {
+        const safeRefUrl = escapeHtmlText(refUrl);
+        const isExt = /^https?:\/\//i.test(refUrl);
+        const extAttr = isExt ? ` target="_blank" rel="noopener noreferrer"` : "";
+        li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="#${anchorId}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
+      } else {
+        li.innerHTML = `<a href="#${anchorId}" class="toc-num-link">${num}.</a><span>${escapeHtmlText(sec.heading)}</span>`;
+      }
       tocList.appendChild(li);
 
       const h2 = document.createElement("h2");
