@@ -212,6 +212,7 @@
       <span class="nav-item">💬 최근 토론</span>
       <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
       <span class="nav-item" onclick="openSectionEditor(null)">➕ 문단 추가</span>
+      <span class="nav-item" onclick="openQuickCreateDoc()">📄 새 문서</span>
     </div>
     <div class="nav-right">
       <button class="random-btn" title="랜덤 문서">🔀</button>
@@ -719,7 +720,33 @@
   popup.addEventListener('mouseenter', function() { clearTimeout(hideTimer); });
   popup.addEventListener('mouseleave', scheduleHidePopup);
 
+  function openQuickCreateDoc() {
+    const title = prompt("새 문서 제목을 입력하세요 (예: 던전 앤 스톤/등장인물 및 종족):");
+    if (!title || !title.trim()) return;
+    const rawSlug = prompt("문서 주소용 영문 이름(비워두면 자동 생성):", "") || "";
+    const slug = rawSlug.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || `doc-${Date.now().toString(36)}`;
+    const firstHeading = "개요";
+    const ts = nowStr();
+    const newDoc = {
+      title: title.trim(),
+      updatedAt: ts,
+      sections: [{ id: "s1", heading: firstHeading, body: "" }]
+    };
+    WikiSync.saveDocAndRevision(`custom_doc_${slug}`, newDoc, "익명 편집자", `'${title.trim()}' 문서 생성`, ts)
+      .then(async () => {
+        const idxList = await WikiSync.loadDoc("wiki_doc_index", []);
+        const next = Array.isArray(idxList) ? idxList.filter(x => x.slug !== slug) : [];
+        next.unshift({ slug, title: title.trim() });
+        await WikiSync.saveDocAndRevision("wiki_doc_index", next.slice(0, 50), "시스템", `문서 목록 등록: ${title.trim()}`, nowStr());
+        location.href = `page.html?doc=${encodeURIComponent(slug)}`;
+      })
+      .catch(() => alert("새 문서 생성 중 오류가 발생했습니다. Supabase 설정을 확인해 주세요."));
+  }
+
   loadIndexState();
+</script>
+</body>
+</html>
 </script>
 </body>
 </html>
