@@ -41,7 +41,7 @@
 
   header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
   .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .nav-left { display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
   .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
   .logo:hover { color: #f0f0f0; text-decoration: none; }
   .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
@@ -49,9 +49,23 @@
   .logo:hover .logo-sub { background: var(--accent-hover); }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
 
-  .nav-item { cursor: pointer; opacity: 0.9; transition: color 0.15s ease; white-space: nowrap; }
+  .nav-item { cursor: pointer; opacity: 0.92; transition: color 0.15s ease; white-space: nowrap; }
   .nav-item:hover { opacity: 1; color: var(--accent-color); }
   body.light-mode .nav-item:hover { color: #e0f2f1; }
+
+  .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+  .nav-dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 165px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .nav-dropdown.open .nav-dropdown-menu { display: block; }
+  .nav-dropdown-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 14px; text-align: left; font-size: 13px; font-weight: normal; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-dropdown-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
 
   .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
@@ -74,11 +88,37 @@
   .doc-title-area { min-width: 0; }
   .doc-title-area .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
   .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
-  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .btn-group button:last-child { border-right: none; }
-  .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
-  .btn-group button.danger-btn:hover { background: #7f2424; color: #fff; }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: visible; background: var(--bg-card); position: relative; }
+  .btn-group > button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .btn-group > button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .btn-group > button:hover, .more-btn:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .btn-group > button.active-edit { background: var(--hover-bg); color: var(--accent-color); font-weight: bold; }
+
+  .more-wrap { position: relative; display: flex; }
+  .more-btn { background: var(--bg-card); border: none; padding: 6px 10px; font-size: 13px; cursor: pointer; color: var(--text-main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .more-menu {
+    display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 165px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .more-wrap.open .more-menu { display: block; }
+  .more-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 13px; text-align: left; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .more-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .more-menu button.danger-item:hover { background: #7f2424; color: #fff; }
+
+  .edit-mode-bar {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--hover-bg); border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color);
+    border-radius: var(--radius-sm); padding: 9px 14px; margin-bottom: 18px; font-size: 13px;
+  }
+  body.edit-mode .edit-mode-bar { display: flex; }
+  .edit-mode-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .edit-only { display: none !important; }
+  body.edit-mode .edit-only { display: inline-flex !important; }
 
   .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
@@ -87,35 +127,12 @@
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
   .toc li { margin: 6px 0; color: var(--text-main); font-weight: normal; display: flex; align-items: baseline; gap: 4px; }
-  .toc .toc-num-link {
-    color: var(--accent-color);
-    font-weight: normal;
-    text-decoration: none;
-    cursor: pointer;
-    flex-shrink: 0;
-  }
-  .toc .toc-num-link:hover {
-    color: var(--accent-hover);
-    text-decoration: underline;
-  }
-  .toc .toc-sec-link {
-    color: inherit;
-    font-weight: normal;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  .toc .toc-sec-link:hover {
-    text-decoration: underline;
-  }
-  .toc li.toc-has-ref .toc-sec-link {
-    color: var(--accent-color);
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .toc li.toc-has-ref .toc-sec-link:hover {
-    color: var(--accent-hover);
-    text-decoration: underline;
-  }
+  .toc .toc-num-link { color: var(--accent-color); font-weight: normal; text-decoration: none; cursor: pointer; flex-shrink: 0; }
+  .toc .toc-num-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  .toc .toc-sec-link { color: inherit; font-weight: normal; text-decoration: none; cursor: pointer; }
+  .toc .toc-sec-link:hover { text-decoration: underline; }
+  .toc li.toc-has-ref .toc-sec-link { color: var(--accent-color); font-weight: 600; cursor: pointer; }
+  .toc li.toc-has-ref .toc-sec-link:hover { color: var(--accent-hover); text-decoration: underline; }
 
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -146,68 +163,32 @@
   .footnotes-area div { margin-bottom: 6px; }
 
   .filter-toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    background: var(--hover-bg);
-    border: 1px solid var(--border-box);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    margin-bottom: 16px;
+    display: flex; flex-direction: column; gap: 10px; background: var(--hover-bg);
+    border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px;
   }
   .filter-search {
-    width: 100%;
-    background: var(--bg-card);
-    border: 1px solid var(--border-box);
-    border-radius: var(--radius-sm);
-    padding: 8px 12px;
-    color: var(--text-main);
-    font-size: 14px;
-    outline: none;
+    width: 100%; background: var(--bg-card); border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text-main); font-size: 14px; outline: none;
   }
   .filter-search:focus { border-color: var(--accent-color); }
   .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill-btn {
-    background: var(--bg-card);
-    border: 1px solid var(--border-box);
-    color: var(--text-main);
-    padding: 5px 11px;
-    border-radius: 16px;
-    font-size: 12.5px;
-    cursor: pointer;
-    transition: 0.15s;
-    white-space: nowrap;
+    background: var(--bg-card); border: 1px solid var(--border-box); color: var(--text-main);
+    padding: 5px 11px; border-radius: 16px; font-size: 12.5px; cursor: pointer; transition: 0.15s; white-space: nowrap;
   }
   .pill-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
-  .pill-btn.active {
-    background: var(--accent-color);
-    border-color: var(--accent-color);
-    color: #141517;
-    font-weight: bold;
-  }
+  .pill-btn.active { background: var(--accent-color); border-color: var(--accent-color); color: #141517; font-weight: bold; }
   body.light-mode .pill-btn.active { color: #ffffff; }
 
   .result-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
 
-  .numbers-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 16px;
-  }
+  .numbers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .ingame-card {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+    position: relative; display: flex; flex-direction: column; min-width: 0;
     background: linear-gradient(180deg, var(--card-bg-start) 0%, var(--card-bg-end) 100%);
-    border: 1.5px solid var(--card-border);
-    border-radius: 8px;
-    padding: 16px 18px;
-    color: var(--card-text);
-    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
-    transition: transform 0.15s ease, border-color 0.15s ease;
-    word-break: keep-all;
-    overflow-wrap: break-word;
+    border: 1.5px solid var(--card-border); border-radius: 8px; padding: 16px 18px; color: var(--card-text);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25); transition: transform 0.15s ease, border-color 0.15s ease;
+    word-break: keep-all; overflow-wrap: break-word;
   }
   .ingame-card:hover { transform: translateY(-2px); border-color: var(--accent-color); }
   .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: var(--card-gem); line-height: 1; }
@@ -226,7 +207,7 @@
   .card-effects li { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin-bottom: 3px; }
   .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(158, 168, 172, 0.25); font-size: 12.5px; color: var(--card-muted); line-height: 1.45; }
   .card-source-label { color: var(--card-title); font-weight: 700; margin-right: 4px; }
-  .card-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .card-actions { gap: 6px; margin-top: 8px; }
   .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
   .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
 
@@ -286,7 +267,7 @@
     .sidebar { width: 100%; }
     .doc-title-area .doc-title { font-size: 24px; }
     .btn-group { width: 100%; }
-    .btn-group button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
+    .btn-group > button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
     .toc { width: 100%; min-width: 0; }
     h2 { font-size: 19px; margin: 24px 0 12px; }
     #footnote-popup { max-width: calc(100vw - 24px); }
@@ -304,12 +285,18 @@
         <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
-      <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
-      <span class="nav-item" id="headerAddCardBtn" onclick="openItemEditor(null)">➕ 넘버스 추가</span>
-      <span class="nav-item" onclick="openCreateDocModal()">📄 새 문서</span>
+      <span class="nav-item" onclick="location.href='index.html'">📖 대문 보기</span>
+      <div class="nav-dropdown" id="specialNavDropdown">
+        <span class="nav-item" onclick="toggleNavDropdown(event)">★ 특수 기능 ▾</span>
+        <div class="nav-dropdown-menu">
+          <button type="button" onclick="closeNavDropdown(); openCreateDocModal();">📄 새 문서 만들기</button>
+          <button type="button" onclick="closeNavDropdown(); toggleEditMode(true);">✎ 문서 편집 모드</button>
+          <button type="button" onclick="closeNavDropdown(); location.href='numbers.html';">🃏 넘버스 도감 이동</button>
+        </div>
+      </div>
     </div>
     <div class="nav-right">
-      <button class="random-btn" title="랜덤 문서" onclick="location.href='numbers.html'">🔀</button>
+      <button class="random-btn" title="넘버스 도감으로 이동" onclick="location.href='numbers.html'">🔀</button>
       <div class="search-box">
         <input type="text" id="headerSearchInput" placeholder="여기에서 검색" onkeydown="if(event.key==='Enter') jumpSearch()">
         <button title="검색" onclick="jumpSearch()">🔍</button>
@@ -332,11 +319,31 @@
         <div class="doc-meta" id="docMeta"></div>
       </div>
       <div class="btn-group">
-        <button onclick="location.href='index.html'">← 본문으로</button>
-        <button onclick="openTitleEditor()">✎ 제목 변경</button>
-        <button onclick="openSectionEditor(null)">➕ 문단 추가</button>
+        <button onclick="location.href='index.html'">← 본문</button>
+        <button id="editModeToggleBtn" onclick="toggleEditMode()">✎ 편집</button>
         <button onclick="openHistoryModal()">🕒 역사</button>
-        <button class="danger-btn" id="deleteDocBtn" onclick="deleteCurrentDocument()">🗑️ 문서 삭제</button>
+        <div class="more-wrap" id="docMoreWrap">
+          <button type="button" class="more-btn" onclick="toggleDocMoreMenu(event)" title="더보기">⋮</button>
+          <div class="more-menu">
+            <button type="button" onclick="closeDocMoreMenu(); toggleEditMode(true);">✎ 편집 모드 켜기</button>
+            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();">🏷️ 문서 제목 변경</button>
+            <button type="button" onclick="closeDocMoreMenu(); openSectionEditor(null);">➕ 문단 추가</button>
+            <button type="button" id="moreAddCardBtn" onclick="closeDocMoreMenu(); openItemEditor(null);">➕ 도감 항목 추가</button>
+            <button type="button" onclick="closeDocMoreMenu(); openCreateDocModal();">📄 새 문서 만들기</button>
+            <button type="button" class="danger-item" id="deleteDocBtn" onclick="closeDocMoreMenu(); deleteCurrentDocument();">🗑️ 문서 삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="edit-mode-bar">
+      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집·추가, 도감 설정 및 항목 관리를 할 수 있습니다.</span>
+      <div class="edit-mode-actions">
+        <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
+        <button type="button" class="tool-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
+        <button type="button" class="tool-btn" id="barAddCardBtn" onclick="openItemEditor(null)">➕ 항목 추가</button>
+        <button type="button" class="tool-btn" onclick="openCreateDocModal()">📄 새 문서</button>
+        <button type="button" class="tool-btn" onclick="toggleEditMode(false)">읽기 모드로 돌아가기</button>
       </div>
     </div>
 
@@ -357,7 +364,7 @@
     <div id="catalogSectionWrapper">
       <h2 id="s-cards">
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-cards" id="cardSectionNumLink" class="toc-num-link">2.</a> <span id="cardSectionHeadingText">도감 카드</span></span>
-        <span class="sec-actions">
+        <span class="sec-actions edit-only">
           <span class="edit-link" onclick="openCardSectionTitleModal()">[이름 변경]</span>
           <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
         </span>
@@ -666,7 +673,7 @@
 </div>
 
 <script>
-  const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
   const DEFAULT_CATEGORIES = ["정수", "등장인물", "종족", "지역", "장비", "기타"];
 
@@ -674,6 +681,39 @@
     catalog: { label: "도감", defaultHeading: "개요", hasCatalog: true },
     guide: { label: "설명 문서", defaultHeading: "개요", hasCatalog: false }
   };
+
+  function toggleEditMode(forceState) {
+    const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
+    document.body.classList.toggle("edit-mode", next);
+    const btn = document.getElementById("editModeToggleBtn");
+    if (btn) {
+      btn.classList.toggle("active-edit", next);
+      btn.innerHTML = next ? "✓ 편집 중" : "✎ 편집";
+    }
+  }
+
+  function toggleNavDropdown(e) {
+    e.stopPropagation();
+    closeDocMoreMenu();
+    document.getElementById("specialNavDropdown").classList.toggle("open");
+  }
+  function closeNavDropdown() {
+    const el = document.getElementById("specialNavDropdown");
+    if (el) el.classList.remove("open");
+  }
+  function toggleDocMoreMenu(e) {
+    e.stopPropagation();
+    closeNavDropdown();
+    document.getElementById("docMoreWrap").classList.toggle("open");
+  }
+  function closeDocMoreMenu() {
+    const el = document.getElementById("docMoreWrap");
+    if (el) el.classList.remove("open");
+  }
+  document.addEventListener("click", function() {
+    closeNavDropdown();
+    closeDocMoreMenu();
+  });
 
   function makeMainArticleRefHtml(url, label) {
     const safeUrl = url.replace(/"/g, "&quot;");
@@ -1245,7 +1285,7 @@
         <div class="card-source">
           <div><span class="card-source-label">비고:</span>${item.source || "정보 없음"}</div>
           ${linkHtml}
-          <div class="card-actions">
+          <div class="card-actions edit-only">
             <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
           </div>
         </div>
@@ -1287,14 +1327,18 @@
     if (catalogWrapper) {
       catalogWrapper.style.display = showCatalog ? "block" : "none";
     }
-    const headerAddCardBtn = document.getElementById("headerAddCardBtn");
-    if (headerAddCardBtn) {
-      headerAddCardBtn.style.display = showCatalog ? "inline" : "none";
+    const barAddCardBtn = document.getElementById("barAddCardBtn");
+    if (barAddCardBtn) {
+      barAddCardBtn.style.display = showCatalog ? "inline-block" : "none";
+    }
+    const moreAddCardBtn = document.getElementById("moreAddCardBtn");
+    if (moreAddCardBtn) {
+      moreAddCardBtn.style.display = showCatalog ? "flex" : "none";
     }
 
     const delDocBtn = document.getElementById("deleteDocBtn");
     if (delDocBtn) {
-      delDocBtn.style.display = PROTECTED_SLUGS.includes(slug) ? "none" : "inline-block";
+      delDocBtn.style.display = PROTECTED_SLUGS.includes(slug) ? "none" : "flex";
     }
 
     const toc = document.getElementById("tocList");
@@ -1324,7 +1368,7 @@
       h2.id = anchor;
       h2.innerHTML = `
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchor}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
-        <span class="sec-actions">
+        <span class="sec-actions edit-only">
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
         </span>
       `;
@@ -1333,7 +1377,7 @@
       const div = document.createElement("div");
       div.innerHTML = (sec.body && sec.body.trim())
         ? `<div class="section-body">${formatSectionBodyHtml(sec.body)}</div>`
-        : `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="openSectionEditor('${sec.id}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
+        : `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="toggleEditMode(true); openSectionEditor('${sec.id}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
       container.appendChild(div);
     });
 
