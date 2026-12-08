@@ -73,7 +73,7 @@
   .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
 
   .toc-media-wrapper { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 30px; flex-wrap: wrap; }
-  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 210px; font-size: 14px; }
+  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 240px; font-size: 14px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
   .toc li { margin: 4px 0; }
@@ -86,7 +86,8 @@
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
-  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+  .sec-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
   p { margin-bottom: 12px; }
 
@@ -154,7 +155,7 @@
   .realtime-widget:hover .realtime-ticker { display: none; }
   .realtime-widget:hover .realtime-dropdown { display: block; }
 
-  /* 편집 / 역사 모달 */
+  /* 모달 스타일 */
   .wiki-modal-backdrop {
     display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
     z-index: 2000; align-items: center; justify-content: center; padding: 16px;
@@ -170,11 +171,11 @@
   .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
   .form-row { margin-bottom: 12px; }
   .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
-  .form-row input, .form-row textarea, .form-row select {
+  .form-row input, .form-row textarea {
     width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
     border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
   }
-  .form-row textarea { min-height: 110px; resize: vertical; }
+  .form-row textarea { min-height: 120px; resize: vertical; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
@@ -236,7 +237,8 @@
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
       <span class="nav-item">💬 최근 토론</span>
-      <span class="nav-item" onclick="openSectionEditor('s1')">✏️ 본문 편집</span>
+      <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
+      <span class="nav-item" onclick="openSectionEditor(null)">➕ 문단 추가</span>
     </div>
     <div class="nav-right">
       <button class="random-btn" title="랜덤 문서">🔀</button>
@@ -256,15 +258,14 @@
   <main class="main-content">
     <div class="doc-top">
       <div class="doc-title-area">
-        <h1 class="doc-title">던전 앤 스톤</h1>
+        <h1 class="doc-title" id="docTitleHeading">던전 앤 스톤</h1>
         <div class="doc-meta" id="docMeta">최근 수정 시각: 2026-12-07 15:36:00</div>
       </div>
       <div class="btn-group">
         <button onclick="toggleStar()"><span id="starIcon" style="font-size: 14px; transition: color 0.15s;">☆</span> <span class="star-count" id="starCount">7</span></button>
-        <button onclick="openSectionEditor('s1')">📝 편집</button>
-        <button>💬 토론</button>
+        <button onclick="openTitleEditor()">✎ 제목 변경</button>
+        <button onclick="openSectionEditor('s4')">📝 편집</button>
         <button onclick="openHistoryModal()">🕒 역사</button>
-        <button>⋮</button>
       </div>
     </div>
 
@@ -278,12 +279,7 @@
           <span>목차</span>
           <span id="tocArrow">⌄</span>
         </div>
-        <ul id="tocList">
-          <li><a href="#s-1">1.</a> 개요</li>
-          <li><a href="#s-2">2.</a> 정수 정보</li>
-          <li><a href="#s-3">3.</a> 넘버스 정보</li>
-          <li><a href="#s-4">4.</a> 등장인물 및 종족</li>
-        </ul>
+        <ul id="tocList"></ul>
       </div>
 
       <div class="media-box">
@@ -294,41 +290,7 @@
       </div>
     </div>
 
-    <h2 id="s-1">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
-      <span class="edit-link" onclick="openSectionEditor('s1')">[편집]</span>
-    </h2>
-    <div id="sec-s1"></div>
-
-    <h2 id="s-2">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 정수 정보</span>
-      <span class="edit-link" onclick="openSectionEditor('s2')">[편집]</span>
-    </h2>
-    <div id="sec-s2"></div>
-
-    <h2 id="s-3">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-3">3.</a> 넘버스 정보</span>
-      <span class="edit-link" onclick="openSectionEditor('s3')">[편집]</span>
-    </h2>
-    <div class="main-article-ref">
-      <span class="ref-badge-icon" aria-hidden="true">
-        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/>
-          <line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-          <line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span>자세한 내용은 <a href="numbers.html">던전 앤 스톤/넘버스 정보</a> 문서를 참고하십시오.</span>
-    </div>
-    <div id="sec-s3"></div>
-
-    <h2 id="s-4">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-4">4.</a> 등장인물 및 종족</span>
-      <span class="edit-link" onclick="openSectionEditor('s4')">[편집]</span>
-    </h2>
-    <div id="sec-s4"></div>
+    <div id="dynamicSectionsContainer"></div>
 
     <div class="footnotes-area">
       <div id="fn-1"><a href="#s-1">[1]</a> 작품 공식 타이틀 로고이다.</div>
@@ -367,14 +329,50 @@
 
 <div id="footnote-popup"></div>
 
-<!-- 문단 편집 모달 -->
+<!-- 문서 제목 변경 모달 -->
+<div class="wiki-modal-backdrop" id="titleEditModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>✎ 문서 제목 변경</h3>
+      <button class="modal-close" onclick="closeModal('titleEditModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>새 문서 제목 *</label>
+      <input type="text" id="newDocTitleInput" placeholder="예: 던전 앤 스톤">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="titleEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="titleSummaryInput" placeholder="예: 문서 제목 수정">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('titleEditModal')">취소</button>
+      <button class="btn-primary" onclick="saveDocTitle()">제목 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 문단 제목/내용 편집 및 추가 모달 -->
 <div class="wiki-modal-backdrop" id="sectionEditModal">
   <div class="wiki-modal">
     <div class="modal-head">
       <h3 id="secModalTitle">문단 편집</h3>
       <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
     </div>
-    <input type="hidden" id="editingSecKey">
+    <input type="hidden" id="editingSecId">
+    <div class="form-row">
+      <label>문단 제목 (예: 등장인물 및 종족, 정수 정보)</label>
+      <input type="text" id="secHeadingInput" placeholder="예: 등장인물 및 종족">
+    </div>
+    <div class="form-row">
+      <label>문단 본문 (비워두면 미작성 안내 박스가 표시됩니다)</label>
+      <textarea id="secContentInput"></textarea>
+    </div>
     <div class="form-grid-2">
       <div class="form-row">
         <label>작성자 닉네임</label>
@@ -382,12 +380,8 @@
       </div>
       <div class="form-row">
         <label>편집 요약</label>
-        <input type="text" id="secSummaryInput" placeholder="예: 정수 정보 내용 추가">
+        <input type="text" id="secSummaryInput" placeholder="예: 등장인물 및 종족 내용 작성">
       </div>
-    </div>
-    <div class="form-row">
-      <label>문단 내용 (비워두면 미작성 안내 박스가 표시됩니다)</label>
-      <textarea id="secContentInput"></textarea>
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
@@ -418,20 +412,22 @@
 </div>
 
 <script>
-  const SEC_LABELS = { s1: "1. 개요", s2: "2. 정수 정보", s3: "3. 넘버스 정보 (추가 설명)", s4: "4. 등장인물 및 종족" };
-  const INITIAL_SECTIONS = {
-    s1: "<p><strong>던전 앤 스톤</strong>은 아우릴 가비스가 개발한 미궁 탐색 및 생존 게임으로, 겜바바 팬위키에서 다루는 핵심 타이틀이다.</p>",
-    s2: "",
-    s3: "",
-    s4: ""
+  const INITIAL_DOC = {
+    title: "던전 앤 스톤",
+    updatedAt: "2026-12-07 15:36:00",
+    sections: [
+      { id: "s1", heading: "개요", body: "<p><strong>던전 앤 스톤</strong>은 아우릴 가비스가 개발한 미궁 탐색 및 생존 게임으로, 겜바바 팬위키에서 다루는 핵심 타이틀이다.</p>", showNumbersRef: false },
+      { id: "s2", heading: "정수 정보", body: "", showNumbersRef: false },
+      { id: "s3", heading: "넘버스 정보", body: "", showNumbersRef: true },
+      { id: "s4", heading: "등장인물 및 종족", body: "", showNumbersRef: false }
+    ]
   };
-  const KEY_SECTIONS = "gbaba_index_sections_v1";
-  const KEY_HIST = "gbaba_index_history_v1";
-  const KEY_META = "gbaba_index_meta_v1";
 
-  let sectionsState = {};
+  const KEY_DOC = "gbaba_index_doc_v2";
+  const KEY_HIST = "gbaba_index_history_v2";
+
+  let docState = null;
   let indexHistory = [];
-  let docMeta = { updatedAt: "2026-12-07 15:36:00" };
 
   function nowStr() {
     const d = new Date();
@@ -439,75 +435,164 @@
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
   }
 
-  function renderStub(secKey) {
-    return `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="openSectionEditor('${secKey}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
+  function renderStub(secId) {
+    return `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="openSectionEditor('${secId}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
   }
 
-  function renderSections() {
-    ["s1", "s2", "s3", "s4"].forEach(k => {
-      const target = document.getElementById("sec-" + k);
-      const val = (sectionsState[k] || "").trim();
-      if (!val) {
-        target.innerHTML = (k === "s3") ? "" : renderStub(k);
-      } else {
-        target.innerHTML = `<div class="section-body">${sectionsState[k]}</div>`;
+  function renderAllSections() {
+    document.title = `${docState.title} - 겜바바 팬위키`;
+    document.getElementById("docTitleHeading").textContent = docState.title;
+    document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
+
+    const tocList = document.getElementById("tocList");
+    const container = document.getElementById("dynamicSectionsContainer");
+    tocList.innerHTML = "";
+    container.innerHTML = "";
+
+    docState.sections.forEach((sec, idx) => {
+      const num = idx + 1;
+      const anchorId = `s-${num}`;
+      const li = document.createElement("li");
+      li.innerHTML = `<a href="#${anchorId}">${num}.</a> ${sec.heading}`;
+      tocList.appendChild(li);
+
+      const h2 = document.createElement("h2");
+      h2.id = anchorId;
+      h2.innerHTML = `
+        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchorId}">${num}.</a> ${sec.heading}</span>
+        <span class="sec-actions">
+          <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
+        </span>
+      `;
+      container.appendChild(h2);
+
+      if (sec.showNumbersRef) {
+        const refDiv = document.createElement("div");
+        refDiv.className = "main-article-ref";
+        refDiv.innerHTML = `
+          <span class="ref-badge-icon" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/>
+              <line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span>자세한 내용은 <a href="numbers.html">던전 앤 스톤/넘버스 정보</a> 문서를 참고하십시오.</span>
+        `;
+        container.appendChild(refDiv);
       }
+
+      const bodyWrap = document.createElement("div");
+      const trimmed = (sec.body || "").trim();
+      if (!trimmed) {
+        if (!sec.showNumbersRef) {
+          bodyWrap.innerHTML = renderStub(sec.id);
+        }
+      } else {
+        bodyWrap.innerHTML = `<div class="section-body">${sec.body}</div>`;
+      }
+      container.appendChild(bodyWrap);
     });
-    document.getElementById("docMeta").textContent = `최근 수정 시각: ${docMeta.updatedAt}`;
   }
 
   function loadIndexState() {
     try {
-      const s = localStorage.getItem(KEY_SECTIONS);
-      const h = localStorage.getItem(KEY_HIST);
-      const m = localStorage.getItem(KEY_META);
-      sectionsState = s ? JSON.parse(s) : Object.assign({}, INITIAL_SECTIONS);
-      docMeta = m ? JSON.parse(m) : { updatedAt: "2026-12-07 15:36:00" };
-      indexHistory = h ? JSON.parse(h) : [{
-        id: "idx-init", time: docMeta.updatedAt, editor: "초기 문서", summary: "본문 초기 버전",
-        sections: Object.assign({}, INITIAL_SECTIONS), meta: Object.assign({}, docMeta)
+      const savedDoc = localStorage.getItem(KEY_DOC);
+      const savedHist = localStorage.getItem(KEY_HIST);
+      docState = savedDoc ? JSON.parse(savedDoc) : JSON.parse(JSON.stringify(INITIAL_DOC));
+      indexHistory = savedHist ? JSON.parse(savedHist) : [{
+        id: "idx-init-2",
+        time: docState.updatedAt,
+        editor: "초기 문서",
+        summary: "본문 초기 버전",
+        snapshot: JSON.parse(JSON.stringify(INITIAL_DOC))
       }];
     } catch (e) {
-      sectionsState = Object.assign({}, INITIAL_SECTIONS);
+      docState = JSON.parse(JSON.stringify(INITIAL_DOC));
       indexHistory = [];
     }
-    renderSections();
+    renderAllSections();
   }
 
   function persistIndex(editor, summary) {
-    docMeta.updatedAt = nowStr();
-    localStorage.setItem(KEY_SECTIONS, JSON.stringify(sectionsState));
-    localStorage.setItem(KEY_META, JSON.stringify(docMeta));
+    docState.updatedAt = nowStr();
+    localStorage.setItem(KEY_DOC, JSON.stringify(docState));
     indexHistory.unshift({
       id: "idx-" + Date.now(),
-      time: docMeta.updatedAt,
+      time: docState.updatedAt,
       editor: (editor || "익명 편집자").trim(),
-      summary: (summary || "본문 수정").trim(),
-      sections: Object.assign({}, sectionsState),
-      meta: Object.assign({}, docMeta)
+      summary: (summary || "문서 수정").trim(),
+      snapshot: JSON.parse(JSON.stringify(docState))
     });
     if (indexHistory.length > 30) indexHistory = indexHistory.slice(0, 30);
     localStorage.setItem(KEY_HIST, JSON.stringify(indexHistory));
-    renderSections();
+    renderAllSections();
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-  function openSectionEditor(secKey) {
-    document.getElementById("editingSecKey").value = secKey;
-    document.getElementById("secModalTitle").textContent = `📝 ${SEC_LABELS[secKey]} 편집`;
+  function openTitleEditor() {
+    document.getElementById("newDocTitleInput").value = docState.title;
+    document.getElementById("titleEditorInput").value = "";
+    document.getElementById("titleSummaryInput").value = "";
+    openModal("titleEditModal");
+  }
+
+  function saveDocTitle() {
+    const t = document.getElementById("newDocTitleInput").value.trim();
+    if (!t) { alert("제목을 입력해주세요."); return; }
+    const prev = docState.title;
+    docState.title = t;
+    const editor = document.getElementById("titleEditorInput").value;
+    const summary = document.getElementById("titleSummaryInput").value || `제목 변경: '${prev}' → '${t}'`;
+    persistIndex(editor, summary);
+    closeModal("titleEditModal");
+  }
+
+  function openSectionEditor(secId) {
+    if (!secId) {
+      document.getElementById("editingSecId").value = "";
+      document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
+      document.getElementById("secHeadingInput").value = "";
+      document.getElementById("secContentInput").value = "";
+    } else {
+      const sec = docState.sections.find(s => s.id === secId);
+      if (!sec) return;
+      document.getElementById("editingSecId").value = sec.id;
+      document.getElementById("secModalTitle").textContent = `📝 '${sec.heading}' 문단 편집`;
+      document.getElementById("secHeadingInput").value = sec.heading;
+      document.getElementById("secContentInput").value = sec.body || "";
+    }
     document.getElementById("secEditorInput").value = "";
     document.getElementById("secSummaryInput").value = "";
-    document.getElementById("secContentInput").value = sectionsState[secKey] || "";
     openModal("sectionEditModal");
   }
 
   function saveSectionEdit() {
-    const k = document.getElementById("editingSecKey").value;
-    sectionsState[k] = document.getElementById("secContentInput").value;
+    const secId = document.getElementById("editingSecId").value;
+    const heading = document.getElementById("secHeadingInput").value.trim();
+    if (!heading) { alert("문단 제목을 입력해주세요."); return; }
+    const body = document.getElementById("secContentInput").value;
     const editor = document.getElementById("secEditorInput").value;
-    const summary = document.getElementById("secSummaryInput").value || `${SEC_LABELS[k]} 수정`;
+    let defaultSummary = "";
+
+    if (!secId) {
+      const newId = "sec-" + Date.now();
+      docState.sections.push({ id: newId, heading, body, showNumbersRef: false });
+      defaultSummary = `'${heading}' 문단 추가`;
+    } else {
+      const sec = docState.sections.find(s => s.id === secId);
+      if (sec) {
+        sec.heading = heading;
+        sec.body = body;
+      }
+      defaultSummary = `'${heading}' 문단 수정`;
+    }
+
+    const summary = document.getElementById("secSummaryInput").value || defaultSummary;
     persistIndex(editor, summary);
     closeModal("sectionEditModal");
   }
@@ -528,18 +613,17 @@
 
   function restoreIndexRev(id) {
     const found = indexHistory.find(h => h.id === id);
-    if (!found) return;
+    if (!found || !found.snapshot) return;
     if (!confirm(`${found.time} (${found.summary}) 버전으로 복원하시겠습니까?`)) return;
-    sectionsState = Object.assign({}, found.sections);
+    docState = JSON.parse(JSON.stringify(found.snapshot));
     persistIndex("복원 기능", `'${found.time}' 버전 복원`);
     closeModal("indexHistoryModal");
   }
 
   function resetIndexInitial() {
     if (!confirm("본문 수정 내역을 초기화하시겠습니까?")) return;
-    localStorage.removeItem(KEY_SECTIONS);
+    localStorage.removeItem(KEY_DOC);
     localStorage.removeItem(KEY_HIST);
-    localStorage.removeItem(KEY_META);
     loadIndexState();
     closeModal("indexHistoryModal");
   }
