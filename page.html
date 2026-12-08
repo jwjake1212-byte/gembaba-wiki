@@ -14,6 +14,10 @@
     --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
     --popup-bg: #1c1d1f; --popup-border: #44474e;
     --popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    --card-bg-start: #182328; --card-bg-end: #12181c;
+    --card-border: #b5945b; --card-gem: #67c5cc;
+    --card-title: #f2c265; --card-stat: #67baf0;
+    --card-text: #e4e1d8; --card-muted: #9ea8ac;
   }
   body.light-mode {
     --bg-body: #f5f6f7; --bg-card: #ffffff; --header-bg: #008275;
@@ -23,6 +27,10 @@
     --hover-bg: #f4f5f7;
     --popup-bg: #ffffff; --popup-border: #d0d7de;
     --popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    --card-bg-start: #eef4f6; --card-bg-end: #e3ecef;
+    --card-border: #008275; --card-gem: #0275d8;
+    --card-title: #00665c; --card-stat: #0157a3;
+    --card-text: #222629; --card-muted: #5c666b;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
   html, body { overflow-x: hidden; width: 100%; }
@@ -78,14 +86,13 @@
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 5px 0; color: var(--text-main); font-weight: normal; }
-  .toc li.toc-has-ref { color: var(--accent-color); }
+  .toc li { margin: 6px 0; color: var(--text-main); font-weight: normal; display: flex; align-items: baseline; gap: 4px; }
   .toc .toc-num-link {
     color: var(--accent-color);
     font-weight: normal;
     text-decoration: none;
-    margin-right: 4px;
     cursor: pointer;
+    flex-shrink: 0;
   }
   .toc .toc-num-link:hover {
     color: var(--accent-hover);
@@ -97,16 +104,17 @@
     text-decoration: none;
     cursor: pointer;
   }
+  .toc .toc-sec-link:hover {
+    text-decoration: underline;
+  }
   .toc li.toc-has-ref .toc-sec-link {
     color: var(--accent-color);
+    font-weight: 600;
     cursor: pointer;
   }
   .toc li.toc-has-ref .toc-sec-link:hover {
     color: var(--accent-hover);
     text-decoration: underline;
-  }
-  .toc .toc-sec-link:hover {
-    text-decoration: none;
   }
 
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -115,13 +123,14 @@
   .sec-actions { display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
-  p { margin-bottom: 12px; }
+  p { margin-bottom: 12px; line-height: 1.65; }
 
-  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
-  .section-body { margin-bottom: 14px; white-space: pre-line; }
+  .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.6; }
+  .section-body { margin-bottom: 16px; line-height: 1.65; }
+  .section-body > p:last-child { margin-bottom: 0; }
 
-  .main-article-ref { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 14px; font-size: 14.5px; color: var(--text-main); white-space: normal; }
-  .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; margin-top: 2px; }
+  .main-article-ref { display: flex; align-items: center; gap: 8px; margin: 10px 0 16px; font-size: 14.5px; color: var(--text-main); line-height: 1.5; }
+  .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; }
 
   .footnote-ref { font-size: 12px; vertical-align: super; color: var(--accent-color); cursor: pointer; transition: color 0.15s ease; padding: 0 2px; }
   .footnote-ref:hover { color: var(--accent-hover); text-decoration: underline; }
@@ -133,7 +142,7 @@
     box-shadow: var(--popup-shadow); z-index: 2500; word-break: keep-all;
   }
 
-  .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 32px; padding-top: 14px; font-size: 13px; color: var(--text-main); }
+  .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 32px; padding-top: 14px; font-size: 13px; color: var(--text-main); line-height: 1.6; }
   .footnotes-area div { margin-bottom: 6px; }
 
   .filter-toolbar {
@@ -190,36 +199,36 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    background: linear-gradient(180deg, #17272c 0%, #101b1f 100%);
-    border: 2px solid #c9a86a;
+    background: linear-gradient(180deg, var(--card-bg-start) 0%, var(--card-bg-end) 100%);
+    border: 1.5px solid var(--card-border);
     border-radius: 8px;
     padding: 16px 18px;
-    color: #ece8df;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(201, 168, 106, 0.25);
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    color: var(--card-text);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, border-color 0.15s ease;
     word-break: keep-all;
     overflow-wrap: break-word;
   }
-  .ingame-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(242, 200, 107, 0.5); }
-  .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: #79d2d8; text-shadow: 0 0 4px rgba(121, 210, 216, 0.6); line-height: 1; }
+  .ingame-card:hover { transform: translateY(-2px); border-color: var(--accent-color); }
+  .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: var(--card-gem); line-height: 1; }
   .ingame-card::before { top: 5px; left: 6px; }
   .ingame-card::after { top: 5px; right: 6px; }
 
-  .card-title { font-size: 19px; font-weight: 800; color: #f4c668; letter-spacing: -0.3px; margin-bottom: 2px; }
-  .card-slot { font-size: 13px; color: #9ba5a8; margin-bottom: 8px; }
-  .card-meta-line { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(201, 168, 106, 0.22); }
-  .meta-gold { color: #e8be6b; }
-  .meta-indestructible { color: #c7cdd1; }
+  .card-title { font-size: 18.5px; font-weight: 800; color: var(--card-title); letter-spacing: -0.3px; margin-bottom: 2px; line-height: 1.35; }
+  .card-slot { font-size: 13px; color: var(--card-muted); margin-bottom: 8px; line-height: 1.4; }
+  .card-meta-line { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(181, 148, 91, 0.25); line-height: 1.4; }
+  .meta-gold { color: var(--card-title); }
+  .meta-indestructible { color: var(--card-muted); }
   .card-stats { list-style: none; margin: 0 0 8px 0; padding: 0; }
-  .card-stats li { font-size: 14px; font-weight: 700; color: #6cc2f5; line-height: 1.5; }
-  .card-lore { font-size: 13.5px; color: #e6e2d8; margin-bottom: 8px; line-height: 1.55; }
+  .card-stats li { font-size: 13.5px; font-weight: 700; color: var(--card-stat); line-height: 1.5; margin-bottom: 2px; }
+  .card-lore { font-size: 13.5px; color: var(--card-text); margin-bottom: 8px; line-height: 1.55; }
   .card-effects { list-style: none; margin: 0 0 8px 0; padding: 0; }
-  .card-effects li { font-size: 13.5px; color: #f3f1ec; line-height: 1.55; margin-bottom: 3px; white-space: pre-line; }
-  .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.14); font-size: 12.5px; color: #a4b2b6; line-height: 1.45; }
-  .card-source-label { color: #e8be6b; font-weight: 700; margin-right: 4px; }
+  .card-effects li { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin-bottom: 3px; }
+  .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(158, 168, 172, 0.25); font-size: 12.5px; color: var(--card-muted); line-height: 1.45; }
+  .card-source-label { color: var(--card-title); font-weight: 700; margin-right: 4px; }
   .card-actions { display: flex; gap: 6px; margin-top: 8px; }
-  .card-mini-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(201,168,106,0.4); color: #f4c668; font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
-  .card-mini-btn:hover { background: rgba(244,198,104,0.2); }
+  .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+  .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
@@ -391,7 +400,6 @@
 
 <div id="footnote-popup"></div>
 
-<!-- 도감 이름 변경 모달 -->
 <div class="wiki-modal-backdrop" id="cardSectionTitleModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -413,7 +421,6 @@
   </div>
 </div>
 
-<!-- 새 문서 만들기 모달 -->
 <div class="wiki-modal-backdrop" id="createDocModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -464,7 +471,6 @@
   </div>
 </div>
 
-<!-- 문단 편집/추가 모달 -->
 <div class="wiki-modal-backdrop" id="sectionEditModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -502,7 +508,6 @@
   </div>
 </div>
 
-<!-- 도감 항목 추가/수정 모달 -->
 <div class="wiki-modal-backdrop" id="itemModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -568,7 +573,6 @@
   </div>
 </div>
 
-<!-- 미니 주석 추가 모달 -->
 <div class="wiki-modal-backdrop" id="miniNoteModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -589,7 +593,6 @@
   </div>
 </div>
 
-<!-- 제목 수정 모달 -->
 <div class="wiki-modal-backdrop" id="titleEditModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -611,7 +614,6 @@
   </div>
 </div>
 
-<!-- 이전 기록 및 복원 모달 -->
 <div class="wiki-modal-backdrop" id="historyModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -625,7 +627,6 @@
   </div>
 </div>
 
-<!-- 링크 / 본문 안내 넣기 모달 -->
 <div class="wiki-modal-backdrop" id="linkInsertModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -686,12 +687,25 @@
   function extractReferenceTargetUrl(bodyHtml) {
     const raw = String(bodyHtml || "");
     const match = raw.match(/자세한 내용은\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
-    return match ? match[1] : null;
+    if (match) return match[1];
+    const fallbackLink = raw.match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
+    return fallbackLink ? fallbackLink[1] : null;
   }
 
   function hasDocReferenceNotice(bodyHtml) {
     const raw = String(bodyHtml || "");
-    return Boolean(extractReferenceTargetUrl(raw)) || raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+    return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+  }
+
+  function formatSectionBodyHtml(bodyHtml) {
+    const raw = String(bodyHtml || "").trim();
+    if (!raw) return "";
+    const hasBlock = /<(p|div|ul|ol|table|blockquote|h[1-6])\b/i.test(raw);
+    if (hasBlock) return raw;
+    return raw
+      .split(/\n{2,}/)
+      .map(block => `<p>${block.replace(/\n/g, "<br>")}</p>`)
+      .join("");
   }
 
   const INDEX_LIST_KEY = "wiki_doc_index";
@@ -1291,11 +1305,19 @@
     docState.sections.forEach((sec, idx) => {
       const num = idx + 1;
       const anchor = `s-${num}`;
-      const highlighted = hasDocReferenceNotice(sec.body);
+      const refUrl = extractReferenceTargetUrl(sec.body);
+      const highlighted = Boolean(refUrl) || hasDocReferenceNotice(sec.body);
 
       const li = document.createElement("li");
       if (highlighted) li.className = "toc-has-ref";
-      li.innerHTML = `<a href="#${anchor}" class="toc-num-link">${num}.</a><a href="#${anchor}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
+      if (refUrl) {
+        const safeRefUrl = escapeHtmlText(refUrl);
+        const isExternal = /^https?:\/\//i.test(refUrl);
+        const extAttr = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
+        li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="${safeRefUrl}" class="toc-sec-link"${extAttr}>${escapeHtmlText(sec.heading)}</a>`;
+      } else {
+        li.innerHTML = `<a href="#${anchor}" class="toc-num-link">${num}.</a><a href="#${anchor}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
+      }
       toc.appendChild(li);
 
       const h2 = document.createElement("h2");
@@ -1310,7 +1332,7 @@
 
       const div = document.createElement("div");
       div.innerHTML = (sec.body && sec.body.trim())
-        ? `<div class="section-body">${sec.body}</div>`
+        ? `<div class="section-body">${formatSectionBodyHtml(sec.body)}</div>`
         : `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="openSectionEditor('${sec.id}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
       container.appendChild(div);
     });
