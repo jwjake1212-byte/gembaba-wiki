@@ -687,7 +687,7 @@
   const params = new URLSearchParams(location.search);
   const slug = (params.get("doc") || "sample_page").trim();
   const docKey = `custom_doc_${slug}`;
-  const PROTECTED_SLUGS = ["", "sample_page", "index", "numbers"];
+  const PROTECTED_SLUGS = ["index", "numbers"];
 
   let docState = null;
   let historyList = [];
@@ -976,7 +976,7 @@
   function renderDocIndexSidebar(items) {
     const ul = document.getElementById("docIndexList");
     const base = `
-      <li><a href="index.html">던전 앤 스톤</a> <span class="time">본문</span></li>
+      <li><a href="index.html">던전 앤 스톤 (대문)</a> <span class="time">본문</span></li>
       <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">도감</span></li>
     `;
     const custom = (items || []).map(it =>
@@ -1033,7 +1033,7 @@
 
   async function deleteCurrentDocument() {
     if (PROTECTED_SLUGS.includes(slug)) {
-      alert("기본 문서는 삭제할 수 없습니다. 직접 만든 문서에서 눌러 주세요.");
+      alert("기본 문서는 삭제할 수 없습니다.");
       return;
     }
     const title = (docState && docState.title) ? docState.title : slug;
