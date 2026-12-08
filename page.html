@@ -69,7 +69,6 @@
   .widget-list li { padding: 8px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; }
   .widget-list li:last-child { border-bottom: none; }
 
-  /* 초보자용 모달 & 툴바 */
   .wiki-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
   .wiki-modal-backdrop.open { display: flex; }
   .wiki-modal { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-box); border-radius: 10px; padding: 22px 24px; color: var(--text-main); box-shadow: 0 14px 36px rgba(0,0,0,0.65); }
@@ -79,7 +78,7 @@
   .helper-tip { font-size: 12.5px; color: var(--text-muted); background: var(--hover-bg); padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; }
   .form-row { margin-bottom: 14px; }
   .form-row label { display: block; font-size: 13.5px; font-weight: bold; margin-bottom: 5px; color: var(--text-title); }
-  .form-row input, .form-row textarea { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text-main); font-size: 14px; line-height: 1.6; }
+  .form-row input, .form-row textarea, .form-row select { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text-main); font-size: 14px; line-height: 1.6; }
   .form-row textarea { min-height: 150px; resize: vertical; }
   .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
   .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
@@ -173,6 +172,7 @@
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<s>', '</s>')"><s>취소선</s></button>
+        <button type="button" class="tool-btn" onclick="openLinkInsertModal('newPageFirstBodyInput')">🔗 링크 넣기</button>
       </div>
       <textarea id="newPageFirstBodyInput" placeholder="여기에 내용을 편하게 적어주세요."></textarea>
     </div>
@@ -194,7 +194,7 @@
       <h3 id="secModalTitle">✏️ 내용 편집하기</h3>
       <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
     </div>
-    <div class="helper-tip">글자를 드래그한 뒤 위 버튼을 누르면 <strong>굵게</strong>나 <u>밑줄</u>을 쉽게 넣을 수 있습니다.</div>
+    <div class="helper-tip">글자를 드래그한 뒤 위 버튼을 누르면 <strong>굵게</strong>나 <u>밑줄</u>, <strong>링크</strong>를 쉽게 넣을 수 있습니다.</div>
     <input type="hidden" id="editingSecId">
     <div class="form-row">
       <label>문단 제목 *</label>
@@ -207,6 +207,7 @@
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<s>', '</s>')"><s>취소선</s></button>
         <button type="button" class="tool-btn" onclick="insertBullet('secContentInput')">• 목록 추가</button>
+        <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput')">🔗 링크 넣기</button>
       </div>
       <textarea id="secContentInput" placeholder="내용을 입력하세요."></textarea>
     </div>
@@ -258,6 +259,38 @@
   </div>
 </div>
 
+<!-- 5. 초보자용 링크 넣기 모달 -->
+<div class="wiki-modal-backdrop" id="linkInsertModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>🔗 링크 넣기</h3>
+      <button class="modal-close" onclick="closeModal('linkInsertModal')">✕</button>
+    </div>
+    <div class="helper-tip">위키 안의 다른 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다. (URL 넣기가 번거로우면 취소해도 됩니다.)</div>
+    <input type="hidden" id="linkTargetTextareaId">
+    <div class="form-row">
+      <label>1. 화면에 보일 글자 *</label>
+      <input type="text" id="linkLabelInput" placeholder="예: 넘버스 정보 보기 또는 공식 사이트">
+    </div>
+    <div class="form-row">
+      <label>2. 연결할 위키 문서 선택 (선택)</label>
+      <select id="linkWikiDocSelect" onchange="applySelectedWikiDocToUrl()">
+        <option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>
+        <option value="index.html">던전 앤 스톤 (대문)</option>
+        <option value="numbers.html">던전 앤 스톤/넘버스 정보</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <label>3. 연결할 주소(URL)</label>
+      <input type="text" id="linkUrlInput" placeholder="예: https://example.com 또는 page.html?doc=...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('linkInsertModal')">취소</button>
+      <button class="btn-primary" onclick="insertLinkIntoTextarea()">링크 넣기</button>
+    </div>
+  </div>
+</div>
+
 <script>
   const INDEX_LIST_KEY = "wiki_doc_index";
   const params = new URLSearchParams(location.search);
@@ -266,6 +299,7 @@
 
   let docState = null;
   let historyList = [];
+  let savedSelectionRange = { start: 0, end: 0 };
 
   function nowStr() {
     const d = new Date();
@@ -288,6 +322,76 @@
     const prefix = (pos > 0 && el.value[pos - 1] !== "\n") ? "\n• " : "• ";
     el.value = el.value.substring(0, pos) + prefix + el.value.substring(pos);
     el.focus();
+  }
+
+  function syncLinkDocOptions(items) {
+    const sel = document.getElementById("linkWikiDocSelect");
+    if (!sel) return;
+    const baseOptions = `
+      <option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>
+      <option value="index.html">던전 앤 스톤 (대문)</option>
+      <option value="numbers.html">던전 앤 스톤/넘버스 정보</option>
+    `;
+    const docOptions = (items || []).map(it =>
+      `<option value="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</option>`
+    ).join("");
+    sel.innerHTML = baseOptions + docOptions;
+  }
+
+  function openLinkInsertModal(textareaId) {
+    const ta = document.getElementById(textareaId);
+    savedSelectionRange = {
+      start: ta ? ta.selectionStart : 0,
+      end: ta ? ta.selectionEnd : 0
+    };
+    const selectedText = ta ? ta.value.substring(savedSelectionRange.start, savedSelectionRange.end).trim() : "";
+
+    document.getElementById("linkTargetTextareaId").value = textareaId;
+    document.getElementById("linkLabelInput").value = selectedText;
+    document.getElementById("linkUrlInput").value = "";
+    document.getElementById("linkWikiDocSelect").value = "";
+    openModal("linkInsertModal");
+  }
+
+  function applySelectedWikiDocToUrl() {
+    const sel = document.getElementById("linkWikiDocSelect");
+    const urlInput = document.getElementById("linkUrlInput");
+    const labelInput = document.getElementById("linkLabelInput");
+    if (!sel.value) return;
+    urlInput.value = sel.value;
+    if (!labelInput.value.trim()) {
+      labelInput.value = sel.options[sel.selectedIndex].text;
+    }
+  }
+
+  function insertLinkIntoTextarea() {
+    const textareaId = document.getElementById("linkTargetTextareaId").value;
+    const label = document.getElementById("linkLabelInput").value.trim();
+    const url = document.getElementById("linkUrlInput").value.trim();
+    const ta = document.getElementById(textareaId);
+
+    if (!label) {
+      alert("화면에 보일 글자를 입력해주세요!");
+      return;
+    }
+    if (!url) {
+      alert("위키 문서를 고르거나 연결할 URL을 입력해주세요!");
+      return;
+    }
+
+    const isExternal = /^https?:\/\//i.test(url);
+    const safeUrl = url.replace(/"/g, "&quot;");
+    const linkHtml = isExternal
+      ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
+      : `<a href="${safeUrl}">${label}</a>`;
+
+    if (ta) {
+      const before = ta.value.substring(0, savedSelectionRange.start);
+      const after = ta.value.substring(savedSelectionRange.end);
+      ta.value = before + linkHtml + after;
+      ta.focus();
+    }
+    closeModal("linkInsertModal");
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -324,6 +428,7 @@
       `<li><a href="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</a></li>`
     ).join("");
     ul.innerHTML = base + custom;
+    syncLinkDocOptions(items);
   }
 
   async function createNewWikiPage() {
