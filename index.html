@@ -33,7 +33,7 @@
 
   header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
   .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .nav-left { display: flex; align-items: center; gap: 16px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
   .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
   .logo:hover { color: #f0f0f0; text-decoration: none; }
   .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
@@ -77,7 +77,9 @@
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; min-width: 240px; font-size: 14px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 4px 0; }
+  .toc li { margin: 5px 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .toc-del-btn { font-size: 11.5px; color: #e86b6b; cursor: pointer; opacity: 0.85; }
+  .toc-del-btn:hover { opacity: 1; text-decoration: underline; }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
@@ -87,9 +89,11 @@
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 30px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
-  .sec-actions { display: flex; gap: 8px; flex-shrink: 0; }
+  .sec-actions { display: flex; gap: 10px; flex-shrink: 0; align-items: center; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; cursor: pointer; }
   .edit-link:hover { color: var(--accent-hover); }
+  .del-link { font-size: 12.5px; font-weight: normal; color: #e86b6b; white-space: nowrap; cursor: pointer; }
+  .del-link:hover { text-decoration: underline; }
   p { margin-bottom: 12px; }
 
   .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; }
@@ -154,7 +158,7 @@
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
   body.light-mode .btn-primary { color: #fff; }
   .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13.5px; }
-  .btn-danger { background: #7f2424; color: #fff; border: none; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; }
+  .btn-danger { background: #7f2424; color: #fff; border: none; padding: 7px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; }
   .history-item {
     border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm);
     padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -209,7 +213,6 @@
         <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
-      <span class="nav-item">💬 최근 토론</span>
       <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
       <span class="nav-item" onclick="openSectionEditor(null)">➕ 문단 추가</span>
       <span class="nav-item" onclick="openQuickCreateDoc()">📄 새 문서</span>
@@ -238,7 +241,7 @@
       <div class="btn-group">
         <button onclick="toggleStar()"><span id="starIcon" style="font-size: 14px; transition: color 0.15s;">☆</span> <span class="star-count" id="starCount">7</span></button>
         <button onclick="openTitleEditor()">✎ 제목 변경</button>
-        <button onclick="openSectionEditor('s4')">📝 편집</button>
+        <button onclick="openSectionEditor(null)">➕ 문단 추가</button>
         <button onclick="openHistoryModal()">🕒 역사</button>
       </div>
     </div>
@@ -250,7 +253,7 @@
     <div class="toc-media-wrapper">
       <div class="toc" id="tocBox">
         <div class="toc-header" onclick="toggleToc()">
-          <span>목차</span>
+          <span>📑 만들어진 문단 목록</span>
           <span id="tocArrow">⌄</span>
         </div>
         <ul id="tocList"></ul>
@@ -272,6 +275,16 @@
   </main>
 
   <aside class="sidebar">
+    <div class="widget">
+      <div class="widget-title">
+        <span>📚 만들어진 새 문서 보기</span>
+        <a href="javascript:void(0)" onclick="openQuickCreateDoc()" style="font-size:12px;">+ 만들기</a>
+      </div>
+      <ul class="widget-list" id="createdDocsSidebarList">
+        <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">도감</span></li>
+      </ul>
+    </div>
+
     <div class="widget realtime-widget">
       <div class="widget-title">
         <span>📊 실시간 검색어</span>
@@ -356,6 +369,7 @@
       </div>
     </div>
     <div class="modal-actions">
+      <button class="btn-danger" id="deleteSecModalBtn" style="display:none; margin-right:auto;" onclick="deleteEditingSectionFromModal()">🗑️ 이 문단 삭제</button>
       <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
       <button class="btn-primary" onclick="saveSectionEdit()">저장 및 이력 기록</button>
     </div>
@@ -395,6 +409,7 @@
   };
 
   const DOC_KEY_INDEX = "dungeon_and_stone_main";
+  const INDEX_LIST_KEY = "wiki_doc_index";
 
   let docState = null;
   let indexHistory = [];
@@ -420,11 +435,16 @@
     tocList.innerHTML = "";
     container.innerHTML = "";
 
+    const canDelete = docState.sections.length > 1;
+
     docState.sections.forEach((sec, idx) => {
       const num = idx + 1;
       const anchorId = `s-${num}`;
       const li = document.createElement("li");
-      li.innerHTML = `<a href="#${anchorId}">${num}.</a> ${sec.heading}`;
+      li.innerHTML = `
+        <a href="#${anchorId}">${num}. ${sec.heading}</a>
+        ${canDelete ? `<span class="toc-del-btn" onclick="deleteSectionById('${sec.id}')">[삭제]</span>` : ""}
+      `;
       tocList.appendChild(li);
 
       const h2 = document.createElement("h2");
@@ -433,6 +453,7 @@
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchorId}">${num}.</a> ${sec.heading}</span>
         <span class="sec-actions">
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
+          ${canDelete ? `<span class="del-link" onclick="deleteSectionById('${sec.id}')">[삭제]</span>` : ""}
         </span>
       `;
       container.appendChild(h2);
@@ -468,6 +489,17 @@
     });
   }
 
+  async function renderCreatedDocsSidebar() {
+    const ul = document.getElementById("createdDocsSidebarList");
+    if (!ul) return;
+    const items = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
+    const base = `<li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">도감</span></li>`;
+    const custom = (Array.isArray(items) ? items : []).map(it =>
+      `<li><a href="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</a> <span class="time">새 문서</span></li>`
+    ).join("");
+    ul.innerHTML = base + custom;
+  }
+
   async function loadIndexState() {
     docState = await WikiSync.loadDoc(DOC_KEY_INDEX, JSON.parse(JSON.stringify(INITIAL_DOC)));
     indexHistory = await WikiSync.loadRevisions(DOC_KEY_INDEX);
@@ -481,6 +513,7 @@
       }];
     }
     renderAllSections();
+    renderCreatedDocsSidebar();
   }
 
   async function persistIndex(editor, summary) {
@@ -519,11 +552,13 @@
   }
 
   function openSectionEditor(secId) {
+    const delBtn = document.getElementById("deleteSecModalBtn");
     if (!secId) {
       document.getElementById("editingSecId").value = "";
       document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
       document.getElementById("secHeadingInput").value = "";
       document.getElementById("secContentInput").value = "";
+      delBtn.style.display = "none";
     } else {
       const sec = docState.sections.find(s => s.id === secId);
       if (!sec) return;
@@ -531,6 +566,7 @@
       document.getElementById("secModalTitle").textContent = `📝 '${sec.heading}' 문단 편집`;
       document.getElementById("secHeadingInput").value = sec.heading;
       document.getElementById("secContentInput").value = sec.body || "";
+      delBtn.style.display = docState.sections.length > 1 ? "inline-block" : "none";
     }
     document.getElementById("secEditorInput").value = "";
     document.getElementById("secSummaryInput").value = "";
@@ -561,6 +597,25 @@
     const summary = document.getElementById("secSummaryInput").value || defaultSummary;
     await persistIndex(editor, summary);
     closeModal("sectionEditModal");
+  }
+
+  async function deleteSectionById(secId) {
+    if (docState.sections.length <= 1) {
+      alert("최소 1개의 문단은 남아 있어야 합니다.");
+      return;
+    }
+    const target = docState.sections.find(s => s.id === secId);
+    if (!target) return;
+    if (!confirm(`'${target.heading}' 문단을 삭제하시겠습니까? (삭제 후에도 '🕒 역사'에서 복원할 수 있습니다.)`)) return;
+    docState.sections = docState.sections.filter(s => s.id !== secId);
+    await persistIndex("편집자", `'${target.heading}' 문단 삭제`);
+  }
+
+  async function deleteEditingSectionFromModal() {
+    const secId = document.getElementById("editingSecId").value;
+    if (!secId) return;
+    closeModal("sectionEditModal");
+    await deleteSectionById(secId);
   }
 
   async function openHistoryModal() {
@@ -725,9 +780,6 @@
   }
 
   loadIndexState();
-</script>
-</body>
-</html>
 </script>
 </body>
 </html>
