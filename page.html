@@ -296,7 +296,7 @@
       </a>
       <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
       <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
-      <span class="nav-item" onclick="openItemEditor(null)">➕ 넘버스 추가</span>
+      <span class="nav-item" id="headerAddCardBtn" onclick="openItemEditor(null)">➕ 넘버스 추가</span>
       <span class="nav-item" onclick="openCreateDocModal()">📄 새 문서</span>
     </div>
     <div class="nav-right">
@@ -332,7 +332,7 @@
     </div>
 
     <div class="category-box">
-      <span>분류:</span> <a href="index.html">던전 앤 스톤</a> | <a href="numbers.html">넘버스</a> | <a href="page.html?new=1">사용자 문서</a>
+      <span>분류:</span> <a href="index.html">던전 앤 스톤</a> | <span id="docKindBadge">도감</span> | <a href="page.html?new=1">사용자 문서</a>
     </div>
 
     <div class="toc" id="tocBox">
@@ -345,29 +345,23 @@
 
     <div id="sectionsContainer"></div>
 
-    <h2 id="s-cards">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-cards" id="cardSectionNumLink" class="toc-num-link">2.</a> <span id="cardSectionHeadingText">도감 카드</span></span>
-      <span class="sec-actions">
-        <span class="edit-link" onclick="openCardSectionTitleModal()">[이름 변경]</span>
-        <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
-      </span>
-    </h2>
+    <div id="catalogSectionWrapper">
+      <h2 id="s-cards">
+        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-cards" id="cardSectionNumLink" class="toc-num-link">2.</a> <span id="cardSectionHeadingText">도감 카드</span></span>
+        <span class="sec-actions">
+          <span class="edit-link" onclick="openCardSectionTitleModal()">[이름 변경]</span>
+          <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
+        </span>
+      </h2>
 
-    <div class="filter-toolbar">
-      <input type="text" id="cardSearchInput" class="filter-search" placeholder="번호, 이름, 분류, 스탯, 효과, 비고·링크 검색..." oninput="renderCards()">
-      <div class="filter-pills" id="categoryFilterPills">
-        <button class="pill-btn active" data-cat="전체" onclick="setCategoryFilter('전체', this)">전체</button>
-        <button class="pill-btn" data-cat="정수" onclick="setCategoryFilter('정수', this)">정수</button>
-        <button class="pill-btn" data-cat="등장인물" onclick="setCategoryFilter('등장인물', this)">등장인물</button>
-        <button class="pill-btn" data-cat="종족" onclick="setCategoryFilter('종족', this)">종족</button>
-        <button class="pill-btn" data-cat="지역" onclick="setCategoryFilter('지역', this)">지역</button>
-        <button class="pill-btn" data-cat="장비" onclick="setCategoryFilter('장비', this)">장비</button>
-        <button class="pill-btn" data-cat="기타" onclick="setCategoryFilter('기타', this)">기타</button>
+      <div class="filter-toolbar">
+        <input type="text" id="cardSearchInput" class="filter-search" placeholder="번호, 이름, 분류, 스탯, 효과, 비고·링크 검색..." oninput="renderCards()">
+        <div class="filter-pills" id="categoryFilterPills"></div>
       </div>
-    </div>
 
-    <div class="result-count" id="resultCount">총 0개의 항목이 등록되어 있습니다.</div>
-    <div class="numbers-grid" id="cardsGrid"></div>
+      <div class="result-count" id="resultCount">총 0개의 항목이 등록되어 있습니다.</div>
+      <div class="numbers-grid" id="cardsGrid"></div>
+    </div>
 
     <div class="footnotes-area" id="footnotesArea"></div>
   </main>
@@ -408,6 +402,10 @@
       <label>도감 이름 *</label>
       <input type="text" id="cardSectionTitleInput" placeholder="예: 정수 도감, 등장인물 도감">
     </div>
+    <div class="form-row">
+      <label>도감 카테고리 (쉼표로 구분해 직접 입력)</label>
+      <input type="text" id="cardCategoriesInput" placeholder="예: 정수, 등장인물, 종족, 지역, 장비, 기타">
+    </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('cardSectionTitleModal')">취소</button>
       <button class="btn-primary" onclick="saveCardSectionTitle()">저장하기</button>
@@ -422,17 +420,30 @@
       <h3>✨ 새 문서 만들기</h3>
       <button class="modal-close" onclick="closeModal('createDocModal')">✕</button>
     </div>
-    <div class="helper-tip">제목과 첫 문단 내용만 적고 <strong>[문서 만들기]</strong>를 누르면 바로 새 페이지가 만들어집니다.</div>
-    <div class="form-row">
-      <label>1. 새 문서 제목 *</label>
-      <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/정수 정보">
+    <div class="helper-tip">도감 또는 설명 문서를 고르고 필요한 항목을 입력하세요.</div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>1. 새 문서 제목 *</label>
+        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/정수 정보">
+      </div>
+      <div class="form-row">
+        <label>2. 문서 종류</label>
+        <select id="newPageDocTypeInput" onchange="toggleCatalogCreateFields()">
+          <option value="catalog">도감 (카드 목록 + 검색/분류)</option>
+          <option value="guide">설명 문서 (문단 중심)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row" id="newDocCategoriesRow">
+      <label>3. 도감 카테고리 (쉼표로 구분)</label>
+      <input type="text" id="newPageCategoriesInput" value="정수, 등장인물, 종족, 지역, 장비, 기타" placeholder="예: 정수, 몬스터, 아이템">
     </div>
     <div class="form-row">
-      <label>2. 첫 문단 제목 (기본값: 개요)</label>
+      <label>첫 문단 제목</label>
       <input type="text" id="newPageFirstHeadingInput" value="개요">
     </div>
     <div class="form-row">
-      <label>3. 첫 문단 내용 적기</label>
+      <label>첫 문단 내용 적기</label>
       <div class="editor-toolbar">
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<u>', '</u>')"><u>밑줄</u></button>
@@ -443,7 +454,7 @@
       <textarea id="newPageFirstBodyInput" placeholder="여기에 내용을 편하게 적어주세요."></textarea>
     </div>
     <div class="form-row">
-      <label>4. 작성자 닉네임 (선택)</label>
+      <label>작성자 닉네임 (선택)</label>
       <input type="text" id="newPageEditorInput" placeholder="비워두면 '익명 편집자'로 표시됩니다">
     </div>
     <div class="modal-actions">
@@ -510,14 +521,7 @@
       </div>
       <div class="form-row">
         <label>분류</label>
-        <select id="itemCategoryInput">
-          <option value="정수">정수</option>
-          <option value="등장인물">등장인물</option>
-          <option value="종족">종족</option>
-          <option value="지역">지역</option>
-          <option value="장비">장비</option>
-          <option value="기타">기타</option>
-        </select>
+        <select id="itemCategoryInput"></select>
       </div>
       <div class="form-row">
         <label>등급/태그</label>
@@ -663,6 +667,13 @@
 <script>
   const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
+  const DEFAULT_CATEGORIES = ["정수", "등장인물", "종족", "지역", "장비", "기타"];
+
+  const DOC_TYPE_META = {
+    catalog: { label: "도감", defaultHeading: "개요", hasCatalog: true },
+    guide: { label: "설명 문서", defaultHeading: "개요", hasCatalog: false }
+  };
+
   function makeMainArticleRefHtml(url, label) {
     const safeUrl = url.replace(/"/g, "&quot;");
     const isExt = /^https?:\/\//i.test(url);
@@ -710,14 +721,66 @@
       .replace(/"/g, "&quot;");
   }
 
+  function parseCategoriesInput(rawStr) {
+    const parts = String(rawStr || "")
+      .split(",")
+      .map(s => s.trim())
+      .filter(Boolean);
+    const unique = Array.from(new Set(parts));
+    return unique.length ? unique : [...DEFAULT_CATEGORIES];
+  }
+
+  function getDocCategories() {
+    if (!docState || !Array.isArray(docState.categories) || !docState.categories.length) {
+      return [...DEFAULT_CATEGORIES];
+    }
+    return docState.categories;
+  }
+
+  function renderCategoryUI() {
+    const cats = getDocCategories();
+    if (currentCategory !== "전체" && !cats.includes(currentCategory)) {
+      currentCategory = "전체";
+    }
+
+    const pillsWrap = document.getElementById("categoryFilterPills");
+    if (pillsWrap) {
+      const allBtn = `<button class="pill-btn ${currentCategory === "전체" ? "active" : ""}" data-cat="전체" onclick="setCategoryFilter('전체', this)">전체</button>`;
+      const catBtns = cats.map(c =>
+        `<button class="pill-btn ${currentCategory === c ? "active" : ""}" data-cat="${escapeHtmlText(c)}" onclick="setCategoryFilter('${escapeHtmlText(c)}', this)">${escapeHtmlText(c)}</button>`
+      ).join("");
+      pillsWrap.innerHTML = allBtn + catBtns;
+    }
+
+    const selectEl = document.getElementById("itemCategoryInput");
+    if (selectEl) {
+      const prevVal = selectEl.value;
+      selectEl.innerHTML = cats.map(c =>
+        `<option value="${escapeHtmlText(c)}">${escapeHtmlText(c)}</option>`
+      ).join("");
+      if (prevVal && cats.includes(prevVal)) {
+        selectEl.value = prevVal;
+      }
+    }
+  }
+
+  function toggleCatalogCreateFields() {
+    const typeVal = document.getElementById("newPageDocTypeInput").value;
+    const catRow = document.getElementById("newDocCategoriesRow");
+    if (catRow) {
+      catRow.style.display = (typeVal === "catalog") ? "block" : "none";
+    }
+  }
+
   function jumpSearch() {
     const q = (document.getElementById("headerSearchInput").value || "").trim();
     if (!q) return;
     const cardSearch = document.getElementById("cardSearchInput");
-    if (cardSearch) {
+    const cardsSection = document.getElementById("s-cards");
+    if (cardSearch && cardsSection && document.getElementById("catalogSectionWrapper").style.display !== "none") {
       cardSearch.value = q;
       renderCards();
-      document.getElementById("s-cards").scrollIntoView({ behavior: "smooth" });
+      cardsSection.scrollIntoView({ behavior: "smooth" });
     }
   }
 
@@ -959,9 +1022,12 @@
 
   function openCreateDocModal() {
     document.getElementById("newPageTitleInput").value = "";
+    document.getElementById("newPageDocTypeInput").value = "catalog";
+    document.getElementById("newPageCategoriesInput").value = DEFAULT_CATEGORIES.join(", ");
     document.getElementById("newPageFirstHeadingInput").value = "개요";
     document.getElementById("newPageFirstBodyInput").value = "";
     document.getElementById("newPageEditorInput").value = "";
+    toggleCatalogCreateFields();
     openModal("createDocModal");
   }
 
@@ -1001,18 +1067,26 @@
   async function createNewWikiPage() {
     const title = document.getElementById("newPageTitleInput").value.trim();
     if (!title) { alert("새 문서 제목을 입력해주세요!"); return; }
+    const docType = document.getElementById("newPageDocTypeInput").value || "catalog";
+    const typeMeta = DOC_TYPE_META[docType] || DOC_TYPE_META.catalog;
+    const categories = docType === "catalog"
+      ? parseCategoriesInput(document.getElementById("newPageCategoriesInput").value)
+      : [...DEFAULT_CATEGORIES];
+
     const btn = document.getElementById("createDocSubmitBtn");
     btn.textContent = "만드는 중...";
     btn.disabled = true;
 
     const targetSlug = `doc-${Date.now().toString(36)}`;
-    const firstHeading = document.getElementById("newPageFirstHeadingInput").value.trim() || "개요";
+    const firstHeading = document.getElementById("newPageFirstHeadingInput").value.trim() || typeMeta.defaultHeading;
     const firstBody = document.getElementById("newPageFirstBodyInput").value;
     const editor = document.getElementById("newPageEditorInput").value || "익명 편집자";
     const ts = nowStr();
 
     const newDoc = {
       title,
+      docType,
+      categories,
       updatedAt: ts,
       cardSectionTitle: "도감 카드",
       sections: [{ id: "s1", heading: firstHeading, body: firstBody }],
@@ -1021,7 +1095,7 @@
     };
 
     try {
-      await WikiSync.saveDocAndRevision(`custom_doc_${targetSlug}`, newDoc, editor, `'${title}' 문서 생성`, ts);
+      await WikiSync.saveDocAndRevision(`custom_doc_${targetSlug}`, newDoc, editor, `'${title}' (${typeMeta.label}) 문서 생성`, ts);
       await registerInDocIndex(targetSlug, title);
       location.href = `page.html?doc=${encodeURIComponent(targetSlug)}`;
     } catch (e) {
@@ -1031,7 +1105,7 @@
     }
   }
 
- async function deleteCurrentDocument() {
+  async function deleteCurrentDocument() {
     if (PROTECTED_SLUGS.includes(slug)) {
       alert("기본 문서는 삭제할 수 없습니다.");
       return;
@@ -1050,7 +1124,6 @@
       const nextList = Array.isArray(currentList) ? currentList.filter(it => it.slug !== slug) : [];
       await WikiSync.saveDocAndRevision(INDEX_LIST_KEY, nextList, "편집자", `'${title}' 문서 삭제`, nowStr());
 
-      // null 대신 빈 문서 객체로 안전하게 덮어써서 saveDoc/Supabase null 오류 방지
       const emptyDoc = {
         title,
         updatedAt: nowStr(),
@@ -1079,15 +1152,18 @@
 
   function openCardSectionTitleModal() {
     document.getElementById("cardSectionTitleInput").value = (docState && docState.cardSectionTitle) || "도감 카드";
+    document.getElementById("cardCategoriesInput").value = getDocCategories().join(", ");
     openModal("cardSectionTitleModal");
   }
 
   async function saveCardSectionTitle() {
     const val = document.getElementById("cardSectionTitleInput").value.trim();
     if (!val) { alert("도감 이름을 입력해주세요!"); return; }
+    const nextCats = parseCategoriesInput(document.getElementById("cardCategoriesInput").value);
     const prev = (docState && docState.cardSectionTitle) || "도감 카드";
     docState.cardSectionTitle = val;
-    await persistCurrentDoc("편집자", `도감 이름 변경: '${prev}' → '${val}'`);
+    docState.categories = nextCats;
+    await persistCurrentDoc("편집자", `도감 이름/카테고리 수정: '${prev}' → '${val}'`);
     closeModal("cardSectionTitleModal");
   }
 
@@ -1100,6 +1176,8 @@
 
   function renderCards() {
     if (!docState) return;
+    renderCategoryUI();
+    const cats = getDocCategories();
     const items = Array.isArray(docState.items) ? docState.items : [];
     const query = document.getElementById("cardSearchInput").value.trim().toLowerCase();
     const grid = document.getElementById("cardsGrid");
@@ -1107,9 +1185,10 @@
 
     const indexed = items.map((item, idx) => ({ item, idx }));
     const filtered = indexed.filter(({ item }) => {
-      const matchCat = (currentCategory === "전체") || (item.category === currentCategory);
+      const itemCat = item.category || cats[0] || "기타";
+      const matchCat = (currentCategory === "전체") || (itemCat === currentCategory);
       const searchable = [
-        item.no || "", item.name || "", item.category || "", item.tier || "",
+        item.no || "", item.name || "", itemCat, item.tier || "",
         (item.stats || []).join(" "), item.lore || "",
         (item.effects || []).join(" "), item.source || "", item.linkUrl || ""
       ].join(" ").toLowerCase();
@@ -1138,9 +1217,11 @@
         linkHtml = `<div style="margin-top:6px;"><a href="${rawUrl}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ""}>🔗 연결된 페이지/URL 열기</a></div>`;
       }
 
+      const displayCat = item.category || cats[0] || "기타";
+
       card.innerHTML = `
         <div class="card-title">${titleDisplay}</div>
-        <div class="card-slot">${item.category || "기타"}</div>
+        <div class="card-slot">${displayCat}</div>
         <div class="card-meta-line">
           <span class="meta-gold">${metaPrefix}</span> · <span class="meta-indestructible">도감 카드</span>
         </div>
@@ -1173,14 +1254,29 @@
     if (!docState.cardSectionTitle) {
       docState.cardSectionTitle = "도감 카드";
     }
+    if (!Array.isArray(docState.categories) || !docState.categories.length) {
+      docState.categories = [...DEFAULT_CATEGORIES];
+    }
 
+    const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
+    const showCatalog = typeMeta.hasCatalog;
     const cardSecNum = docState.sections.length + 1;
 
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
+    document.getElementById("docKindBadge").textContent = typeMeta.label;
     document.getElementById("cardSectionNumLink").textContent = `${cardSecNum}.`;
     document.getElementById("cardSectionHeadingText").textContent = docState.cardSectionTitle;
+
+    const catalogWrapper = document.getElementById("catalogSectionWrapper");
+    if (catalogWrapper) {
+      catalogWrapper.style.display = showCatalog ? "block" : "none";
+    }
+    const headerAddCardBtn = document.getElementById("headerAddCardBtn");
+    if (headerAddCardBtn) {
+      headerAddCardBtn.style.display = showCatalog ? "inline" : "none";
+    }
 
     const delDocBtn = document.getElementById("deleteDocBtn");
     if (delDocBtn) {
@@ -1219,12 +1315,14 @@
       container.appendChild(div);
     });
 
-    const cardsTocLi = document.createElement("li");
-    cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">${cardSecNum}.</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
-    toc.appendChild(cardsTocLi);
+    if (showCatalog) {
+      const cardsTocLi = document.createElement("li");
+      cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">${cardSecNum}.</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
+      toc.appendChild(cardsTocLi);
+      renderCards();
+    }
 
     renderRecentWidget();
-    renderCards();
     renderFootnotes();
   }
 
@@ -1314,13 +1412,15 @@
 
   function openItemEditor(dataIndex) {
     if (!Array.isArray(docState.items)) docState.items = [];
+    renderCategoryUI();
+    const cats = getDocCategories();
     const delBtn = document.getElementById("deleteItemBtn");
     if (dataIndex === null || dataIndex === undefined) {
       document.getElementById("itemModalTitle").textContent = "➕ 새 도감 항목 추가";
       document.getElementById("editItemIndex").value = "";
       document.getElementById("itemNoInput").value = "";
       document.getElementById("itemNameInput").value = "";
-      document.getElementById("itemCategoryInput").value = "정수";
+      document.getElementById("itemCategoryInput").value = cats[0] || "기타";
       document.getElementById("itemTierInput").value = "일반";
       document.getElementById("itemStatsInput").value = "";
       document.getElementById("itemLoreInput").value = "";
@@ -1334,7 +1434,7 @@
       document.getElementById("editItemIndex").value = String(dataIndex);
       document.getElementById("itemNoInput").value = it.no || "";
       document.getElementById("itemNameInput").value = it.name || "";
-      document.getElementById("itemCategoryInput").value = it.category || "기타";
+      document.getElementById("itemCategoryInput").value = cats.includes(it.category) ? it.category : (cats[0] || "기타");
       document.getElementById("itemTierInput").value = it.tier || "일반";
       document.getElementById("itemStatsInput").value = (it.stats || []).join("\n");
       document.getElementById("itemLoreInput").value = it.lore || "";
@@ -1352,6 +1452,7 @@
     const name = document.getElementById("itemNameInput").value.trim();
     if (!name) { alert("항목 이름을 입력해주세요!"); return; }
     if (!Array.isArray(docState.items)) docState.items = [];
+    const cats = getDocCategories();
     const idxStr = document.getElementById("editItemIndex").value;
     const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
     const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
@@ -1359,7 +1460,7 @@
     const payload = {
       no: document.getElementById("itemNoInput").value.trim(),
       name,
-      category: document.getElementById("itemCategoryInput").value,
+      category: document.getElementById("itemCategoryInput").value || cats[0] || "기타",
       tier: document.getElementById("itemTierInput").value.trim() || "일반",
       stats: statsLines,
       lore: document.getElementById("itemLoreInput").value.trim(),
@@ -1419,6 +1520,8 @@
     if (!found || !found.snapshot) return;
     if (!confirm(`${found.time} 버전으로 되돌릴까요?`)) return;
     docState = JSON.parse(JSON.stringify(found.snapshot));
+    if (!docState.docType || !DOC_TYPE_META[docState.docType]) docState.docType = "catalog";
+    if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
     if (!Array.isArray(docState.sections) || !docState.sections.length) {
       docState.sections = [{ id: "s1", heading: "개요", body: "" }];
     }
@@ -1432,6 +1535,8 @@
   async function initPage() {
     const fallback = {
       title: slug === "sample_page" ? "새 문서" : slug,
+      docType: "catalog",
+      categories: [...DEFAULT_CATEGORIES],
       updatedAt: nowStr(),
       cardSectionTitle: "도감 카드",
       sections: [{ id: "s1", heading: "개요", body: "" }],
@@ -1440,6 +1545,8 @@
     };
     const loaded = await WikiSync.loadDoc(docKey, fallback);
     docState = Object.assign({}, fallback, loaded || {});
+    if (!docState.docType || !DOC_TYPE_META[docState.docType]) docState.docType = "catalog";
+    if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
     if (!Array.isArray(docState.sections) || !docState.sections.length) {
       docState.sections = [{ id: "s1", heading: "개요", body: "" }];
     }
