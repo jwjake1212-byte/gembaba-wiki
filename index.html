@@ -11,6 +11,7 @@
     --text-main: #dddddd; --text-title: #ffffff; --text-muted: #999999;
     --border-color: #33353a; --border-box: #44474e;
     --accent-color: #e69d35; --accent-hover: #c47f1d;
+    --toc-num-color: #ffd43b;
     --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
     --popup-bg: #1c1d1f; --popup-border: #44474e;
     --popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
@@ -20,6 +21,7 @@
     --text-main: #373a3c; --text-title: #111111; --text-muted: #777777;
     --border-color: #e1e8ed; --border-box: #d0d7de;
     --accent-color: #0275d8; --accent-hover: #0157a3;
+    --toc-num-color: #0275d8;
     --hover-bg: #f4f5f7;
     --popup-bg: #ffffff; --popup-border: #d0d7de;
     --popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
@@ -78,10 +80,9 @@
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
   .toc li { margin: 5px 0; }
-  .toc li a { color: var(--text-main); text-decoration: none; }
-  .toc li a:hover { color: var(--accent-color); text-decoration: underline; }
-  .toc li a.toc-has-ref { color: var(--accent-color); font-weight: 700; }
-  .toc li a.toc-has-ref:hover { color: var(--accent-hover); }
+  .toc li a { color: var(--text-main); font-weight: normal; text-decoration: none; }
+  .toc li a:hover { text-decoration: underline; }
+  .toc .toc-num { color: var(--toc-num-color); font-weight: normal; margin-right: 4px; }
 
   .media-box { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 390px; max-width: 100%; margin-left: auto; background: #ffffff; transition: border-color 0.15s ease; }
   .media-box:hover { border-color: var(--accent-hover); }
@@ -277,9 +278,7 @@
 
     <div id="dynamicSectionsContainer"></div>
 
-    <div class="footnotes-area" id="footnotesArea">
-      <div id="fn-1"><a href="#s-1">[1]</a> 작품 공식 타이틀 로고이다.</div>
-    </div>
+    <div class="footnotes-area" id="footnotesArea"></div>
   </main>
 
   <aside class="sidebar">
@@ -396,7 +395,7 @@
       <h3>미니 주석 추가</h3>
       <button class="modal-close" onclick="closeModal('miniNoteModal')">✕</button>
     </div>
-    <div class="helper-tip">본문 커서 위치에 <strong id="nextNoteNumberPreview">[2]</strong> 번호가 들어가고, 문서 아래 주석 목록에 설명이 추가됩니다.</div>
+    <div class="helper-tip">본문 커서 위치에 <strong id="nextNoteNumberPreview">[2]</strong> 번호가 들어가고, 문서 아래 주석 목록에 설명이 추가됩니다. (본문에서 해당 번호를 지우면 주석도 자동 삭제됩니다.)</div>
     <div class="form-row">
       <label>주석 내용 *</label>
       <input type="text" id="miniNoteTextInput" placeholder="예: 특정 조건에서만 발동하는 효과입니다.">
@@ -513,8 +512,35 @@
       .replace(/"/g, "&quot;");
   }
 
+  function collectReferencedNoteNumbers() {
+    const found = new Set();
+    const captionEl = document.querySelector(".media-caption");
+    const sources = [
+      captionEl ? captionEl.innerHTML : "",
+      ...((docState && Array.isArray(docState.sections)) ? docState.sections.map(s => s.body || "") : [])
+    ];
+    const re = /\[(\d+)\]/g;
+    for (const src of sources) {
+      let m;
+      while ((m = re.exec(String(src))) !== null) {
+        found.add(parseInt(m[1], 10));
+      }
+    }
+    return found;
+  }
+
+  function syncFootnotesWithBody() {
+    if (!docState) return;
+    if (!Array.isArray(docState.footnotes)) {
+      docState.footnotes = [];
+    }
+    const referenced = collectReferencedNoteNumbers();
+    docState.footnotes = docState.footnotes.filter(n => referenced.has(parseInt(n.num, 10)));
+  }
+
   function getNextFootnoteNumber() {
-    const notes = Array.isArray(docState && docState.footnotes) ? docState.footnotes : INITIAL_DOC.footnotes;
+    syncFootnotesWithBody();
+    const notes = Array.isArray(docState && docState.footnotes) ? docState.footnotes : [];
     const maxNum = notes.reduce((acc, item) => Math.max(acc, parseInt(item.num, 10) || 0), 1);
     return maxNum + 1;
   }
@@ -535,7 +561,7 @@
       return;
     }
     if (!Array.isArray(docState.footnotes)) {
-      docState.footnotes = JSON.parse(JSON.stringify(INITIAL_DOC.footnotes));
+      docState.footnotes = [];
     }
 
     const nextNum = getNextFootnoteNumber();
@@ -543,6 +569,7 @@
     const secIdx = docState.sections.findIndex(s => s.id === secId);
     const anchor = secIdx >= 0 ? `#s-${secIdx + 1}` : "#s-1";
 
+    docState.footnotes = docState.footnotes.filter(n => parseInt(n.num, 10) !== nextNum);
     docState.footnotes.push({ num: nextNum, anchor, text: noteText });
 
     const refTag = `<a href="#fn-${nextNum}" class="footnote-ref" data-target="fn-${nextNum}">[${nextNum}]</a>`;
@@ -557,9 +584,8 @@
   function renderFootnotes() {
     const area = document.getElementById("footnotesArea");
     if (!area) return;
-    const notes = (docState && Array.isArray(docState.footnotes) && docState.footnotes.length)
-      ? docState.footnotes
-      : INITIAL_DOC.footnotes;
+    syncFootnotesWithBody();
+    const notes = Array.isArray(docState && docState.footnotes) ? docState.footnotes : [];
 
     area.innerHTML = notes.map(n =>
       `<div id="fn-${n.num}"><a href="${n.anchor || "#s-1"}">[${n.num}]</a> ${escapeHtmlText(n.text)}</div>`
@@ -707,10 +733,9 @@
 
       const num = idx + 1;
       const anchorId = `s-${num}`;
-      const highlighted = hasDocReferenceNotice(sec.body);
 
       const li = document.createElement("li");
-      li.innerHTML = `<a href="#${anchorId}" class="${highlighted ? "toc-has-ref" : ""}">${num}. ${sec.heading}</a>`;
+      li.innerHTML = `<a href="#${anchorId}"><span class="toc-num">${num}.</span> ${escapeHtmlText(sec.heading)}</a>`;
       tocList.appendChild(li);
 
       const h2 = document.createElement("h2");
@@ -770,6 +795,7 @@
 
   async function persistIndex(editor, summary) {
     docState.updatedAt = nowStr();
+    syncFootnotesWithBody();
     const snapshotCopy = JSON.parse(JSON.stringify(docState));
     const rev = await WikiSync.saveDocAndRevision(DOC_KEY_INDEX, snapshotCopy, editor, summary, docState.updatedAt);
     indexHistory.unshift({
