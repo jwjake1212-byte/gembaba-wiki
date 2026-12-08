@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>새 문서 - 겜바바 팬위키</title>
+<title>새 도감 문서 - 겜바바 팬위키</title>
 <script src="wiki-sync.js"></script>
 <style>
   :root {
@@ -22,86 +22,195 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
   html, body { overflow-x: hidden; width: 100%; }
-  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.7; font-size: 15px; transition: 0.2s; word-break: keep-all; overflow-wrap: break-word; }
-  a { color: var(--accent-color); text-decoration: none; }
+  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; word-break: keep-all; overflow-wrap: break-word; }
+
+  a { color: var(--accent-color); text-decoration: none; transition: color 0.15s ease; }
   a:hover { color: var(--accent-hover); text-decoration: underline; }
 
-  header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 50px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
+  header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
   .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .nav-left { display: flex; align-items: center; gap: 14px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
-  .logo { display: flex; align-items: center; gap: 8px; text-decoration: none; color: #fff; white-space: nowrap; }
-  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; }
-  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; }
+  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
+  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
   body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
-  .nav-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #fff; padding: 5px 11px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
-  .nav-btn:hover { background: var(--accent-color); color: #141517; text-decoration: none; }
-  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 6px; border-radius: var(--radius-sm); }
+
+  .nav-item { cursor: pointer; opacity: 0.9; white-space: nowrap; }
+  .nav-item:hover { opacity: 1; color: var(--accent-color); }
+  .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 6px; border-radius: var(--radius-sm); flex-shrink: 0; }
 
   .container { max-width: 1200px; margin: 16px auto; display: flex; gap: 16px; padding: 0 15px; }
   .main-content { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px 30px; min-width: 0; }
   .sidebar { width: 280px; flex-shrink: 0; }
 
+  .parent-banner { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13.5px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+
   .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
-  .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
-  .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
-  .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
-  .action-btn { background: var(--hover-bg); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 12px; font-size: 13px; font-weight: bold; cursor: pointer; color: var(--text-main); }
-  .action-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
-  .action-btn.primary { background: var(--accent-color); border-color: var(--accent-color); color: #141517; }
-  body.light-mode .action-btn.primary { color: #fff; }
+  .doc-title-area { min-width: 0; }
+  .doc-title-area .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
+  .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; }
+  .btn-group button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .btn-group button:last-child { border-right: none; }
+  .btn-group button:hover { background: var(--hover-bg); color: var(--accent-color); }
 
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
-  .toc ul { list-style: none; padding-left: 0; margin-top: 8px; }
+  .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
+  .toc ul { list-style: none; padding-left: 0; }
   .toc li { margin: 4px 0; }
-  .toc a.toc-has-ref { color: #ffd43b; font-weight: 700; }
-  .toc a.toc-has-ref:hover { color: #ffe066; }
 
-  h2 { font-size: 22px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 26px 0 12px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  .sec-btns { display: flex; gap: 6px; }
-  .mini-edit-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--accent-color); font-size: 12px; padding: 3px 9px; border-radius: 5px; cursor: pointer; font-weight: bold; }
-  .mini-edit-btn:hover { background: var(--accent-color); color: #141517; }
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+  p { margin-bottom: 12px; }
 
-  .stub-box { border: 1px dashed var(--border-box); background: var(--hover-bg); border-radius: 8px; padding: 18px; margin: 12px 0 18px; text-align: center; }
-  .stub-box p { margin-bottom: 10px; color: var(--text-muted); font-size: 14px; }
-  .section-body { margin-bottom: 14px; white-space: pre-line; }
+  .overview-note {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    background: var(--hover-bg);
+    border-left: 3px solid var(--accent-color);
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 16px;
+  }
 
-  .main-article-ref { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 14px; font-size: 14.5px; color: var(--text-main); white-space: normal; }
-  .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; margin-top: 2px; }
+  .filter-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+  .filter-search {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+  }
+  .filter-search:focus { border-color: var(--accent-color); }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    color: var(--text-main);
+    padding: 5px 11px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .pill-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #141517;
+    font-weight: bold;
+  }
+  body.light-mode .pill-btn.active { color: #ffffff; }
+
+  .result-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+  .numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .ingame-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: linear-gradient(180deg, #17272c 0%, #101b1f 100%);
+    border: 2px solid #c9a86a;
+    border-radius: 8px;
+    padding: 16px 18px;
+    color: #ece8df;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(201, 168, 106, 0.25);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .ingame-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(242, 200, 107, 0.5); }
+  .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: #79d2d8; text-shadow: 0 0 4px rgba(121, 210, 216, 0.6); line-height: 1; }
+  .ingame-card::before { top: 5px; left: 6px; }
+  .ingame-card::after { top: 5px; right: 6px; }
+
+  .card-title { font-size: 19px; font-weight: 800; color: #f4c668; letter-spacing: -0.3px; margin-bottom: 2px; }
+  .card-slot { font-size: 13px; color: #9ba5a8; margin-bottom: 8px; }
+  .card-meta-line { font-size: 13.5px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(201, 168, 106, 0.22); }
+  .meta-gold { color: #e8be6b; }
+  .meta-indestructible { color: #c7cdd1; }
+  .card-stats { list-style: none; margin: 0 0 8px 0; padding: 0; }
+  .card-stats li { font-size: 14px; font-weight: 700; color: #6cc2f5; line-height: 1.5; }
+  .card-lore { font-size: 13.5px; color: #e6e2d8; margin-bottom: 8px; line-height: 1.55; }
+  .card-effects { list-style: none; margin: 0 0 8px 0; padding: 0; }
+  .card-effects li { font-size: 13.5px; color: #f3f1ec; line-height: 1.55; margin-bottom: 3px; white-space: pre-line; }
+  .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.14); font-size: 12.5px; color: #a4b2b6; line-height: 1.45; }
+  .card-source-label { color: #e8be6b; font-weight: 700; margin-right: 4px; }
+  .card-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .card-mini-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(201,168,106,0.4); color: #f4c668; font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+  .card-mini-btn:hover { background: rgba(244,198,104,0.2); }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
-  .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); }
+  .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
   .widget-list { list-style: none; }
-  .widget-list li { padding: 8px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; }
+  .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .widget-list li:last-child { border-bottom: none; }
+  .time { color: var(--text-muted); font-size: 11px; white-space: nowrap; flex-shrink: 0; }
 
-  .wiki-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+  .wiki-modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    z-index: 2000; align-items: center; justify-content: center; padding: 16px;
+  }
   .wiki-modal-backdrop.open { display: flex; }
-  .wiki-modal { width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-box); border-radius: 10px; padding: 22px 24px; color: var(--text-main); box-shadow: 0 14px 36px rgba(0,0,0,0.65); }
+  .wiki-modal {
+    width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-md);
+    padding: 20px 22px; color: var(--text-main); box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-box); }
-  .modal-head h3 { font-size: 19px; color: var(--text-title); }
-  .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
-  .helper-tip { font-size: 12.5px; color: var(--text-muted); background: var(--hover-bg); padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; }
-  .form-row { margin-bottom: 14px; }
-  .form-row label { display: block; font-size: 13.5px; font-weight: bold; margin-bottom: 5px; color: var(--text-title); }
-  .form-row input, .form-row textarea, .form-row select { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text-main); font-size: 14px; line-height: 1.6; }
-  .form-row textarea { min-height: 150px; resize: vertical; }
-  .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
-  .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
-  .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
-  .tool-btn.green { border-color: #00a473; color: #36d399; }
-  .tool-btn.green:hover { background: rgba(0,164,115,0.15); }
-  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-  .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 9px 18px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 14px; }
+  .modal-head h3 { font-size: 18px; color: var(--text-title); }
+  .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
+  }
+  .form-row textarea { min-height: 75px; resize: vertical; }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
   body.light-mode .btn-primary { color: #fff; }
-  .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 9px 16px; border-radius: var(--radius-sm); cursor: pointer; font-size: 14px; }
-  .btn-danger { background: #7f2424; color: #fff; border: none; padding: 7px 12px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13px; margin-right: auto; }
-  .history-item { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13.5px; }
+  .btn-danger { background: #7f2424; color: #fff; border: none; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; }
+  .history-item {
+    border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
   .history-meta { font-size: 12.5px; color: var(--text-muted); }
   .history-summary { font-size: 13.5px; color: var(--text-title); font-weight: 600; margin-top: 2px; }
+
+  .floating-nav { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; opacity: 0.92; }
+  .floating-nav button { width: 36px; height: 36px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 14px; cursor: pointer; }
+  .floating-nav button:last-child { border-bottom: none; }
+  .floating-nav button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  footer { max-width: 1200px; margin: 20px auto 60px; padding: 0 15px; font-size: 12px; color: var(--text-muted); text-align: center; }
 
   @media (max-width: 850px) {
     .container { flex-direction: column; }
     .sidebar { width: 100%; }
+    .numbers-grid { grid-template-columns: 1fr; }
+    .form-grid-2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -113,42 +222,84 @@
       <a href="index.html" class="logo">
         <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
       </a>
-      <a href="index.html" class="nav-btn">🏠 대문으로</a>
-      <button class="nav-btn" onclick="openCreateDocModal()">✨ 새 문서 만들기</button>
-      <button class="nav-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
+      <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
+      <span class="nav-item" onclick="openTitleEditor()">✎ 제목 변경</span>
+      <span class="nav-item" onclick="openItemEditor(null)">➕ 카드 추가</span>
+      <span class="nav-item" onclick="openCreateDocModal()">📄 새 문서</span>
     </div>
-    <div>
-      <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="테마 전환">☀️</button>
+    <div class="nav-right">
+      <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="라이트/다크모드 전환">☀️</button>
     </div>
   </div>
 </header>
 
 <div class="container">
   <main class="main-content">
+    <div class="parent-banner">
+      <span>⬆️ 상위 문서:</span> <a href="index.html"><strong>던전 앤 스톤</strong></a>
+      <a href="numbers.html" style="font-size:12.5px;">넘버스 도감 바로가기 →</a>
+    </div>
+
     <div class="doc-top">
-      <div>
-        <h1 class="doc-title" id="docTitleHeading">문서 불러오는 중...</h1>
-        <div class="doc-meta" id="docMeta"></div>
+      <div class="doc-title-area">
+        <h1 class="doc-title" id="docTitleHeading">새 도감 문서</h1>
+        <div class="doc-meta" id="docMeta">최근 수정 시각: 불러오는 중...</div>
       </div>
       <div class="btn-group">
-        <button class="action-btn primary" onclick="openCreateDocModal()">✨ 새 문서 만들기</button>
-        <button class="action-btn" onclick="openTitleEditor()">✎ 제목 수정</button>
-        <button class="action-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
-        <button class="action-btn" onclick="openHistoryModal()">🕒 이전 기록·복원</button>
+        <button onclick="openCreateDocModal()">📄 새 문서</button>
+        <button onclick="openTitleEditor()">✎ 제목 변경</button>
+        <button onclick="openOverviewEditor()">📝 개요 편집</button>
+        <button onclick="openHistoryModal()">🕒 역사</button>
       </div>
     </div>
 
-    <div class="toc">
-      <strong>목차</strong>
-      <ul id="tocList"></ul>
+    <div class="toc" id="tocBox">
+      <div class="toc-header" onclick="toggleToc()">
+        <span>목차</span>
+        <span id="tocArrow">⌄</span>
+      </div>
+      <ul id="tocList">
+        <li><a href="#s-1">1.</a> 개요</li>
+        <li><a href="#s-2">2.</a> 항목 도감</li>
+      </ul>
     </div>
 
-    <div id="sectionsContainer"></div>
+    <h2 id="s-1">
+      <span><a href="#s-1">1.</a> 개요</span>
+      <span class="edit-link" onclick="openOverviewEditor()">[편집]</span>
+    </h2>
+    <p id="overviewText">넘버스 도감과 같은 카드 형태로 정리할 수 있는 사용자 문서입니다. 상단의 <strong>[+ 카드 추가]</strong>나 <strong>[➕ 카드 추가]</strong>를 눌러 항목 카드를 만들어 보세요.</p>
+    <div class="overview-note" id="overviewNote">※ 안내: 검색창과 분류 버튼으로 등록된 카드를 빠르게 찾을 수 있습니다.</div>
+
+    <h2 id="s-2">
+      <span><a href="#s-2">2.</a> 항목 도감</span>
+      <span class="edit-link" onclick="openItemEditor(null)">[+ 카드 추가]</span>
+    </h2>
+
+    <div class="filter-toolbar">
+      <input type="text" id="cardSearchInput" class="filter-search" placeholder="번호, 이름, 분류, 스탯, 효과, 획득처·링크 검색..." oninput="renderCards()">
+      <div class="filter-pills" id="categoryFilterPills">
+        <button class="pill-btn active" data-cat="전체" onclick="setCategoryFilter('전체', this)">전체</button>
+        <button class="pill-btn" data-cat="정수" onclick="setCategoryFilter('정수', this)">정수</button>
+        <button class="pill-btn" data-cat="등장인물" onclick="setCategoryFilter('등장인물', this)">등장인물</button>
+        <button class="pill-btn" data-cat="종족" onclick="setCategoryFilter('종족', this)">종족</button>
+        <button class="pill-btn" data-cat="지역" onclick="setCategoryFilter('지역', this)">지역</button>
+        <button class="pill-btn" data-cat="장비" onclick="setCategoryFilter('장비', this)">장비</button>
+        <button class="pill-btn" data-cat="기타" onclick="setCategoryFilter('기타', this)">기타</button>
+      </div>
+    </div>
+
+    <div class="result-count" id="resultCount">총 0개의 카드가 등록되어 있습니다.</div>
+
+    <div class="numbers-grid" id="cardsGrid"></div>
   </main>
 
   <aside class="sidebar">
     <div class="widget">
-      <div class="widget-title"><span>📚 위키 문서 바로가기</span></div>
+      <div class="widget-title">
+        <span>📚 문서 목록</span>
+        <a href="javascript:void(0)" onclick="openCreateDocModal()" style="font-size:12px;">+ 새 문서</a>
+      </div>
       <ul class="widget-list" id="docIndexList">
         <li><a href="index.html">던전 앤 스톤 (대문)</a></li>
         <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a></li>
@@ -157,95 +308,68 @@
   </aside>
 </div>
 
-<!-- 1. 초보자용 새 문서 만들기 모달 -->
+<footer>
+  겜바바 팬위키 | 본 페이지는 팬메이드 위키 템플릿입니다.
+</footer>
+
+<div class="floating-nav">
+  <button onclick="document.getElementById('tocBox').scrollIntoView({behavior: 'smooth'})" title="목차로 이동">☰</button>
+  <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="맨 위로">↑</button>
+  <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="맨 아래로">↓</button>
+</div>
+
+<!-- 새 문서 만들기 모달 -->
 <div class="wiki-modal-backdrop" id="createDocModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3>✨ 새 문서 만들기</h3>
+      <h3>📄 새 도감 문서 만들기</h3>
       <button class="modal-close" onclick="closeModal('createDocModal')">✕</button>
     </div>
-    <div class="helper-tip">제목과 첫 내용만 적고 <strong>[문서 만들기]</strong>를 누르면 바로 새 페이지가 만들어집니다.</div>
     <div class="form-row">
-      <label>1. 새 문서 제목 *</label>
-      <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/등장인물 및 종족">
+      <label>새 문서 제목 *</label>
+      <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/정수 정보">
     </div>
     <div class="form-row">
-      <label>2. 첫 문단 제목 (기본값: 개요)</label>
-      <input type="text" id="newPageFirstHeadingInput" value="개요">
+      <label>개요 설명</label>
+      <textarea id="newPageOverviewInput" placeholder="문서 상단에 보일 개요를 입력하세요."></textarea>
     </div>
-    <div class="form-row">
-      <label>3. 첫 내용 적기 (엔터 치면 자동 줄바꿈)</label>
-      <div class="editor-toolbar">
-        <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<b>', '</b>')"><b>굵게</b></button>
-        <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<u>', '</u>')"><u>밑줄</u></button>
-        <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<s>', '</s>')"><s>취소선</s></button>
-        <button type="button" class="tool-btn" onclick="openLinkInsertModal('newPageFirstBodyInput', 'link')">🔗 링크 넣기</button>
-        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('newPageFirstBodyInput', 'badge')">📗 본문 안내 넣기</button>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="newPageEditorInput" placeholder="예: 기여자">
       </div>
-      <textarea id="newPageFirstBodyInput" placeholder="여기에 내용을 편하게 적어주세요."></textarea>
-    </div>
-    <div class="form-row">
-      <label>4. 작성자 닉네임 (선택)</label>
-      <input type="text" id="newPageEditorInput" placeholder="비워두면 '익명 편집자'로 표시됩니다">
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="newPageSummaryInput" placeholder="예: 새 도감 문서 생성">
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('createDocModal')">취소</button>
-      <button class="btn-primary" id="createDocSubmitBtn" onclick="createNewWikiPage()">문서 만들기</button>
+      <button class="btn-primary" onclick="createNewWikiPage()">문서 생성 및 이동</button>
     </div>
   </div>
 </div>
 
-<!-- 2. 초보자용 문단 편집/추가 모달 -->
-<div class="wiki-modal-backdrop" id="sectionEditModal">
-  <div class="wiki-modal">
-    <div class="modal-head">
-      <h3 id="secModalTitle">✏️ 내용 편집하기</h3>
-      <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
-    </div>
-    <div class="helper-tip">글자를 드래그한 뒤 위 버튼을 누르면 <strong>굵게</strong>나 <u>밑줄</u>, <strong>링크</strong>, <strong>본문 안내</strong>를 쉽게 넣을 수 있습니다.</div>
-    <input type="hidden" id="editingSecId">
-    <div class="form-row">
-      <label>문단 제목 *</label>
-      <input type="text" id="secHeadingInput" placeholder="예: 개요, 특징, 공략">
-    </div>
-    <div class="form-row">
-      <label>본문 내용</label>
-      <div class="editor-toolbar">
-        <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<b>', '</b>')"><b>굵게</b></button>
-        <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<u>', '</u>')"><u>밑줄</u></button>
-        <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<s>', '</s>')"><s>취소선</s></button>
-        <button type="button" class="tool-btn" onclick="insertBullet('secContentInput')">• 목록 추가</button>
-        <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput', 'link')">🔗 링크 넣기</button>
-        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('secContentInput', 'badge')">📗 본문 안내 넣기</button>
-      </div>
-      <textarea id="secContentInput" placeholder="내용을 입력하세요."></textarea>
-    </div>
-    <div class="form-row">
-      <label>작성자 닉네임 (선택)</label>
-      <input type="text" id="secEditorInput" placeholder="비워두면 '익명 편집자'로 표시됩니다">
-    </div>
-    <div class="modal-actions">
-      <button class="btn-danger" id="deleteSecBtn" style="display:none;" onclick="deleteCurrentSection()">이 문단 삭제</button>
-      <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
-      <button class="btn-primary" onclick="saveSectionEdit()">저장하기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 3. 제목 수정 모달 -->
+<!-- 문서 제목 변경 모달 -->
 <div class="wiki-modal-backdrop" id="titleEditModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3>✎ 문서 제목 바꾸기</h3>
+      <h3>✎ 문서 제목 변경</h3>
       <button class="modal-close" onclick="closeModal('titleEditModal')">✕</button>
     </div>
     <div class="form-row">
       <label>새 문서 제목 *</label>
       <input type="text" id="newDocTitleInput">
     </div>
-    <div class="form-row">
-      <label>작성자 닉네임 (선택)</label>
-      <input type="text" id="titleEditorInput" placeholder="비워두면 '익명 편집자'">
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="titleEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="titleSummaryInput" placeholder="예: 문서 제목 수정">
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('titleEditModal')">취소</button>
@@ -254,11 +378,116 @@
   </div>
 </div>
 
-<!-- 4. 이전 기록 및 복원 모달 -->
+<!-- 개요 편집 모달 -->
+<div class="wiki-modal-backdrop" id="overviewModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3>📝 개요 편집</h3>
+      <button class="modal-close" onclick="closeModal('overviewModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>개요 본문</label>
+      <textarea id="ovTextInput"></textarea>
+    </div>
+    <div class="form-row">
+      <label>주석/안내</label>
+      <input type="text" id="ovNoteInput">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="ovEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="ovSummaryInput" placeholder="예: 개요 수정">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('overviewModal')">취소</button>
+      <button class="btn-primary" onclick="saveOverview()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 카드 항목 추가/수정 모달 -->
+<div class="wiki-modal-backdrop" id="itemModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3 id="itemModalTitle">도감 카드 편집</h3>
+      <button class="modal-close" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <input type="hidden" id="editItemIndex">
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>번호/코드 (선택)</label>
+        <input type="text" id="itemNoInput" placeholder="예: 01">
+      </div>
+      <div class="form-row">
+        <label>항목 이름 *</label>
+        <input type="text" id="itemNameInput" placeholder="예: 마력의 정수">
+      </div>
+      <div class="form-row">
+        <label>분류</label>
+        <select id="itemCategoryInput">
+          <option value="정수">정수</option>
+          <option value="등장인물">등장인물</option>
+          <option value="종족">종족</option>
+          <option value="지역">지역</option>
+          <option value="장비">장비</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>등급/태그</label>
+        <input type="text" id="itemTierInput" placeholder="예: 핵심 정보">
+      </div>
+    </div>
+    <div class="form-row">
+      <label>핵심 수치/스탯 (줄바꿈으로 여러 줄 입력)</label>
+      <textarea id="itemStatsInput" style="min-height:60px;" placeholder="예: 마력 회복 +5"></textarea>
+    </div>
+    <div class="form-row">
+      <label>설명</label>
+      <textarea id="itemLoreInput" style="min-height:65px;" placeholder="항목 설명을 입력하세요."></textarea>
+    </div>
+    <div class="form-row">
+      <label>특수 효과 / 참고 사항 (줄바꿈으로 여러 줄 입력)</label>
+      <textarea id="itemEffectsInput" style="min-height:65px;" placeholder="· 효과 설명을 입력하세요."></textarea>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>출처/비고</label>
+        <input type="text" id="itemSourceInput" placeholder="예: 1층 미궁 또는 공식 설정">
+      </div>
+      <div class="form-row">
+        <label>연결할 URL 또는 문서 주소 (선택)</label>
+        <input type="text" id="itemLinkUrlInput" placeholder="예: numbers.html 또는 https://...">
+      </div>
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="itemEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="itemSummaryInput" placeholder="예: 카드 추가">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteItemBtn" style="display:none; margin-right:auto;" onclick="deleteCurrentItem()">항목 삭제</button>
+      <button class="btn-secondary" onclick="closeModal('itemModal')">취소</button>
+      <button class="btn-primary" onclick="saveItemEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 역사 및 복원 모달 -->
 <div class="wiki-modal-backdrop" id="historyModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3>🕒 수정 기록 및 되돌리기</h3>
+      <h3>🕒 문서 역사 및 복원</h3>
       <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
     </div>
     <div id="historyList"></div>
@@ -268,56 +497,7 @@
   </div>
 </div>
 
-<!-- 5. 초보자용 링크 / 본문 안내 넣기 모달 -->
-<div class="wiki-modal-backdrop" id="linkInsertModal">
-  <div class="wiki-modal">
-    <div class="modal-head">
-      <h3 id="linkModalTitle">🔗 링크 넣기</h3>
-      <button class="modal-close" onclick="closeModal('linkInsertModal')">✕</button>
-    </div>
-    <div class="helper-tip" id="linkModalTip">위키 안의 다른 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다.</div>
-    <input type="hidden" id="linkTargetTextareaId">
-    <input type="hidden" id="linkInsertMode" value="link">
-    <div class="form-row">
-      <label>1. 화면에 보일 문서 이름 *</label>
-      <input type="text" id="linkLabelInput" placeholder="예: 던전 앤 스톤 또는 공식 사이트">
-    </div>
-    <div class="form-row">
-      <label>2. 연결할 위키 문서 선택 (선택)</label>
-      <select id="linkWikiDocSelect" onchange="applySelectedWikiDocToUrl()">
-        <option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>
-        <option value="index.html">던전 앤 스톤 (대문)</option>
-        <option value="numbers.html">던전 앤 스톤/넘버스 정보</option>
-      </select>
-    </div>
-    <div class="form-row">
-      <label>3. 연결할 주소(URL)</label>
-      <input type="text" id="linkUrlInput" placeholder="예: index.html 또는 page.html?doc=...">
-    </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeModal('linkInsertModal')">취소</button>
-      <button class="btn-primary" onclick="insertLinkIntoTextarea()">넣기</button>
-    </div>
-  </div>
-</div>
-
 <script>
-  const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-
-  function makeMainArticleRefHtml(url, label) {
-    const safeUrl = url.replace(/"/g, "&quot;");
-    const isExt = /^https?:\/\//i.test(url);
-    const linkTag = isExt
-      ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
-      : `<a href="${safeUrl}">${label}</a>`;
-    return `<div class="main-article-ref"><span class="ref-badge-icon" aria-hidden="true">${GREEN_BADGE_ICON_SVG}</span><span>자세한 내용은 ${linkTag} 문서를 참고하십시오.</span></div>`;
-  }
-
-  function hasDocReferenceNotice(bodyHtml) {
-    const raw = String(bodyHtml || "");
-    return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
-  }
-
   const INDEX_LIST_KEY = "wiki_doc_index";
   const params = new URLSearchParams(location.search);
   const slug = (params.get("doc") || "sample_page").trim();
@@ -325,113 +505,12 @@
 
   let docState = null;
   let historyList = [];
-  let savedSelectionRange = { start: 0, end: 0 };
+  let currentCategory = "전체";
 
   function nowStr() {
     const d = new Date();
     const pad = n => String(n).padStart(2, "0");
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  }
-
-  function wrapText(textareaId, openTag, closeTag) {
-    const el = document.getElementById(textareaId);
-    const start = el.selectionStart;
-    const end = el.selectionEnd;
-    const selected = el.value.substring(start, end) || "내용";
-    el.value = el.value.substring(0, start) + openTag + selected + closeTag + el.value.substring(end);
-    el.focus();
-  }
-
-  function insertBullet(textareaId) {
-    const el = document.getElementById(textareaId);
-    const pos = el.selectionStart;
-    const prefix = (pos > 0 && el.value[pos - 1] !== "\n") ? "\n• " : "• ";
-    el.value = el.value.substring(0, pos) + prefix + el.value.substring(pos);
-    el.focus();
-  }
-
-  function syncLinkDocOptions(items) {
-    const sel = document.getElementById("linkWikiDocSelect");
-    if (!sel) return;
-    const baseOptions = `
-      <option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>
-      <option value="index.html">던전 앤 스톤 (대문)</option>
-      <option value="numbers.html">던전 앤 스톤/넘버스 정보</option>
-    `;
-    const docOptions = (items || []).map(it =>
-      `<option value="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</option>`
-    ).join("");
-    sel.innerHTML = baseOptions + docOptions;
-  }
-
-  function openLinkInsertModal(textareaId, mode = "link") {
-    const ta = document.getElementById(textareaId);
-    savedSelectionRange = {
-      start: ta ? ta.selectionStart : 0,
-      end: ta ? ta.selectionEnd : 0
-    };
-    const selectedText = ta ? ta.value.substring(savedSelectionRange.start, savedSelectionRange.end).trim() : "";
-
-    document.getElementById("linkTargetTextareaId").value = textareaId;
-    document.getElementById("linkInsertMode").value = mode;
-    if (mode === "badge") {
-      document.getElementById("linkModalTitle").textContent = "📗 본문 안내(초록 아이콘) 넣기";
-      document.getElementById("linkModalTip").innerHTML = "선택한 문서로 연결되는 <strong>초록색 문서 아이콘 + '자세한 내용은 ~ 문서를 참고하십시오.'</strong> 줄을 넣습니다.";
-    } else {
-      document.getElementById("linkModalTitle").textContent = "🔗 링크 넣기";
-      document.getElementById("linkModalTip").innerHTML = "위키 안의 다른 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다.";
-    }
-    document.getElementById("linkLabelInput").value = selectedText;
-    document.getElementById("linkUrlInput").value = "";
-    document.getElementById("linkWikiDocSelect").value = "";
-    openModal("linkInsertModal");
-  }
-
-  function applySelectedWikiDocToUrl() {
-    const sel = document.getElementById("linkWikiDocSelect");
-    const urlInput = document.getElementById("linkUrlInput");
-    const labelInput = document.getElementById("linkLabelInput");
-    if (!sel.value) return;
-    urlInput.value = sel.value;
-    if (!labelInput.value.trim()) {
-      labelInput.value = sel.options[sel.selectedIndex].text;
-    }
-  }
-
-  function insertLinkIntoTextarea() {
-    const textareaId = document.getElementById("linkTargetTextareaId").value;
-    const mode = document.getElementById("linkInsertMode").value;
-    const label = document.getElementById("linkLabelInput").value.trim();
-    const url = document.getElementById("linkUrlInput").value.trim();
-    const ta = document.getElementById(textareaId);
-
-    if (!label) {
-      alert("화면에 보일 글자를 입력해주세요!");
-      return;
-    }
-    if (!url) {
-      alert("위키 문서를 고르거나 연결할 URL을 입력해주세요!");
-      return;
-    }
-
-    let insertedHtml = "";
-    if (mode === "badge") {
-      insertedHtml = makeMainArticleRefHtml(url, label);
-    } else {
-      const isExternal = /^https?:\/\//i.test(url);
-      const safeUrl = url.replace(/"/g, "&quot;");
-      insertedHtml = isExternal
-        ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
-        : `<a href="${safeUrl}">${label}</a>`;
-    }
-
-    if (ta) {
-      const before = ta.value.substring(0, savedSelectionRange.start);
-      const after = ta.value.substring(savedSelectionRange.end);
-      ta.value = before + insertedHtml + after;
-      ta.focus();
-    }
-    closeModal("linkInsertModal");
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -442,11 +521,23 @@
     document.getElementById("themeIcon").textContent = document.body.classList.contains("light-mode") ? "🌙" : "☀️";
   }
 
+  function toggleToc() {
+    const list = document.getElementById("tocList");
+    const arrow = document.getElementById("tocArrow");
+    if (list.style.display === "none") {
+      list.style.display = "block";
+      arrow.textContent = "⌄";
+    } else {
+      list.style.display = "none";
+      arrow.textContent = "›";
+    }
+  }
+
   function openCreateDocModal() {
     document.getElementById("newPageTitleInput").value = "";
-    document.getElementById("newPageFirstHeadingInput").value = "개요";
-    document.getElementById("newPageFirstBodyInput").value = "";
+    document.getElementById("newPageOverviewInput").value = "";
     document.getElementById("newPageEditorInput").value = "";
+    document.getElementById("newPageSummaryInput").value = "";
     openModal("createDocModal");
   }
 
@@ -454,7 +545,7 @@
     const currentList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
     const filtered = Array.isArray(currentList) ? currentList.filter(item => item.slug !== targetSlug) : [];
     filtered.unshift({ slug: targetSlug, title });
-    await WikiSync.saveDocAndRevision(INDEX_LIST_KEY, filtered.slice(0, 50), "시스템", `문서 등록: ${title}`, nowStr());
+    await WikiSync.saveDocAndRevision(INDEX_LIST_KEY, filtered.slice(0, 50), "시스템", `문서 목록 등록: ${title}`, nowStr());
     renderDocIndexSidebar(filtered);
   }
 
@@ -468,74 +559,108 @@
       `<li><a href="page.html?doc=${encodeURIComponent(it.slug)}">${it.title}</a></li>`
     ).join("");
     ul.innerHTML = base + custom;
-    syncLinkDocOptions(items);
   }
 
   async function createNewWikiPage() {
     const title = document.getElementById("newPageTitleInput").value.trim();
     if (!title) { alert("새 문서 제목을 입력해주세요!"); return; }
-    const btn = document.getElementById("createDocSubmitBtn");
-    btn.textContent = "만드는 중...";
-    btn.disabled = true;
-
     const targetSlug = `doc-${Date.now().toString(36)}`;
-    const firstHeading = document.getElementById("newPageFirstHeadingInput").value.trim() || "개요";
-    const firstBody = document.getElementById("newPageFirstBodyInput").value;
+    const ovText = document.getElementById("newPageOverviewInput").value.trim() || `${title}에 대한 도감 문서입니다.`;
     const editor = document.getElementById("newPageEditorInput").value || "익명 편집자";
+    const summary = document.getElementById("newPageSummaryInput").value || `'${title}' 문서 생성`;
     const ts = nowStr();
 
     const newDoc = {
       title,
       updatedAt: ts,
-      sections: [{ id: "s1", heading: firstHeading, body: firstBody }]
+      overviewText: ovText,
+      overviewNote: "※ 안내: 상단 [+] 버튼으로 카드를 추가하거나 수정할 수 있습니다.",
+      items: []
     };
 
-    try {
-      await WikiSync.saveDocAndRevision(`custom_doc_${targetSlug}`, newDoc, editor, `'${title}' 문서 생성`, ts);
-      await registerInDocIndex(targetSlug, title);
-      location.href = `page.html?doc=${encodeURIComponent(targetSlug)}`;
-    } catch (e) {
-      alert("저장에 실패했습니다. 잠시 후 다시 시도해주세요.");
-      btn.textContent = "문서 만들기";
-      btn.disabled = false;
-    }
+    await WikiSync.saveDocAndRevision(`custom_doc_${targetSlug}`, newDoc, editor, summary, ts);
+    await registerInDocIndex(targetSlug, title);
+    location.href = `page.html?doc=${encodeURIComponent(targetSlug)}`;
   }
 
-  function renderPage() {
+  function applyDocToDom() {
     if (!docState) return;
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
+    if (docState.overviewText) {
+      document.getElementById("overviewText").innerHTML = docState.overviewText;
+    }
+    if (docState.overviewNote) {
+      document.getElementById("overviewNote").innerHTML = docState.overviewNote;
+    }
+  }
 
-    const toc = document.getElementById("tocList");
-    const container = document.getElementById("sectionsContainer");
-    toc.innerHTML = "";
-    container.innerHTML = "";
+  function setCategoryFilter(cat, btnEl) {
+    currentCategory = cat;
+    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+    renderCards();
+  }
 
-    (docState.sections || []).forEach((sec, idx) => {
-      const num = idx + 1;
-      const anchor = `s-${num}`;
-      const highlighted = hasDocReferenceNotice(sec.body);
+  function renderCards() {
+    if (!docState) return;
+    const items = Array.isArray(docState.items) ? docState.items : [];
+    const query = document.getElementById("cardSearchInput").value.trim().toLowerCase();
+    const grid = document.getElementById("cardsGrid");
+    const countEl = document.getElementById("resultCount");
 
-      const li = document.createElement("li");
-      li.innerHTML = `<a href="#${anchor}" class="${highlighted ? "toc-has-ref" : ""}">${num}. ${sec.heading}</a>`;
-      toc.appendChild(li);
+    const indexed = items.map((item, idx) => ({ item, idx }));
+    const filtered = indexed.filter(({ item }) => {
+      const matchCat = (currentCategory === "전체") || (item.category === currentCategory);
+      const searchable = [
+        item.no || "", item.name || "", item.category || "", item.tier || "",
+        (item.stats || []).join(" "), item.lore || "",
+        (item.effects || []).join(" "), item.source || "", item.linkUrl || ""
+      ].join(" ").toLowerCase();
+      const matchQuery = !query || searchable.includes(query);
+      return matchCat && matchQuery;
+    });
 
-      const h2 = document.createElement("h2");
-      h2.id = anchor;
-      h2.innerHTML = `
-        <span><a href="#${anchor}">${num}.</a> ${sec.heading}</span>
-        <span class="sec-btns">
-          <button class="mini-edit-btn" onclick="openSectionEditor('${sec.id}')">✏️ 편집</button>
-        </span>
+    countEl.textContent = `검색 결과: 총 ${filtered.length}개의 카드`;
+    grid.innerHTML = "";
+
+    filtered.forEach(({ item, idx }) => {
+      const card = document.createElement("div");
+      card.className = "ingame-card";
+
+      const titleDisplay = item.no ? `No. ${item.no} ${item.name}` : item.name;
+      const metaPrefix = item.no ? `No. ${item.no} · ${item.tier || "일반"}` : (item.tier || "일반");
+      const statsHtml = (item.stats && item.stats.length > 0)
+        ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
+      const effectsHtml = (item.effects && item.effects.length > 0)
+        ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join("")}</ul>` : "";
+
+      let linkHtml = "";
+      if (item.linkUrl && item.linkUrl.trim()) {
+        const rawUrl = item.linkUrl.trim().replace(/"/g, "&quot;");
+        const isExt = /^https?:\/\//i.test(rawUrl);
+        linkHtml = `<div style="margin-top:6px;"><a href="${rawUrl}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ""}>🔗 연결된 페이지/URL 열기</a></div>`;
+      }
+
+      card.innerHTML = `
+        <div class="card-title">${titleDisplay}</div>
+        <div class="card-slot">${item.category || "기타"}</div>
+        <div class="card-meta-line">
+          <span class="meta-gold">${metaPrefix}</span> · <span class="meta-indestructible">도감 카드</span>
+        </div>
+        ${statsHtml}
+        <div class="card-lore">${item.lore || ""}</div>
+        ${effectsHtml}
+        <div class="card-source">
+          <div><span class="card-source-label">비고:</span>${item.source || "정보 없음"}</div>
+          ${linkHtml}
+          <div class="card-actions">
+            <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
+          </div>
+        </div>
       `;
-      container.appendChild(h2);
-
-      const div = document.createElement("div");
-      div.innerHTML = (sec.body && sec.body.trim())
-        ? `<div class="section-body">${sec.body}</div>`
-        : `<div class="stub-box"><p>아직 작성된 내용이 없습니다.</p><button class="action-btn primary" onclick="openSectionEditor('${sec.id}')">✏️ 지금 내용 쓰기</button></div>`;
-      container.appendChild(div);
+      grid.appendChild(card);
     });
   }
 
@@ -545,12 +670,14 @@
     const rev = await WikiSync.saveDocAndRevision(docKey, snap, editor, summary, docState.updatedAt);
     historyList.unshift({ id: rev.id, time: rev.created_at_str, editor: rev.editor, summary: rev.summary, snapshot: snap });
     await registerInDocIndex(slug, docState.title);
-    renderPage();
+    applyDocToDom();
+    renderCards();
   }
 
   function openTitleEditor() {
     document.getElementById("newDocTitleInput").value = docState.title;
     document.getElementById("titleEditorInput").value = "";
+    document.getElementById("titleSummaryInput").value = "";
     openModal("titleEditModal");
   }
 
@@ -560,60 +687,111 @@
     const prev = docState.title;
     docState.title = t;
     const editor = document.getElementById("titleEditorInput").value;
-    await persistCurrentDoc(editor, `제목 변경: '${prev}' → '${t}'`);
+    const summary = document.getElementById("titleSummaryInput").value || `제목 변경: '${prev}' → '${t}'`;
+    await persistCurrentDoc(editor, summary);
     closeModal("titleEditModal");
   }
 
-  function openSectionEditor(secId) {
-    const delBtn = document.getElementById("deleteSecBtn");
-    if (!secId) {
-      document.getElementById("editingSecId").value = "";
-      document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
-      document.getElementById("secHeadingInput").value = "";
-      document.getElementById("secContentInput").value = "";
+  function openOverviewEditor() {
+    document.getElementById("ovTextInput").value = docState.overviewText || "";
+    document.getElementById("ovNoteInput").value = docState.overviewNote || "";
+    document.getElementById("ovEditorInput").value = "";
+    document.getElementById("ovSummaryInput").value = "";
+    openModal("overviewModal");
+  }
+
+  async function saveOverview() {
+    docState.overviewText = document.getElementById("ovTextInput").value;
+    docState.overviewNote = document.getElementById("ovNoteInput").value;
+    const editor = document.getElementById("ovEditorInput").value;
+    const summary = document.getElementById("ovSummaryInput").value || "개요 수정";
+    await persistCurrentDoc(editor, summary);
+    closeModal("overviewModal");
+  }
+
+  function openItemEditor(dataIndex) {
+    if (!Array.isArray(docState.items)) docState.items = [];
+    const delBtn = document.getElementById("deleteItemBtn");
+    if (dataIndex === null || dataIndex === undefined) {
+      document.getElementById("itemModalTitle").textContent = "➕ 새 도감 카드 추가";
+      document.getElementById("editItemIndex").value = "";
+      document.getElementById("itemNoInput").value = "";
+      document.getElementById("itemNameInput").value = "";
+      document.getElementById("itemCategoryInput").value = "기타";
+      document.getElementById("itemTierInput").value = "일반";
+      document.getElementById("itemStatsInput").value = "";
+      document.getElementById("itemLoreInput").value = "";
+      document.getElementById("itemEffectsInput").value = "";
+      document.getElementById("itemSourceInput").value = "";
+      document.getElementById("itemLinkUrlInput").value = "";
       delBtn.style.display = "none";
     } else {
-      const sec = docState.sections.find(s => s.id === secId);
-      if (!sec) return;
-      document.getElementById("editingSecId").value = sec.id;
-      document.getElementById("secModalTitle").textContent = `✏️ '${sec.heading}' 편집하기`;
-      document.getElementById("secHeadingInput").value = sec.heading;
-      document.getElementById("secContentInput").value = sec.body || "";
-      delBtn.style.display = docState.sections.length > 1 ? "inline-block" : "none";
+      const it = docState.items[dataIndex];
+      document.getElementById("itemModalTitle").textContent = `📝 카드 수정: ${it.name}`;
+      document.getElementById("editItemIndex").value = String(dataIndex);
+      document.getElementById("itemNoInput").value = it.no || "";
+      document.getElementById("itemNameInput").value = it.name || "";
+      document.getElementById("itemCategoryInput").value = it.category || "기타";
+      document.getElementById("itemTierInput").value = it.tier || "일반";
+      document.getElementById("itemStatsInput").value = (it.stats || []).join("\n");
+      document.getElementById("itemLoreInput").value = it.lore || "";
+      document.getElementById("itemEffectsInput").value = (it.effects || []).join("\n");
+      document.getElementById("itemSourceInput").value = it.source || "";
+      document.getElementById("itemLinkUrlInput").value = it.linkUrl || "";
+      delBtn.style.display = "inline-block";
     }
-    document.getElementById("secEditorInput").value = "";
-    openModal("sectionEditModal");
+    document.getElementById("itemEditorInput").value = "";
+    document.getElementById("itemSummaryInput").value = "";
+    openModal("itemModal");
   }
 
-  async function saveSectionEdit() {
-    const secId = document.getElementById("editingSecId").value;
-    const heading = document.getElementById("secHeadingInput").value.trim();
-    if (!heading) { alert("문단 제목을 입력해주세요."); return; }
-    const body = document.getElementById("secContentInput").value;
-    const editor = document.getElementById("secEditorInput").value;
-    let summary = "";
+  async function saveItemEdit() {
+    const name = document.getElementById("itemNameInput").value.trim();
+    if (!name) { alert("항목 이름을 입력해주세요!"); return; }
+    if (!Array.isArray(docState.items)) docState.items = [];
+    const idxStr = document.getElementById("editItemIndex").value;
+    const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
 
-    if (!secId) {
-      docState.sections.push({ id: "sec-" + Date.now(), heading, body });
-      summary = `'${heading}' 문단 추가`;
+    const payload = {
+      no: document.getElementById("itemNoInput").value.trim(),
+      name,
+      category: document.getElementById("itemCategoryInput").value,
+      tier: document.getElementById("itemTierInput").value.trim() || "일반",
+      stats: statsLines,
+      lore: document.getElementById("itemLoreInput").value.trim(),
+      effects: effectLines,
+      source: document.getElementById("itemSourceInput").value.trim(),
+      linkUrl: document.getElementById("itemLinkUrlInput").value.trim()
+    };
+
+    let defaultSummary = "";
+    if (idxStr !== "") {
+      const idx = parseInt(idxStr, 10);
+      docState.items[idx] = payload;
+      defaultSummary = `'${name}' 카드 수정`;
     } else {
-      const sec = docState.sections.find(s => s.id === secId);
-      if (sec) { sec.heading = heading; sec.body = body; }
-      summary = `'${heading}' 문단 수정`;
+      docState.items.push(payload);
+      defaultSummary = `'${name}' 카드 추가`;
     }
 
+    const editor = document.getElementById("itemEditorInput").value;
+    const summary = document.getElementById("itemSummaryInput").value || defaultSummary;
     await persistCurrentDoc(editor, summary);
-    closeModal("sectionEditModal");
+    closeModal("itemModal");
   }
 
-  async function deleteCurrentSection() {
-    const secId = document.getElementById("editingSecId").value;
-    if (!secId) return;
-    if (!confirm("이 문단을 삭제할까요?")) return;
-    const target = docState.sections.find(s => s.id === secId);
-    docState.sections = docState.sections.filter(s => s.id !== secId);
-    await persistCurrentDoc("편집자", `'${target ? target.heading : "문단"}' 삭제`);
-    closeModal("sectionEditModal");
+  async function deleteCurrentItem() {
+    const idxStr = document.getElementById("editItemIndex").value;
+    if (idxStr === "") return;
+    const idx = parseInt(idxStr, 10);
+    const removed = docState.items[idx];
+    if (!removed) return;
+    if (!confirm(`'${removed.name}' 카드를 삭제할까요?`)) return;
+    docState.items.splice(idx, 1);
+    const editor = document.getElementById("itemEditorInput").value || "편집자";
+    closeModal("itemModal");
+    await persistCurrentDoc(editor, `'${removed.name}' 카드 삭제`);
   }
 
   async function openHistoryModal() {
@@ -638,21 +816,28 @@
     if (!found || !found.snapshot) return;
     if (!confirm(`${found.time} 버전으로 되돌릴까요?`)) return;
     docState = JSON.parse(JSON.stringify(found.snapshot));
+    if (!Array.isArray(docState.items)) docState.items = [];
     await persistCurrentDoc("복원", `'${found.time}' 버전으로 되돌림`);
     closeModal("historyModal");
   }
 
   async function initPage() {
     const fallback = {
-      title: slug === "sample_page" ? "새 문서" : slug,
+      title: slug === "sample_page" ? "새 도감 문서" : slug,
       updatedAt: nowStr(),
-      sections: [{ id: "s1", heading: "개요", body: "" }]
+      overviewText: "넘버스 도감과 같은 카드 형태로 정리할 수 있는 사용자 문서입니다. 상단의 <strong>[+ 카드 추가]</strong>를 눌러 항목을 만들어 보세요.",
+      overviewNote: "※ 안내: 검색창과 분류 버튼으로 등록된 카드를 빠르게 찾을 수 있습니다.",
+      items: []
     };
-    docState = await WikiSync.loadDoc(docKey, fallback);
+    const loaded = await WikiSync.loadDoc(docKey, fallback);
+    docState = Object.assign({}, fallback, loaded || {});
+    if (!Array.isArray(docState.items)) docState.items = [];
+
     historyList = await WikiSync.loadRevisions(docKey);
     const idxList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
     renderDocIndexSidebar(idxList);
-    renderPage();
+    applyDocToDom();
+    renderCards();
   }
 
   initPage();
