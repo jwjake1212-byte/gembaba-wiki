@@ -247,7 +247,7 @@
   }
   .wiki-modal-backdrop.open { display: flex; }
   .wiki-modal {
-    width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+    width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto;
     background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-md);
     padding: 20px 22px; color: var(--text-main); box-shadow: 0 12px 32px rgba(0,0,0,0.6);
   }
@@ -256,12 +256,21 @@
   .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
   .form-row { margin-bottom: 12px; }
   .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
+  .form-row .field-hint { display: block; font-size: 11.5px; font-weight: normal; color: var(--text-muted); margin-top: 2px; }
   .form-row input, .form-row textarea, .form-row select {
     width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
     border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
   }
-  .form-row textarea { min-height: 80px; resize: vertical; }
+  .form-row textarea { min-height: 75px; resize: vertical; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1.2fr 2fr 1fr; gap: 10px; }
+  .modal-subbox {
+    border: 1px solid var(--border-box); background: var(--hover-bg);
+    border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px;
+  }
+  .modal-subbox-title { font-size: 13px; font-weight: bold; color: var(--accent-color); margin-bottom: 8px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-title); margin-bottom: 8px; }
+  .checkbox-row input[type="checkbox"] { width: auto; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
   body.light-mode .btn-primary { color: #fff; }
@@ -308,7 +317,7 @@
     .numbers-grid { grid-template-columns: 1fr; }
     .ingame-card { padding: 14px 15px; }
     .card-title { font-size: 17.5px; }
-    .form-grid-2 { grid-template-columns: 1fr; }
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -519,14 +528,15 @@
       <button class="modal-close" onclick="closeModal('itemModal')">✕</button>
     </div>
     <input type="hidden" id="editItemIndex">
+
     <div class="form-grid-2">
       <div class="form-row">
-        <label>번호</label>
-        <input type="text" id="itemNoInput">
+        <label>번호 (선택)</label>
+        <input type="text" id="itemNoInput" placeholder="예: 24, 187, ???">
       </div>
       <div class="form-row">
         <label>아이템 이름 *</label>
-        <input type="text" id="itemNameInput" required>
+        <input type="text" id="itemNameInput" required placeholder="예: 노을 사냥꾼의 장궁">
       </div>
       <div class="form-row">
         <label>부위/슬롯</label>
@@ -540,25 +550,98 @@
       </div>
       <div class="form-row">
         <label>등급</label>
-        <input type="text" id="itemTierInput">
+        <input type="text" id="itemTierInput" placeholder="예: 싱글/더블/트리플/쿼드 넘버스">
+      </div>
+      <div class="form-row">
+        <label>부가 슬롯 / 아이템 레벨 (선택)</label>
+        <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
+      </div>
+      <div class="form-row">
+        <label>별도 아이템 레벨 줄 (선택)</label>
+        <input type="text" id="itemLevelInput" placeholder="예: 아이템 레벨 300">
       </div>
     </div>
-    <div class="form-row">
-      <label>스탯 (줄바꿈으로 여러 줄 입력)</label>
-      <textarea id="itemStatsInput" style="min-height:65px;"></textarea>
+
+    <div class="modal-subbox">
+      <div class="modal-subbox-title">파괴불가 · 전용/경고 · 무기 태그(휘두르기/밀쳐내기 등)</div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="itemIndestructibleInput" checked>
+        <label for="itemIndestructibleInput" style="margin:0; font-weight:600;">등급 옆 '파괴불가' 표시</label>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>별도 파괴불가 문구</label>
+          <input type="text" id="itemIndestructibleLineInput" placeholder="예: 파괴불가 (하급)">
+        </div>
+        <div class="form-row">
+          <label>착용 가능 조건 (회색)</label>
+          <input type="text" id="itemReqInput" placeholder="예: 요정 전용">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>경고 문구 (빨간색)</label>
+        <input type="text" id="itemWarningInput" placeholder="예: 바바리안·인간 전용 · 쓸 수 없음">
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <label>휘두르기 속도 · 밀쳐내기 · 무기 태그 (줄바꿈 또는 &lt;br&gt; 가능)</label>
+        <textarea id="itemWeaponTagsInput" style="min-height:55px;" placeholder="예: 휘두르기 느림 · 길다 · 밀어낸다&#10;양손 무기 · 방패 칸이 잠긴다"></textarea>
+      </div>
     </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>기본 스탯 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="itemStatsInput" style="min-height:65px;" placeholder="예: 무기 공격력 118&#10;물리내성 +25"></textarea>
+      </div>
+      <div class="form-row">
+        <label>추가 스탯 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="itemExtraStatsInput" style="min-height:65px;" placeholder="예: 근력 +25&#10;민첩성 +30"></textarea>
+      </div>
+    </div>
+
     <div class="form-row">
       <label>설명 (Lore)</label>
-      <textarea id="itemLoreInput" style="min-height:65px;"></textarea>
+      <textarea id="itemLoreInput" style="min-height:65px;" placeholder="아이템 배경 설명을 입력하세요."></textarea>
     </div>
+
     <div class="form-row">
-      <label>특수 효과 (줄바꿈으로 여러 줄 입력)</label>
-      <textarea id="itemEffectsInput" style="min-height:70px;"></textarea>
+      <label>특수 효과 / 부가 설명 (줄바꿈으로 여러 줄 입력)</label>
+      <textarea id="itemEffectsInput" style="min-height:70px;" placeholder="예: · 근접 피해 20% 증가&#10;· 밀쳐내기 거리 증가"></textarea>
     </div>
+
+    <div class="modal-subbox">
+      <div class="modal-subbox-title">액티브 스킬 · 부가 주석 · 발동 조건</div>
+      <div class="form-grid-3">
+        <div class="form-row">
+          <label>액티브 이름</label>
+          <input type="text" id="itemActiveNameInput" placeholder="예: (A) 천궁 개방">
+        </div>
+        <div class="form-row">
+          <label>액티브 설명</label>
+          <input type="text" id="itemActiveDescInput" placeholder="예: 10초 동안 이동 속도 15% 증가">
+        </div>
+        <div class="form-row">
+          <label>쿨타임/자원</label>
+          <input type="text" id="itemActiveCoolInput" placeholder="예: (쿨 60초)">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>부가 설명 (subnote)</label>
+          <textarea id="itemSubnoteInput" style="min-height:55px;" placeholder="예: 넘버스의 힘은 도시 밖에서만 깨어난다"></textarea>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>발동 조건 (condition)</label>
+          <textarea id="itemConditionInput" style="min-height:55px;" placeholder="예: 효과는 7층 아이스록 안에서만 나타난다."></textarea>
+        </div>
+      </div>
+    </div>
+
     <div class="form-row">
       <label>획득처</label>
-      <input type="text" id="itemSourceInput">
+      <input type="text" id="itemSourceInput" placeholder="예: 획득처 미상 또는 드랍 위치">
     </div>
+
     <div class="form-grid-2">
       <div class="form-row">
         <label>작성자 닉네임</label>
@@ -566,7 +649,7 @@
       </div>
       <div class="form-row">
         <label>편집 요약</label>
-        <input type="text" id="itemSummaryInput" placeholder="예: 획득처 정보 추가">
+        <input type="text" id="itemSummaryInput" placeholder="예: 무기 태그 및 부가 설명 추가">
       </div>
     </div>
     <div class="modal-actions">
@@ -856,9 +939,22 @@
       document.getElementById("itemNameInput").value = "";
       document.getElementById("itemSlotInput").value = "반지";
       document.getElementById("itemTierInput").value = "쿼드 넘버스";
+      document.getElementById("itemSubSlotInput").value = "";
+      document.getElementById("itemLevelInput").value = "";
+      document.getElementById("itemIndestructibleInput").checked = true;
+      document.getElementById("itemIndestructibleLineInput").value = "";
+      document.getElementById("itemReqInput").value = "";
+      document.getElementById("itemWarningInput").value = "";
+      document.getElementById("itemWeaponTagsInput").value = "";
       document.getElementById("itemStatsInput").value = "";
+      document.getElementById("itemExtraStatsInput").value = "";
       document.getElementById("itemLoreInput").value = "";
       document.getElementById("itemEffectsInput").value = "";
+      document.getElementById("itemActiveNameInput").value = "";
+      document.getElementById("itemActiveDescInput").value = "";
+      document.getElementById("itemActiveCoolInput").value = "";
+      document.getElementById("itemSubnoteInput").value = "";
+      document.getElementById("itemConditionInput").value = "";
       document.getElementById("itemSourceInput").value = "획득처 미상";
       delBtn.style.display = "none";
     } else {
@@ -869,9 +965,23 @@
       document.getElementById("itemNameInput").value = it.name || "";
       document.getElementById("itemSlotInput").value = it.slot || "기타";
       document.getElementById("itemTierInput").value = it.tier || "";
+      document.getElementById("itemSubSlotInput").value = it.subSlot || "";
+      document.getElementById("itemLevelInput").value = it.itemLevel || "";
+      document.getElementById("itemIndestructibleInput").checked = Boolean(it.indestructible);
+      document.getElementById("itemIndestructibleLineInput").value = it.indestructibleLine || "";
+      document.getElementById("itemReqInput").value = it.req || "";
+      document.getElementById("itemWarningInput").value = it.warning || "";
+      document.getElementById("itemWeaponTagsInput").value = (it.weaponTags || "").replace(/<br\s*\/?>/gi, "\n");
       document.getElementById("itemStatsInput").value = (it.stats || []).join("\n");
+      document.getElementById("itemExtraStatsInput").value = (it.extraStats || []).join("\n");
       document.getElementById("itemLoreInput").value = it.lore || "";
       document.getElementById("itemEffectsInput").value = (it.effects || []).join("\n");
+      const act = it.active || it.activeAfterSubnote || {};
+      document.getElementById("itemActiveNameInput").value = act.name || "";
+      document.getElementById("itemActiveDescInput").value = act.desc || "";
+      document.getElementById("itemActiveCoolInput").value = act.cool || "";
+      document.getElementById("itemSubnoteInput").value = (it.subnote || "").replace(/<br\s*\/?>/gi, "\n");
+      document.getElementById("itemConditionInput").value = it.condition || "";
       document.getElementById("itemSourceInput").value = it.source || "";
       delBtn.style.display = "inline-block";
     }
@@ -884,25 +994,52 @@
     const name = document.getElementById("itemNameInput").value.trim();
     if (!name) { alert("아이템 이름을 입력해주세요."); return; }
     const idxStr = document.getElementById("editItemIndex").value;
+    const prevItem = idxStr !== "" ? (numbersData[parseInt(idxStr, 10)] || {}) : {};
+
     const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const extraStatsLines = document.getElementById("itemExtraStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
     const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const weaponTagsRaw = document.getElementById("itemWeaponTagsInput").value.trim().replace(/\n/g, "<br>");
+    const subnoteRaw = document.getElementById("itemSubnoteInput").value.trim().replace(/\n/g, "<br>");
+
+    const actName = document.getElementById("itemActiveNameInput").value.trim();
+    const actDesc = document.getElementById("itemActiveDescInput").value.trim();
+    const actCool = document.getElementById("itemActiveCoolInput").value.trim();
+    const activeObj = (actName || actDesc || actCool) ? { name: actName, desc: actDesc, cool: actCool } : null;
 
     const payload = {
       no: document.getElementById("itemNoInput").value.trim(),
       name,
       slot: document.getElementById("itemSlotInput").value,
+      subSlot: document.getElementById("itemSubSlotInput").value.trim(),
+      itemLevel: document.getElementById("itemLevelInput").value.trim(),
       tier: document.getElementById("itemTierInput").value.trim() || "넘버스",
-      indestructible: true,
+      indestructible: document.getElementById("itemIndestructibleInput").checked,
+      indestructibleLine: document.getElementById("itemIndestructibleLineInput").value.trim(),
+      req: document.getElementById("itemReqInput").value.trim(),
+      warning: document.getElementById("itemWarningInput").value.trim(),
+      weaponTags: weaponTagsRaw,
       stats: statsLines,
+      extraStats: extraStatsLines,
       lore: document.getElementById("itemLoreInput").value.trim(),
       effects: effectLines,
+      subnote: subnoteRaw,
+      condition: document.getElementById("itemConditionInput").value.trim(),
       source: document.getElementById("itemSourceInput").value.trim() || "획득처 미상"
     };
+
+    if (prevItem.activeAfterSubnote && !prevItem.active) {
+      payload.activeAfterSubnote = activeObj;
+      payload.active = null;
+    } else {
+      payload.active = activeObj;
+      if (prevItem.activeAfterSubnote) payload.activeAfterSubnote = null;
+    }
 
     let defaultSummary = "";
     if (idxStr !== "") {
       const idx = parseInt(idxStr, 10);
-      numbersData[idx] = Object.assign({}, numbersData[idx], payload);
+      numbersData[idx] = Object.assign({}, prevItem, payload);
       defaultSummary = `'${name}' 항목 수정`;
     } else {
       numbersData.push(payload);
