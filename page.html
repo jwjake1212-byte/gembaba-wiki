@@ -221,19 +221,21 @@
   .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
   .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
 
+  /* ==================== 판타지 월드맵 시뮬레이터 스타일 ==================== */
   .map-workspace {
     border: 1px solid var(--border-box);
     background: var(--hover-bg);
     border-radius: var(--radius-md);
     padding: 14px;
     margin-bottom: 20px;
+    user-select: none;
   }
   .map-controls-bar {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   .map-mode-btn {
     background: var(--bg-card);
@@ -254,107 +256,149 @@
   }
   body.light-mode .map-mode-btn.active { color: #fff; }
 
-  .map-legend-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 16px;
-    align-items: center;
-    font-size: 12px;
-    color: var(--text-muted);
-    margin-bottom: 10px;
-    padding: 7px 12px;
-    background: var(--bg-card);
-    border: 1px solid var(--border-box);
-    border-radius: var(--radius-sm);
-  }
-  .legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .legend-swatch {
-    display: inline-block;
-    width: 12px;
-    height: 12px;
-    border-radius: 3px;
-    flex-shrink: 0;
-  }
-
-  .map-speed-panel {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 14px;
-    align-items: center;
-    background: var(--bg-card);
-    border: 1px solid var(--border-box);
-    border-radius: var(--radius-sm);
-    padding: 10px 12px;
+  .sim-controls-panel {
+    background: #2f3640;
+    color: #ffffff;
+    padding: 12px 14px;
+    border-radius: 10px;
     margin-bottom: 12px;
+    display: flex;
+    gap: 12px 14px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    border: 1px solid var(--border-box);
+  }
+  .sim-stat-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
     font-size: 13px;
   }
-  .map-speed-panel label {
-    display: inline-flex;
+  .sim-stat-group label {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    color: var(--text-title);
+    gap: 5px;
     font-weight: 600;
   }
-  .map-speed-panel input[type="number"] {
-    width: 68px;
-    background: var(--bg-body);
-    border: 1px solid var(--border-box);
+  .sim-stat-group input[type="number"] {
+    width: 54px;
+    padding: 4px 6px;
     border-radius: 4px;
-    padding: 4px 7px;
-    color: var(--text-main);
+    border: none;
+    font-weight: bold;
+    background: #ffffff;
+    color: #1e272e;
     font-size: 13px;
   }
-  .map-speed-panel input[type="checkbox"] { width: auto; }
+  .sim-stam-box {
+    width: 205px;
+    height: 22px;
+    background: #1a252f;
+    border-radius: 11px;
+    overflow: hidden;
+    border: 2px solid #ecf0f1;
+    position: relative;
+  }
+  #sim-stam-bar {
+    height: 100%;
+    width: 100%;
+    background: #2ecc71;
+    transition: background 0.15s;
+  }
+  #sim-stam-txt {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    top: 1px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #ffffff;
+    text-shadow: 1px 1px 2px black;
+  }
+  .sim-opt-box {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #222831;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: 1px solid #485460;
+    font-size: 12.5px;
+    font-weight: bold;
+  }
+  .sim-opt-box label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .sim-opt-box input[type="checkbox"] {
+    width: auto;
+  }
+  .sim-play-btn {
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: bold;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    color: white;
+    background: #27ae60;
+    min-width: 92px;
+  }
+  .sim-play-btn.paused {
+    background: #e67e22;
+  }
+  .sim-spd-btn {
+    padding: 4px 8px;
+    background: #353b48;
+    color: #dcdde1;
+    border: 1px solid #718093;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 12px;
+    margin-right: 3px;
+  }
+  .sim-spd-btn.active {
+    background: #0984e3;
+    color: white;
+    border-color: #74b9ff;
+  }
 
   .map-canvas-frame {
     position: relative;
     width: 100%;
-    background: #0b0e14;
+    background: #1e272e;
     border: 1.5px solid var(--border-box);
-    border-radius: var(--radius-sm);
+    border-radius: 8px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 360px;
-    user-select: none;
     touch-action: none;
   }
-  #wikiMapCanvas {
+  #simCanvas {
     display: block;
     width: 100%;
     height: auto;
+    background: #dcdde1;
+    border-radius: 6px;
     cursor: crosshair;
   }
 
-  .map-route-summary {
-    margin-top: 12px;
+  .sim-guide-bar {
+    margin-top: 10px;
     background: var(--bg-card);
     border: 1px solid var(--border-box);
     border-left: 4px solid var(--accent-color);
     border-radius: var(--radius-sm);
-    padding: 11px 14px;
-    font-size: 13.5px;
-    line-height: 1.65;
+    padding: 9px 13px;
+    font-size: 13px;
+    color: var(--text-main);
+    line-height: 1.6;
   }
-  .map-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 8px;
-    margin-top: 8px;
-  }
-  .map-stat-chip {
-    background: var(--hover-bg);
-    border: 1px solid var(--border-box);
-    border-radius: 6px;
-    padding: 7px 10px;
-  }
-  .map-stat-chip .k { font-size: 11.5px; color: var(--text-muted); display: block; }
-  .map-stat-chip .v { font-size: 15px; font-weight: 800; color: var(--accent-color); }
 
   .map-pins-list {
     display: flex;
@@ -546,71 +590,64 @@
 
     <div id="sectionsContainer"></div>
 
-    <!-- 도형 2D 지도 문서 전용 섹션 -->
+    <!-- ==================== 판타지 월드맵 시뮬레이터 섹션 ==================== -->
     <div id="mapSectionWrapper" style="display:none;">
       <h2 id="s-map">
-        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-map" id="mapSectionNumLink" class="toc-num-link">2.</a> <span id="mapSectionHeadingText">탐색 지도 및 경로 계산기</span></span>
+        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-map" id="mapSectionNumLink" class="toc-num-link">2.</a> <span id="mapSectionHeadingText">판타지 월드맵 시뮬레이터</span></span>
         <span class="sec-actions edit-only">
-          <label class="edit-link" style="cursor:pointer;">
-            [📷 고화질 원본 사진 첨부]
-            <input type="file" id="mapImageUploadInput" accept="image/*" style="display:none;" onchange="handleMapImageUpload(event)">
-          </label>
-          <span class="edit-link" onclick="saveMapDataNow()">[💾 지도 저장]</span>
+          <span class="edit-link" onclick="saveMapDataNow()">[💾 설정·지명 저장]</span>
         </span>
       </h2>
 
       <div class="map-workspace">
         <div class="map-controls-bar">
-          <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색 (좌클릭: 출발 / 드래그: 목적지)</button>
-          <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 이름 적기 (클릭해서 라벨 추가)</button>
-          <button type="button" class="map-mode-btn" id="mapStyleToggleBtn" onclick="toggleSimplifiedMapStyle()">🎨 위키 도형 지도: ON</button>
-          <button type="button" class="map-mode-btn" id="mapClearRouteBtn" onclick="clearMapRoute()">🔄 경로 초기화</button>
-          <label class="map-mode-btn" style="cursor:pointer;">
-            📷 사진 첨부/변경
-            <input type="file" accept="image/*" style="display:none;" onchange="handleMapImageUpload(event)">
-          </label>
+          <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 시뮬레이터 조작 모드</button>
+          <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 핀 추가 모드 (클릭)</button>
+          <button type="button" class="map-mode-btn" onclick="resetSimRoute()">🔄 이동·웨이포인트 초기화</button>
         </div>
 
-        <div class="map-legend-bar">
-          <span class="legend-item"><span class="legend-swatch" style="background:#3b82f6;"></span><strong>파란 절벽:</strong> 이동 불가 (경로 우회)</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#a855f7;"></span><strong>보라 낮은 절벽:</strong> 이동속도 저하 없음</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#18181b; border:1px solid #71717a;"></span><strong>칠흑의 강어귀 검은 강:</strong> 이동속도 0.6배</span>
-          <span class="legend-item"><span class="legend-swatch" style="background:#94a3b8;"></span><strong>강철 언덕:</strong> 상단 우측 도형 구역</span>
+        <div class="sim-controls-panel">
+          <div class="sim-stat-group">
+            <label>지구력: <input type="number" id="sim-end" value="0" min="0"></label>
+            <small style="color:#bdc3c7;">최대 스태미나: <span id="sim-max-s">88</span></small>
+          </div>
+          <div class="sim-stat-group">
+            <label>기력: <input type="number" id="sim-eng" value="0" min="0"></label>
+            <small style="color:#bdc3c7;">초당 회복: <span id="sim-reg-r">30.00</span></small>
+          </div>
+          <div class="sim-stat-group">
+            <label>민첩성: <input type="number" id="sim-agi" value="0" min="0"></label>
+            <small style="color:#bdc3c7;">이속 보너스: +<span id="sim-agi-b">0.00</span>%</small>
+          </div>
+          <div class="sim-stat-group">
+            <div class="sim-stam-box">
+              <div id="sim-stam-bar"></div>
+              <div id="sim-stam-txt">88 / 88</div>
+            </div>
+            <small id="sim-stat-txt" style="text-align:center; color:#f1c40f;">상태: 대기 중</small>
+          </div>
+          <div class="sim-opt-box">
+            <label><input type="checkbox" id="sim-auto-run" checked> 🔄 자동 달리기 사이클</label>
+            <label style="color:#a29bfe;"><input type="checkbox" id="sim-boots"> 👢 룩베르타 장화 (상시 1.8x)</label>
+          </div>
+          <button type="button" id="sim-play-btn" class="sim-play-btn" onclick="toggleSimPause()">⏸ 일시정지</button>
+          <div class="sim-stat-group">
+            <small style="color:#bdc3c7;">⏩ 배속</small>
+            <div>
+              <button type="button" class="sim-spd-btn active" onclick="setSimSpd(1,this)">1x</button>
+              <button type="button" class="sim-spd-btn" onclick="setSimSpd(5,this)">5x</button>
+              <button type="button" class="sim-spd-btn" onclick="setSimSpd(10,this)">10x</button>
+              <button type="button" class="sim-spd-btn" onclick="setSimSpd(30,this)">30x</button>
+            </div>
+          </div>
         </div>
 
-        <div class="map-speed-panel">
-          <label title="기본 이동속도 (m/s)">
-            🚶 기본 이속:
-            <input type="number" id="mapBaseSpeedInput" value="5.0" min="0.5" max="100" step="0.5" oninput="recalculateMapRoute()"> m/s
-          </label>
-          <label title="민첩성 1당 기본 이동속도 100%에서 +0.012% 증가">
-            🍃 민첩성:
-            <input type="number" id="mapAgilityInput" value="0" min="0" max="5000" step="1" oninput="recalculateMapRoute()">
-          </label>
-          <label title="지구력 0 = 기본 최대 스테미나 88, 1 오를 때마다 +4 증가 (최대 스테미나에만 영향)">
-            🛡️ 지구력:
-            <input type="number" id="mapEnduranceInput" value="0" min="0" max="5000" step="1" oninput="recalculateMapRoute()">
-          </label>
-          <label title="기력: 스테미나 회복 속도에만 영향">
-            🔋 기력:
-            <input type="number" id="mapStaminaStatInput" value="6" min="0" max="500" step="1" oninput="recalculateMapRoute()">
-          </label>
-          <label>
-            📏 격자(1칸):
-            <input type="number" id="mapMetersPerCellInput" value="5" min="1" max="200" step="1" oninput="recalculateMapRoute()"> m
-          </label>
-          <label title="1.8배속 달리기(초당 스테미나 10 소모) 후, 달리기를 멈추고 1초 경과 시 스테미나 회복">
-            <input type="checkbox" id="mapSprintToggleInput" checked onchange="recalculateMapRoute()">
-            🏃 달리기 적용 (1.8배속 · 초당 10 소모 · 1초 후 회복)
-          </label>
+        <div class="map-canvas-frame">
+          <canvas id="simCanvas" width="900" height="600"></canvas>
         </div>
 
-        <div class="map-canvas-frame" id="mapCanvasFrame">
-          <canvas id="wikiMapCanvas"></canvas>
-        </div>
-
-        <div class="map-route-summary" id="mapRouteSummary">
-          <strong>안내:</strong> 지도 위를 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 위치 클릭)하면 파란색 절벽을 피해 최적 루트와 예상 시간이 계산됩니다.
+        <div class="sim-guide-bar">
+          🖱️ 빈 땅을 <b>좌클릭(출발지) 후 드래그(목적지)</b>하고 떼면 자동 이동 | 🌊 <b>강어귀:</b> 0.5x (섬 정상) | ⛰️ <b>강철 언덕:</b> 0.9x | 🔍 <b>Alt + 좌클릭</b> 웨이포인트 설정 | ⌨️ <b>Space</b> 일시정지
         </div>
 
         <div class="map-pins-list" id="mapPinsList"></div>
@@ -668,24 +705,24 @@
 <div class="wiki-modal-backdrop" id="mapLabelModal">
   <div class="wiki-modal" style="max-width:460px;">
     <div class="modal-head">
-      <h3>🏷️ 지명 이름 적기</h3>
+      <h3>🏷️ 지명 핀 추가 / 수정</h3>
       <button class="modal-close" onclick="closeModal('mapLabelModal')">✕</button>
     </div>
-    <div class="helper-tip">지도 속 지역이나 건물 이름을 입력하면 해당 위치에 라벨이 표시됩니다.</div>
+    <div class="helper-tip">시뮬레이터 지도 위 특정 위치에 사용자 지정 지명 핀을 표시합니다.</div>
     <input type="hidden" id="mapLabelNormX">
     <input type="hidden" id="mapLabelNormY">
     <input type="hidden" id="mapLabelEditIndex">
     <div class="form-row">
       <label>지역 / 지명 이름 *</label>
-      <input type="text" id="mapLabelTextInput" placeholder="예: 마녀의 숲, 오크 군락지, 탑" onkeydown="if(event.key==='Enter') saveMapLabelPin()">
+      <input type="text" id="mapLabelTextInput" placeholder="예: 숨겨진 상자, 보스 스폰 지점" onkeydown="if(event.key==='Enter') saveMapLabelPin()">
     </div>
     <div class="form-row">
       <label>라벨 색상</label>
       <select id="mapLabelColorInput">
-        <option value="#f2c265">황금색 (주요 지역)</option>
-        <option value="#67c5cc">청록색 (거점/포탈)</option>
-        <option value="#ff7b7b">붉은색 (위험/보스)</option>
-        <option value="#ffffff">흰색 (일반 지명)</option>
+        <option value="#f1c40f">황금색 (주요 지점)</option>
+        <option value="#00cec9">청록색 (거점/포탈)</option>
+        <option value="#ff7675">붉은색 (위험/보스)</option>
+        <option value="#ffffff">흰색 (일반 메모)</option>
       </select>
     </div>
     <div class="modal-actions">
@@ -726,38 +763,37 @@
     <div class="form-grid-2">
       <div class="form-row">
         <label>1. 새 문서 제목 *</label>
-        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/3층 지도">
+        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/월드맵">
       </div>
       <div class="form-row">
         <label>2. 문서 종류</label>
         <select id="newPageDocTypeInput" onchange="toggleCatalogCreateFields()">
           <option value="catalog">도감 (카드 목록 + 검색/분류)</option>
-          <option value="map">지도 문서 (도형 2D 지도 + 절벽 우회 + 경로 계산)</option>
+          <option value="map">지도 문서 (판타지 월드맵 시뮬레이터)</option>
           <option value="guide">설명 문서 (문단 중심)</option>
         </select>
       </div>
     </div>
 
     <div class="modal-subbox" id="newDocMapConfigBox" style="display:none;">
-      <div class="modal-subbox-title">지도 구도 및 기본 스탯 설정</div>
-      <div class="form-row">
-        <label>고화질 지도 사진 첨부 (선택)</label>
-        <input type="file" id="newPageMapFileInput" accept="image/*" onchange="handleNewDocMapFile(event)">
-        <div id="newPageMapFileStatus" style="font-size:12px; color:var(--text-muted); margin-top:4px;">기본으로 도형 형식 2D 지도가 준비됩니다.</div>
-      </div>
+      <div class="modal-subbox-title">판타지 월드맵 시뮬레이터 기본 스탯 설정</div>
       <div class="form-grid-3">
         <div class="form-row" style="margin-bottom:0;">
-          <label>기본 이동속도 (m/s)</label>
-          <input type="number" id="newPageMapBaseSpeedInput" value="5.0" step="0.5" min="0.5">
+          <label>기본 지구력</label>
+          <input type="number" id="newPageMapEndInput" value="0" min="0">
         </div>
         <div class="form-row" style="margin-bottom:0;">
-          <label>1칸당 거리 (m)</label>
-          <input type="number" id="newPageMapMetersCellInput" value="5" step="1" min="1">
+          <label>기본 기력</label>
+          <input type="number" id="newPageMapEngInput" value="0" min="0">
         </div>
         <div class="form-row" style="margin-bottom:0;">
-          <label>추가 지명 목록 (쉼표 구분)</label>
-          <input type="text" id="newPageMapInitialLabelsInput" placeholder="예: 출발 거점, 채집터">
+          <label>기본 민첩성</label>
+          <input type="number" id="newPageMapAgiInput" value="0" min="0">
         </div>
+      </div>
+      <div class="form-row" style="margin-top:10px; margin-bottom:0;">
+        <label>추가 지명 핀 목록 (선택 · 쉼표 구분)</label>
+        <input type="text" id="newPageMapInitialLabelsInput" placeholder="예: 출발 거점, 채집터">
       </div>
     </div>
 
@@ -1119,18 +1155,6 @@
     guide: { label: "설명 문서", defaultHeading: "개요", hasCatalog: false, hasMap: false }
   };
 
-  /* 도형 형식 2D 지도 지명 핀 (탑은 중앙 0.455에서 살짝 오른쪽 0.485에 배치) */
-  const DEFAULT_MAP_PINS = [
-    { name: "녹빛 꼬리 습지", nx: 0.46, ny: 0.17, color: "#a3e635" },
-    { name: "강철 언덕", nx: 0.75, ny: 0.25, color: "#cbd5e1" },
-    { name: "황혼의 비탈길", nx: 0.21, ny: 0.48, color: "#fb923c" },
-    { name: "마녀의 숲", nx: 0.42, ny: 0.57, color: "#e879f9" },
-    { name: "탑", nx: 0.485, ny: 0.51, color: "#f2c265" },
-    { name: "오크 군락지", nx: 0.77, ny: 0.50, color: "#4ade80" },
-    { name: "석상", nx: 0.69, ny: 0.62, color: "#67c5cc" },
-    { name: "칠흑의 강어귀", nx: 0.53, ny: 0.82, color: "#a8a29e" }
-  ];
-
   function toggleEditMode(forceState) {
     const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
     document.body.classList.toggle("edit-mode", next);
@@ -1221,24 +1245,7 @@
   let currentCategory = "전체";
   let popup = null;
   let hideTimer = null;
-
-  /* 도형 2D 지도 & 파란 절벽 회피 A* 상태 변수 */
-  const MAP_LOGICAL_W = 1720;
-  const MAP_LOGICAL_H = 1040;
-  const MAP_CELL_SIZE = 10;
-  let newDocMapDataUrl = "";
   let mapInteractionMode = "navigate";
-  let mapUseSimplified = true;
-  let mapImgObj = null;
-  let mapCostGrid = null;
-  let mapGridCols = 0;
-  let mapGridRows = 0;
-  let mapPlayerPos = null;
-  let mapDestPos = null;
-  let mapRoutePath = [];
-  let mapPointerDown = false;
-  let mapDragStartPx = null;
-  let mapIsDragging = false;
 
   function nowStr() {
     const d = new Date();
@@ -1310,58 +1317,6 @@
     if (mapBox) mapBox.style.display = isMap ? "block" : "none";
     if (headingInput && (!headingInput.value.trim() || headingInput.value === "개요" || headingInput.value === "지역 개요")) {
       headingInput.value = isMap ? "지역 개요" : "개요";
-    }
-  }
-
-  function compressImageFileToDataUrl(file, maxDim = 1600, quality = 0.88) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        const img = new Image();
-        img.onload = function() {
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) {
-              h = Math.round(h * (maxDim / w));
-              w = maxDim;
-            } else {
-              w = Math.round(w * (maxDim / h));
-              h = maxDim;
-            }
-          }
-          const c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          const ctx = c.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(c.toDataURL("image/jpeg", quality));
-        };
-        img.onerror = reject;
-        img.src = ev.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleNewDocMapFile(e) {
-    const file = e.target.files && e.target.files[0];
-    const statusEl = document.getElementById("newPageMapFileStatus");
-    if (!file) {
-      newDocMapDataUrl = "";
-      if (statusEl) statusEl.textContent = "기본으로 도형 형식 2D 지도가 준비됩니다.";
-      return;
-    }
-    if (statusEl) statusEl.textContent = "고화질 이미지 불러오는 중...";
-    try {
-      newDocMapDataUrl = await compressImageFileToDataUrl(file, 1600, 0.88);
-      if (statusEl) statusEl.textContent = `✓ '${file.name}' 고화질 준비 완료`;
-    } catch (err) {
-      newDocMapDataUrl = "";
-      if (statusEl) statusEl.textContent = "이미지 처리에 실패했습니다.";
     }
   }
 
@@ -1614,7 +1569,6 @@
   }
 
   function openCreateDocModal() {
-    newDocMapDataUrl = "";
     document.getElementById("newPageTitleInput").value = "";
     document.getElementById("newPageDocTypeInput").value = "catalog";
     document.getElementById("newPageCardSectionTitleInput").value = "도감 카드";
@@ -1630,12 +1584,9 @@
     document.getElementById("newFirstItemLoreInput").value = "";
     document.getElementById("newFirstItemEffectsInput").value = "";
     document.getElementById("newPageEditorInput").value = "";
-    const mapFileInput = document.getElementById("newPageMapFileInput");
-    if (mapFileInput) mapFileInput.value = "";
-    const mapFileStatus = document.getElementById("newPageMapFileStatus");
-    if (mapFileStatus) mapFileStatus.textContent = "기본으로 도형 형식 2D 지도가 준비됩니다.";
-    document.getElementById("newPageMapBaseSpeedInput").value = "5.0";
-    document.getElementById("newPageMapMetersCellInput").value = "5";
+    document.getElementById("newPageMapEndInput").value = "0";
+    document.getElementById("newPageMapEngInput").value = "0";
+    document.getElementById("newPageMapAgiInput").value = "0";
     document.getElementById("newPageMapInitialLabelsInput").value = "";
     toggleCatalogCreateFields();
     openModal("createDocModal");
@@ -1707,28 +1658,23 @@
 
     let mapData = null;
     if (docType === "map") {
-      const baseSpd = parseFloat(document.getElementById("newPageMapBaseSpeedInput").value) || 5.0;
-      const metersCell = parseFloat(document.getElementById("newPageMapMetersCellInput").value) || 5;
+      const initEnd = Math.max(0, parseInt(document.getElementById("newPageMapEndInput").value, 10) || 0);
+      const initEng = Math.max(0, parseInt(document.getElementById("newPageMapEngInput").value, 10) || 0);
+      const initAgi = Math.max(0, parseInt(document.getElementById("newPageMapAgiInput").value, 10) || 0);
       const extraLabels = (document.getElementById("newPageMapInitialLabelsInput").value || "")
         .split(",").map(s => s.trim()).filter(Boolean);
-      const pins = DEFAULT_MAP_PINS.map(p => Object.assign({}, p));
-      extraLabels.forEach((lbl, idx) => {
-        pins.push({
-          name: lbl,
-          nx: Math.min(0.88, 0.25 + idx * 0.18),
-          ny: 0.35 + (idx % 2) * 0.2,
-          color: "#38bdf8"
-        });
-      });
+      const pins = extraLabels.map((lbl, idx) => ({
+        name: lbl,
+        nx: Math.min(0.88, 0.25 + idx * 0.15),
+        ny: 0.35 + (idx % 2) * 0.2,
+        color: "#f1c40f"
+      }));
       mapData = {
-        imageDataUrl: newDocMapDataUrl || "",
-        baseSpeed: baseSpd,
-        agility: 0,
-        endurance: 0,
-        staminaStat: 6,
-        metersPerCell: metersCell,
-        useSprint: true,
-        simplified: true,
+        end: initEnd,
+        eng: initEng,
+        agi: initAgi,
+        autoRun: true,
+        boots: false,
         pins
       };
     }
@@ -1821,25 +1767,54 @@
     }
   }
 
-  /* ==================== 도형 2D 지도 전용 로직 ==================== */
+  /* ==================== 판타지 월드맵 시뮬레이터 로직 ==================== */
+  const SIM_TS = 20, SIM_MPP = 7.5, SIM_COLS = 45, SIM_ROWS = 30;
+  const simIsWall = (col, row) => {
+    if (row <= 0 || row >= SIM_ROWS - 1 || col <= 0 || col >= SIM_COLS - 1) return true;
+    if (row >= 1 && row <= 12 && col >= 29 && col <= 31) return true;
+    if (row >= 11 && row <= 12 && col >= 29 && col <= 39) return true;
+    return false;
+  };
+  const simRegions = [
+    { name: "갈대숲", x: 440, y: 295, r: 122, bg: "rgba(255,234,167,0.45)", bd: "#f1c40f", cir: true, ly: -102 },
+    { name: "마녀의 숲", x: 440, y: 295, r: 82, bg: "rgba(142,68,173,0.35)", bd: "#8e44ad", cir: true, ly: 0 },
+    { name: "녹빛꼬리 습지", x: 300, y: 90, w: 550, h: 130, bg: "rgba(39,174,96,0.32)", bd: "#27ae60" },
+    { name: "황혼의 비탈길", x: 130, y: 372, w: 210, h: 410, bg: "rgba(230,126,34,0.32)", bd: "#e67e22" },
+    { name: "칠흑의 강어귀", x: 515, y: 522, w: 520, h: 110, bg: "rgba(41,128,185,0.38)", bd: "#2980b9", riv: true },
+    { name: "오크 군락지", x: 775, y: 365, w: 200, h: 210, bg: "rgba(192,57,43,0.32)", bd: "#c0392b" },
+    { name: "강철 언덕", x: 755, y: 120, w: 235, h: 190, bg: "rgba(127,140,141,0.4)", bd: "#7f8c8d" }
+  ];
+  const simIslands = [];
+  (function initSimIslands() {
+    let seed = 777;
+    for (let i = 0; i < 300; i++) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const rx = 262 + (seed / 233280) * 506;
+      seed = (seed * 9301 + 49297) % 233280;
+      const ry = 472 + (seed / 233280) * 100;
+      simIslands.push({ x: rx, y: ry });
+    }
+  })();
+
+  let simSpd = 1, simAutoRun = true, simBoots = false, simPaused = false;
+  let simPlayer = { x: 440, y: 295, path: [], vis: [], dest: null, wps: [], run: false };
+  let simEnd = 0, simEng = 0, simAgi = 0, simMaxS = 88, simCurS = 88, simDelay = 0, simExh = false;
+  let simShiftDown = false, simDrag = null, simDragWpIdx = -1, simHov = null, simLastMx = -1, simLastMy = -1;
+  let simLoopStarted = false, simLastTime = performance.now();
+
+  const simInWater = (x, y) => {
+    if (x < 255 || x > 775 || y < 467 || y > 577) return false;
+    return !simIslands.some(isl => Math.hypot(x - isl.x, y - isl.y) <= 5.0);
+  };
+  const simInSteelHill = (x, y) => (x >= 637 && x <= 873 && y >= 30 && y <= 210);
+  const simGetTerrainMult = (x, y) => simInWater(x, y) ? 0.5 : (simInSteelHill(x, y) ? 0.9 : 1.0);
+  const simWalkOk = (x, y) => !simIsWall(Math.floor(x / SIM_TS), Math.floor(y / SIM_TS));
+
   function ensureMapData() {
     if (!docState.mapData || typeof docState.mapData !== "object") {
-      docState.mapData = {
-        imageDataUrl: "",
-        baseSpeed: 5.0,
-        agility: 0,
-        endurance: 0,
-        staminaStat: 6,
-        metersPerCell: 5,
-        useSprint: true,
-        simplified: true,
-        pins: DEFAULT_MAP_PINS.map(p => Object.assign({}, p))
-      };
+      docState.mapData = { end: 0, eng: 0, agi: 0, autoRun: true, boots: false, pins: [] };
     }
-    if (!Array.isArray(docState.mapData.pins)) docState.mapData.pins = DEFAULT_MAP_PINS.map(p => Object.assign({}, p));
-    if (typeof docState.mapData.agility !== "number") docState.mapData.agility = 0;
-    if (typeof docState.mapData.endurance !== "number") docState.mapData.endurance = 0;
-    if (typeof docState.mapData.staminaStat !== "number") docState.mapData.staminaStat = 6;
+    if (!Array.isArray(docState.mapData.pins)) docState.mapData.pins = [];
     return docState.mapData;
   }
 
@@ -1851,367 +1826,148 @@
     if (lblBtn) lblBtn.classList.toggle("active", mode === "label");
   }
 
-  function toggleSimplifiedMapStyle() {
-    const md = ensureMapData();
-    mapUseSimplified = !mapUseSimplified;
-    md.simplified = mapUseSimplified;
-    const btn = document.getElementById("mapStyleToggleBtn");
-    if (btn) btn.textContent = `🎨 위키 도형 지도: ${mapUseSimplified ? "ON" : "OFF"}`;
-    drawWikiMapCanvas();
+  function resetSimRoute() {
+    simPlayer.path = [];
+    simPlayer.vis = [];
+    simPlayer.dest = null;
+    simPlayer.wps = [];
+    simHov = null;
+    simCurS = simMaxS;
+    simDelay = 0;
+    simExh = false;
   }
 
-  function clearMapRoute() {
-    mapPlayerPos = null;
-    mapDestPos = null;
-    mapRoutePath = [];
-    updateMapRouteSummary();
-    drawWikiMapCanvas();
-  }
-
-  async function handleMapImageUpload(e) {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    try {
-      const dataUrl = await compressImageFileToDataUrl(file, 1600, 0.88);
-      const md = ensureMapData();
-      md.imageDataUrl = dataUrl;
-      clearMapRoute();
-      await loadMapImageAndBuildGrid();
-      await persistCurrentDoc("편집자", "고화질 참고 지도 이미지 첨부");
-    } catch (err) {
-      alert("지도 이미지를 불러오지 못했습니다.");
+  function toggleSimPause(f = null) {
+    simPaused = f !== null ? f : !simPaused;
+    const b = document.getElementById("sim-play-btn");
+    if (b) {
+      b.innerText = simPaused ? "▶ 출발" : "⏸ 일시정지";
+      b.classList.toggle("paused", simPaused);
     }
   }
 
-  async function saveMapDataNow() {
-    const md = ensureMapData();
-    md.baseSpeed = parseFloat(document.getElementById("mapBaseSpeedInput").value) || 5.0;
-    md.agility = parseFloat(document.getElementById("mapAgilityInput").value) || 0;
-    md.endurance = parseFloat(document.getElementById("mapEnduranceInput").value) || 0;
-    md.staminaStat = parseFloat(document.getElementById("mapStaminaStatInput").value) || 0;
-    md.metersPerCell = parseFloat(document.getElementById("mapMetersPerCellInput").value) || 5;
-    md.useSprint = Boolean(document.getElementById("mapSprintToggleInput").checked);
-    await persistCurrentDoc("편집자", "지도 지명 및 스탯 설정 저장");
-    alert("지도 설정과 지명 라벨이 저장되었습니다.");
+  function setSimSpd(s, b) {
+    simSpd = s;
+    document.querySelectorAll(".sim-spd-btn").forEach(x => x.classList.remove("active"));
+    if (b) b.classList.add("active");
   }
 
-  /* 도형 형식 외곽 사각형 */
-  function traceOuterBoundaryPath(ctx, w, h) {
-    ctx.beginPath();
-    ctx.roundRect(w * 0.14, h * 0.06, w * 0.74, h * 0.88, 20);
-    ctx.closePath();
+  function updateSimStats() {
+    const endEl = document.getElementById("sim-end");
+    const engEl = document.getElementById("sim-eng");
+    const agiEl = document.getElementById("sim-agi");
+    if (!endEl || !engEl || !agiEl) return;
+    simEnd = Math.max(0, +endEl.value || 0);
+    simEng = Math.max(0, +engEl.value || 0);
+    simAgi = Math.max(0, +agiEl.value || 0);
+    simMaxS = 88 + simEnd * 4;
+    if (simCurS > simMaxS) simCurS = simMaxS;
+    document.getElementById("sim-max-s").innerText = simMaxS;
+    document.getElementById("sim-reg-r").innerText = (30 * (1 + simEng * 0.02)).toFixed(2);
+    document.getElementById("sim-agi-b").innerText = (simAgi * 0.04).toFixed(2);
   }
 
-  /* 칠흑의 강어귀 검은색 강 도형 (이동속도 0.6배) */
-  function traceDarkRiverPath(ctx, w, h) {
-    ctx.beginPath();
-    ctx.roundRect(w * 0.28, h * 0.72, w * 0.56, h * 0.18, 12);
-    ctx.closePath();
-  }
-
-  /* 파란색 절벽 도형 (이동 불가 · 경로 탐색 시 우회) */
-  function traceBlueCliffPath(ctx, w, h) {
-    ctx.beginPath();
-    ctx.moveTo(w * 0.625, h * 0.14);
-    ctx.lineTo(w * 0.635, h * 0.375);
-    ctx.lineTo(w * 0.785, h * 0.375);
-  }
-
-  /* 황혼 비탈길 보라색 낮은 절벽 도형 (이동속도 저하 없음) */
-  function traceLowPurpleCliffLines(ctx, w, h) {
-    ctx.save();
-    ctx.strokeStyle = "#a855f7";
-    ctx.lineWidth = 3.5;
-    for (let i = 0; i < 4; i++) {
-      const x = w * (0.17 + i * 0.032);
-      ctx.beginPath();
-      ctx.moveTo(x, h * 0.30);
-      ctx.lineTo(x, h * 0.82);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  /* 통행 비용 그리드 생성: 파란 절벽 = 통행 불가(0), 검은 강 = 0.6배속, 그 외(보라 낮은 절벽 포함) = 1.0배속 */
-  function buildWalkGridForCanvas(w, h) {
-    mapGridCols = Math.max(20, Math.floor(w / MAP_CELL_SIZE));
-    mapGridRows = Math.max(20, Math.floor(h / MAP_CELL_SIZE));
-    mapCostGrid = Array.from({ length: mapGridRows }, () => new Float32Array(mapGridCols).fill(1.0));
-
-    const off = document.createElement("canvas");
-    off.width = mapGridCols;
-    off.height = mapGridRows;
-    const ctx = off.getContext("2d");
-
-    ctx.clearRect(0, 0, mapGridCols, mapGridRows);
-    traceDarkRiverPath(ctx, mapGridCols, mapGridRows);
-    ctx.fillStyle = "#ff0000";
-    ctx.fill();
-    const riverData = ctx.getImageData(0, 0, mapGridCols, mapGridRows).data;
-
-    ctx.clearRect(0, 0, mapGridCols, mapGridRows);
-    traceBlueCliffPath(ctx, mapGridCols, mapGridRows);
-    ctx.strokeStyle = "#0000ff";
-    ctx.lineWidth = 2.8;
-    ctx.lineCap = "round";
-    ctx.stroke();
-    const cliffData = ctx.getImageData(0, 0, mapGridCols, mapGridRows).data;
-
-    for (let r = 0; r < mapGridRows; r++) {
-      for (let c = 0; c < mapGridCols; c++) {
-        const idx = (r * mapGridCols + c) * 4;
-        if (cliffData[idx + 3] > 60) {
-          mapCostGrid[r][c] = 0;
-        } else if (riverData[idx + 3] > 60) {
-          mapCostGrid[r][c] = 1 / 0.6;
-        } else {
-          mapCostGrid[r][c] = 1.0;
-        }
-      }
-    }
-  }
-
-  function findNearestWalkableCell(col, row) {
-    col = Math.max(0, Math.min(mapGridCols - 1, col));
-    row = Math.max(0, Math.min(mapGridRows - 1, row));
-    if (!mapCostGrid || mapCostGrid[row][col] > 0) return { col, row };
-    for (let rad = 1; rad <= 12; rad++) {
-      for (let dr = -rad; dr <= rad; dr++) {
-        for (let dc = -rad; dc <= rad; dc++) {
-          const nr = row + dr;
-          const nc = col + dc;
-          if (nr >= 0 && nr < mapGridRows && nc >= 0 && nc < mapGridCols && mapCostGrid[nr][nc] > 0) {
-            return { col: nc, row: nr };
-          }
-        }
-      }
-    }
-    return { col, row };
-  }
-
-  /* 가중치 기반 A* 최적 루트 탐색 (파란 절벽 회피 + 검은 강 0.6배 비용 반영) */
-  function computeOptimalAStarPath(startNorm, endNorm) {
-    if (!mapGridCols || !mapGridRows || !mapCostGrid) {
-      return [startNorm, endNorm];
-    }
-    const start = findNearestWalkableCell(Math.floor(startNorm.nx * mapGridCols), Math.floor(startNorm.ny * mapGridRows));
-    const goal = findNearestWalkableCell(Math.floor(endNorm.nx * mapGridCols), Math.floor(endNorm.ny * mapGridRows));
-    if (start.col === goal.col && start.row === goal.row) return [startNorm, endNorm];
-
-    const total = mapGridCols * mapGridRows;
-    const gScore = new Float32Array(total).fill(Infinity);
-    const fScore = new Float32Array(total).fill(Infinity);
-    const cameFrom = new Int32Array(total).fill(-1);
-    const closed = new Uint8Array(total);
-
-    const startIdx = start.row * mapGridCols + start.col;
-    const goalIdx = goal.row * mapGridCols + goal.col;
-    gScore[startIdx] = 0;
-    fScore[startIdx] = Math.hypot(goal.col - start.col, goal.row - start.row);
-
-    const open = [startIdx];
+  function simFindPath(sx, sy, ex, ey) {
+    const sc = Math.floor(sx / SIM_TS), sr = Math.floor(sy / SIM_TS);
+    const ec = Math.floor(ex / SIM_TS), er = Math.floor(ey / SIM_TS);
+    if (simIsWall(ec, er)) return [];
+    if (sc === ec && sr === er) return [{ x: ex, y: ey }];
+    let open = [{ c: sc, r: sr, g: 0, f: 0, par: null }], closed = new Set();
     const dirs = [
-      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
-      [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]
+      { dc: 0, dr: -1, d: 1 }, { dc: 0, dr: 1, d: 1 }, { dc: -1, dr: 0, d: 1 }, { dc: 1, dr: 0, d: 1 },
+      { dc: -1, dr: -1, d: 1.414 }, { dc: 1, dr: -1, d: 1.414 }, { dc: -1, dr: 1, d: 1.414 }, { dc: 1, dr: 1, d: 1.414 }
     ];
-
-    let iterations = 0;
-    while (open.length > 0 && iterations++ < total * 4) {
-      let bestPos = 0;
-      for (let i = 1; i < open.length; i++) {
-        if (fScore[open[i]] < fScore[open[bestPos]]) bestPos = i;
-      }
-      const current = open[bestPos];
-      if (current === goalIdx) {
-        const rawPath = [];
-        let curr = current;
-        while (curr !== -1) {
-          const r = Math.floor(curr / mapGridCols);
-          const c = curr % mapGridCols;
-          rawPath.push({
-            nx: (c + 0.5) / mapGridCols,
-            ny: (r + 0.5) / mapGridRows,
-            speedFactor: 1 / (mapCostGrid[r][c] || 1)
-          });
-          curr = cameFrom[curr];
+    while (open.length) {
+      open.sort((a, b) => a.f - b.f);
+      let cur = open.shift();
+      if (cur.c === ec && cur.r === er) {
+        let res = [];
+        while (cur.par) {
+          res.push({ x: cur.c * SIM_TS + 10, y: cur.r * SIM_TS + 10 });
+          cur = cur.par;
         }
-        rawPath.reverse();
-        rawPath[0].nx = startNorm.nx;
-        rawPath[0].ny = startNorm.ny;
-        rawPath[rawPath.length - 1].nx = endNorm.nx;
-        rawPath[rawPath.length - 1].ny = endNorm.ny;
-        return rawPath;
+        res.reverse();
+        if (res.length) {
+          res.pop();
+          res.push({ x: ex, y: ey });
+        }
+        return res;
       }
-
-      open.splice(bestPos, 1);
-      closed[current] = 1;
-      const cr = Math.floor(current / mapGridCols);
-      const cc = current % mapGridCols;
-
-      for (const [dc, dr, stepDist] of dirs) {
-        const nc = cc + dc;
-        const nr = cr + dr;
-        if (nc < 0 || nc >= mapGridCols || nr < 0 || nr >= mapGridRows) continue;
-        const cellCost = mapCostGrid[nr][nc];
-        if (cellCost <= 0) continue;
-        if (dc !== 0 && dr !== 0 && (mapCostGrid[cr][nc] <= 0 || mapCostGrid[nr][cc] <= 0)) continue;
-        const nIdx = nr * mapGridCols + nc;
-        if (closed[nIdx]) continue;
-        const tentativeG = gScore[current] + stepDist * cellCost;
-        if (tentativeG < gScore[nIdx]) {
-          cameFrom[nIdx] = current;
-          gScore[nIdx] = tentativeG;
-          fScore[nIdx] = tentativeG + Math.hypot(goal.col - nc, goal.row - nr);
-          if (!open.includes(nIdx)) open.push(nIdx);
+      closed.add(cur.c + "," + cur.r);
+      for (let dir of dirs) {
+        let nc = cur.c + dir.dc, nr = cur.r + dir.dr;
+        if (!simIsWall(nc, nr) && !closed.has(nc + "," + nr)) {
+          if (dir.d > 1 && (simIsWall(nc, cur.r) || simIsWall(cur.c, nr))) continue;
+          let cost = 1.0 / simGetTerrainMult(nc * SIM_TS + 10, nr * SIM_TS + 10);
+          let g = cur.g + dir.d * cost, f = g + Math.hypot(ec - nc, er - nr);
+          let exNode = open.find(n => n.c === nc && n.r === nr);
+          if (!exNode) open.push({ c: nc, r: nr, g, f, par: cur });
+          else if (g < exNode.g) { exNode.g = g; exNode.f = f; exNode.par = cur; }
         }
       }
     }
-    return [startNorm, endNorm];
+    return [];
   }
 
-  /* 지구력(최대 스테미나) + 기력(회복속도) + 민첩성 + 1.8배 달리기 시뮬레이터 */
-  function getStaminaStats(endurance, staminaStat) {
-    const end = Math.max(0, Number(endurance) || 0);
-    const sta = Math.max(0, Number(staminaStat) || 0);
-    const maxStamina = 88 + 4 * end;
-    const baseRegenAt6 = 92 / 2.8;
-    const regenPerSec = baseRegenAt6 * Math.max(0.1, 1 + 0.02 * (sta - 6));
-    return { maxStamina, regenPerSec };
-  }
-
-  function simulateRouteMovement(path, metersPerCell, baseSpeedMps, agility, endurance, staminaStat, useSprint) {
-    if (!path || path.length < 2 || baseSpeedMps <= 0) {
-      const st = getStaminaStats(endurance, staminaStat);
-      return { totalSec: 0, normalSec: 0, totalMeters: 0, effectiveBaseSpeed: baseSpeedMps, maxStamina: st.maxStamina, regenPerSec: st.regenPerSec, sprintCount: 0, riverMeters: 0 };
-    }
-    const agilityMult = 1 + 0.00012 * Math.max(0, agility || 0);
-    const effectiveBaseSpeed = baseSpeedMps * agilityMult;
-    const { maxStamina, regenPerSec } = getStaminaStats(endurance, staminaStat);
-    const cols = mapGridCols || 172;
-    const rows = mapGridRows || 104;
-
-    const segments = [];
-    let totalMeters = 0;
-    let riverMeters = 0;
-    let normalSec = 0;
-
-    for (let i = 1; i < path.length; i++) {
-      const dx = (path[i].nx - path[i - 1].nx) * cols;
-      const dy = (path[i].ny - path[i - 1].ny) * rows;
-      const dist = Math.hypot(dx, dy) * metersPerCell;
-      if (dist <= 0) continue;
-      const terrainMult = path[i].speedFactor || 1.0;
-      segments.push({ dist, terrainMult });
-      totalMeters += dist;
-      if (terrainMult < 0.99) riverMeters += dist;
-      normalSec += dist / (effectiveBaseSpeed * terrainMult);
-    }
-
-    if (!useSprint) {
-      return { totalSec: normalSec, normalSec, totalMeters, riverMeters, effectiveBaseSpeed, maxStamina, regenPerSec, sprintCount: 0 };
-    }
-
-    const dt = 0.05;
-    let segIdx = 0;
-    let segRem = segments[0].dist;
-    let currentStamina = maxStamina;
-    let isSprinting = true;
-    let regenDelayTimer = 0;
-    let elapsedSec = 0;
-    let sprintCount = 1;
-
-    while (segIdx < segments.length && elapsedSec < 36000) {
-      const seg = segments[segIdx];
-      let speedMult = seg.terrainMult;
-      if (isSprinting) {
-        speedMult *= 1.8;
-        currentStamina -= 10 * dt;
-        if (currentStamina <= 0) {
-          currentStamina = 0;
-          isSprinting = false;
-          regenDelayTimer = 1.0;
-        }
-      } else {
-        if (regenDelayTimer > 0) {
-          regenDelayTimer = Math.max(0, regenDelayTimer - dt);
-        } else {
-          currentStamina = Math.min(maxStamina, currentStamina + regenPerSec * dt);
-          if (currentStamina >= maxStamina) {
-            isSprinting = true;
-            sprintCount++;
-          }
-        }
-      }
-
-      const stepMove = effectiveBaseSpeed * speedMult * dt;
-      if (stepMove >= segRem) {
-        elapsedSec += dt * (segRem / stepMove);
-        segIdx++;
-        if (segIdx < segments.length) segRem = segments[segIdx].dist;
-      } else {
-        segRem -= stepMove;
-        elapsedSec += dt;
+  function simRebuildRoute() {
+    let pts = [...simPlayer.wps];
+    if (simPlayer.dest) pts.push(simPlayer.dest);
+    simPlayer.path = [];
+    let cx = simPlayer.x, cy = simPlayer.y;
+    for (let pt of pts) {
+      let seg = simFindPath(cx, cy, pt.x, pt.y);
+      if (seg.length) {
+        simPlayer.path.push(...seg);
+        cx = pt.x;
+        cy = pt.y;
       }
     }
-
-    return { totalSec: elapsedSec, normalSec, totalMeters, riverMeters, effectiveBaseSpeed, maxStamina, regenPerSec, sprintCount };
   }
 
-  function formatDurationKo(sec) {
-    if (!isFinite(sec) || sec <= 0) return "0.0초";
-    if (sec < 60) return `${sec.toFixed(1)}초`;
-    const m = Math.floor(sec / 60);
-    const s = (sec % 60).toFixed(1);
-    return `${m}분 ${s}초`;
-  }
-
-  function recalculateMapRoute() {
-    const md = ensureMapData();
-    md.baseSpeed = parseFloat(document.getElementById("mapBaseSpeedInput").value) || 5.0;
-    md.agility = parseFloat(document.getElementById("mapAgilityInput").value) || 0;
-    md.endurance = parseFloat(document.getElementById("mapEnduranceInput").value) || 0;
-    md.staminaStat = parseFloat(document.getElementById("mapStaminaStatInput").value) || 0;
-    md.metersPerCell = parseFloat(document.getElementById("mapMetersPerCellInput").value) || 5;
-    md.useSprint = Boolean(document.getElementById("mapSprintToggleInput").checked);
-
-    mapRoutePath = (mapPlayerPos && mapDestPos) ? computeOptimalAStarPath(mapPlayerPos, mapDestPos) : [];
-    updateMapRouteSummary();
-    drawWikiMapCanvas();
-  }
-
-  function updateMapRouteSummary() {
-    const box = document.getElementById("mapRouteSummary");
-    if (!box) return;
-    const md = ensureMapData();
-    const endVal = md.endurance || 0;
-    const staVal = md.staminaStat || 0;
-    const { maxStamina, regenPerSec } = getStaminaStats(endVal, staVal);
-    const agiPct = ((md.agility || 0) * 0.012).toFixed(3);
-
-    if (!mapPlayerPos) {
-      box.innerHTML = `
-        <strong>안내:</strong> 지도 위를 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 위치 클릭)하면 파란색 절벽을 피해 최적 루트와 예상 시간이 계산됩니다.<br>
-        <span style="font-size:12.5px; color:var(--text-muted);">현재 스탯 반영: 민첩성 <strong>${md.agility || 0}</strong> (이속 +${agiPct}%) · 지구력 <strong>${endVal}</strong> (최대 스테미나 <strong>${maxStamina}</strong>) · 기력 <strong>${staVal}</strong> (1초 지연 후 초당 <strong>${regenPerSec.toFixed(2)}</strong> 회복)</span>
-      `;
-      return;
+  function simCalcMetrics(pts, stopIdx = -1, stopPt = null) {
+    let px = 0, timePx = 0;
+    for (let i = 0; i < pts.length - 1; i++) {
+      let p1 = pts[i], p2 = (i === stopIdx && stopPt) ? stopPt : pts[i + 1];
+      let len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      px += len;
+      timePx += len / simGetTerrainMult((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+      if (i === stopIdx) break;
     }
-    if (!mapDestPos || mapRoutePath.length < 2) {
-      box.innerHTML = `<strong>📍 출발지 지정 완료:</strong> 이제 지도를 <strong>드래그</strong>하거나 원하는 <strong>목적지를 클릭</strong>하면 파란색 절벽을 피한 최적 경로와 예상 시간을 계산합니다.`;
-      return;
+    return { px, timePx };
+  }
+
+  const simFmtTime = s => s <= 0 ? "0초" : (s >= 60 ? Math.floor(s / 60) + "분 " + Math.floor(s % 60) + "초" : s.toFixed(1) + "초");
+  const simLandSpd = () => (5 / SIM_MPP) * (1 + simAgi * 0.0004) * (simBoots ? 1.8 : 1.0);
+
+  function simCalcCycleTime(timePx) {
+    let sp = simLandSpd(), reg = 30 * (1 + simEng * 0.0002), t = 0, rem = timePx, s = simCurS, d = simDelay, ex = simExh;
+    if (!ex && s > 0) {
+      let runT = s / 10, runDist = sp * 1.8 * runT;
+      if (rem <= runDist) return rem / (sp * 1.8);
+      rem -= runDist; t += runT; s = 0; d = 1.0; ex = true;
     }
+    if (ex && s < simMaxS) {
+      let waitT = d, recT = (simMaxS - s) / reg, walkT = waitT + recT, walkDist = sp * walkT;
+      if (rem <= walkDist) return t + rem / sp;
+      rem -= walkDist; t += walkT;
+    }
+    let fullRunT = simMaxS / 10, fullRunDist = sp * 1.8 * fullRunT;
+    let fullWalkT = 1.0 + (simMaxS / reg), fullWalkDist = sp * fullWalkT;
+    let cycleDist = fullRunDist + fullWalkDist, fullCycles = Math.floor(rem / cycleDist);
+    t += fullCycles * (fullRunT + fullWalkT);
+    rem -= fullCycles * cycleDist;
+    if (rem <= fullRunDist) return t + rem / (sp * 1.8);
+    return t + fullRunT + (rem - fullRunDist) / sp;
+  }
 
-    const sim = simulateRouteMovement(mapRoutePath, md.metersPerCell || 5, md.baseSpeed || 5.0, md.agility || 0, endVal, staVal, md.useSprint);
-    const riverNote = sim.riverMeters > 0 ? ` · 칠흑의 강어귀 검은 강 구간 <strong>${sim.riverMeters.toFixed(1)}m</strong> (0.6배속) 포함` : "";
-
-    box.innerHTML = `
-      <div><strong>🧭 최적 경로 탐색 완료</strong> (${md.useSprint ? `지구력 ${endVal} → 최대 스테미나 ${sim.maxStamina} · 1.8배속 달리기/1초 지연 후 초당 ${sim.regenPerSec.toFixed(2)} 회복` : "일반 이동 기준"}${riverNote})</div>
-      <div class="map-stats-grid">
-        <div class="map-stat-chip"><span class="k">예상 소요 시간</span><span class="v">${formatDurationKo(sim.totalSec)}</span></div>
-        <div class="map-stat-chip"><span class="k">총 이동 거리</span><span class="v">${sim.totalMeters.toFixed(1)} m</span></div>
-        <div class="map-stat-chip"><span class="k">평지 기본 / 달리기 속도</span><span class="v">${sim.effectiveBaseSpeed.toFixed(2)} / ${(sim.effectiveBaseSpeed * 1.8).toFixed(2)} m/s</span></div>
-        <div class="map-stat-chip"><span class="k">일반 보행 시 시간</span><span class="v">${formatDurationKo(sim.normalSec)}</span></div>
-      </div>
-    `;
+  function getSimCanvasLogicalXY(canvas, clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
   }
 
   function renderMapPinsList() {
@@ -2219,12 +1975,12 @@
     if (!listEl) return;
     const md = ensureMapData();
     if (!md.pins.length) {
-      listEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">등록된 지명 라벨이 없습니다.</span>`;
+      listEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">등록된 추가 지명 핀이 없습니다. 상단 '🏷️ 지명 핀 추가 모드'로 지도 위에 찍을 수 있습니다.</span>`;
       return;
     }
     listEl.innerHTML = md.pins.map((pin, idx) => `
-      <span class="map-pin-tag" onclick="openEditMapLabelModal(${idx})" title="클릭해서 이름 수정">
-        <span style="color:${pin.color || '#f2c265'};">●</span> ${escapeHtmlText(pin.name)}
+      <span class="map-pin-tag" onclick="openEditMapLabelModal(${idx})" title="클릭해서 지명 수정">
+        <span style="color:${pin.color || '#f1c40f'};">●</span> ${escapeHtmlText(pin.name)}
         <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapPin(${idx});" title="삭제">✕</span>
       </span>
     `).join("");
@@ -2235,7 +1991,7 @@
     document.getElementById("mapLabelNormY").value = String(ny);
     document.getElementById("mapLabelEditIndex").value = "";
     document.getElementById("mapLabelTextInput").value = "";
-    document.getElementById("mapLabelColorInput").value = "#f2c265";
+    document.getElementById("mapLabelColorInput").value = "#f1c40f";
     openModal("mapLabelModal");
     setTimeout(() => document.getElementById("mapLabelTextInput").focus(), 50);
   }
@@ -2248,7 +2004,7 @@
     document.getElementById("mapLabelNormY").value = String(pin.ny);
     document.getElementById("mapLabelEditIndex").value = String(idx);
     document.getElementById("mapLabelTextInput").value = pin.name || "";
-    document.getElementById("mapLabelColorInput").value = pin.color || "#f2c265";
+    document.getElementById("mapLabelColorInput").value = pin.color || "#f1c40f";
     openModal("mapLabelModal");
   }
 
@@ -2257,7 +2013,7 @@
     if (!name) { alert("지명 이름을 입력해주세요!"); return; }
     const nx = parseFloat(document.getElementById("mapLabelNormX").value) || 0.5;
     const ny = parseFloat(document.getElementById("mapLabelNormY").value) || 0.5;
-    const color = document.getElementById("mapLabelColorInput").value || "#f2c265";
+    const color = document.getElementById("mapLabelColorInput").value || "#f1c40f";
     const editIdxStr = document.getElementById("mapLabelEditIndex").value;
 
     const md = ensureMapData();
@@ -2269,8 +2025,7 @@
     }
     closeModal("mapLabelModal");
     renderMapPinsList();
-    drawWikiMapCanvas();
-    await persistCurrentDoc("편집자", `지도 지명 라벨 기록: '${name}'`);
+    await persistCurrentDoc("편집자", `지도 지명 핀 기록: '${name}'`);
   }
 
   async function deleteMapPin(idx) {
@@ -2279,331 +2034,439 @@
     if (!removed) return;
     md.pins.splice(idx, 1);
     renderMapPinsList();
-    drawWikiMapCanvas();
-    await persistCurrentDoc("편집자", `지도 지명 삭제: '${removed.name}'`);
+    await persistCurrentDoc("편집자", `지도 지명 핀 삭제: '${removed.name}'`);
   }
 
-  /* ==================== 선명한 격자 + 도형 2D 지도 렌더링 ==================== */
-  function drawMapGrid(ctx, w, h) {
-    const minorStep = 40;
-    const majorStep = 160;
-
-    ctx.save();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
-    ctx.lineWidth = 1;
-    for (let x = 0; x <= w; x += minorStep) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 0; y <= h; y += minorStep) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
-
-    ctx.strokeStyle = "rgba(226, 232, 240, 0.30)";
-    ctx.lineWidth = 1.4;
-    for (let x = 0; x <= w; x += majorStep) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 0; y <= h; y += majorStep) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function draw2DMapScene(ctx, w, h) {
-    ctx.fillStyle = "#0e131b";
-    ctx.fillRect(0, 0, w, h);
-
-    drawMapGrid(ctx, w, h);
-
-    ctx.save();
-    traceOuterBoundaryPath(ctx, w, h);
-    ctx.fillStyle = "rgba(28, 36, 48, 0.85)";
-    ctx.fill();
-    ctx.clip();
-
-    // 녹빛 꼬리 습지 (상단 좌측 도형)
-    ctx.fillStyle = "rgba(132, 204, 22, 0.24)";
-    ctx.beginPath();
-    ctx.roundRect(w * 0.33, h * 0.08, w * 0.28, h * 0.28, 10);
-    ctx.fill();
-
-    // 강철 언덕 (상단 우측 도형)
-    ctx.fillStyle = "rgba(148, 163, 184, 0.25)";
-    ctx.beginPath();
-    ctx.roundRect(w * 0.635, h * 0.12, w * 0.22, h * 0.24, 10);
-    ctx.fill();
-
-    // 황혼의 비탈길 (좌측 도형) + 보라색 낮은 절벽 (이동속도 저하 없음)
-    ctx.fillStyle = "rgba(249, 115, 22, 0.22)";
-    ctx.beginPath();
-    ctx.roundRect(w * 0.155, h * 0.28, w * 0.17, h * 0.56, 10);
-    ctx.fill();
-    traceLowPurpleCliffLines(ctx, w, h);
-
-    // 오크 군락지 (우측 중하단 도형)
-    ctx.fillStyle = "rgba(34, 197, 94, 0.24)";
-    ctx.beginPath();
-    ctx.roundRect(w * 0.64, h * 0.39, w * 0.22, h * 0.30, 10);
-    ctx.fill();
-
-    // 칠흑의 강어귀 검은색 강 (이동속도 0.6배)
-    traceDarkRiverPath(ctx, w, h);
-    ctx.fillStyle = "rgba(24, 24, 27, 0.94)";
-    ctx.fill();
-    ctx.strokeStyle = "#71717a";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    // 마녀의 숲 (중앙 원형)
-    const cx = w * 0.455;
-    const cy = h * 0.545;
-    const rad = Math.min(w, h) * 0.17;
-    ctx.fillStyle = "rgba(30, 36, 48, 0.78)";
-    ctx.strokeStyle = "#c084fc";
-    ctx.lineWidth = 2.4;
-    ctx.beginPath();
-    ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.restore();
-
-    // 도형 외곽선
-    ctx.save();
-    traceOuterBoundaryPath(ctx, w, h);
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.restore();
-
-    // 파란색 절벽 (이동 불가 · 경로 탐색 시 우회)
-    ctx.save();
-    traceBlueCliffPath(ctx, w, h);
-    ctx.strokeStyle = "#3b82f6";
-    ctx.lineWidth = 9;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.stroke();
-    ctx.restore();
-
-    // 탑 (중앙 0.455에서 살짝 오른쪽 0.485)
-    const tx = w * 0.485;
-    const ty = h * 0.51;
-    ctx.fillStyle = "#f2c265";
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(tx, ty, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  function drawWikiMapCanvas() {
-    const canvas = document.getElementById("wikiMapCanvas");
-    if (!canvas) return;
+  async function saveMapDataNow() {
     const md = ensureMapData();
+    md.end = Math.max(0, parseInt(document.getElementById("sim-end").value, 10) || 0);
+    md.eng = Math.max(0, parseInt(document.getElementById("sim-eng").value, 10) || 0);
+    md.agi = Math.max(0, parseInt(document.getElementById("sim-agi").value, 10) || 0);
+    md.autoRun = Boolean(document.getElementById("sim-auto-run").checked);
+    md.boots = Boolean(document.getElementById("sim-boots").checked);
+    await persistCurrentDoc("편집자", "판타지 월드맵 시뮬레이터 스탯 및 지명 저장");
+    alert("시뮬레이터 스탯 설정과 지명 핀이 저장되었습니다.");
+  }
 
-    canvas.width = MAP_LOGICAL_W;
-    canvas.height = MAP_LOGICAL_H;
-    const w = canvas.width;
-    const h = canvas.height;
+  function simLoop(now) {
+    if (!docState || (DOC_TYPE_META[docState.docType] || {}).hasMap !== true) {
+      simLoopStarted = false;
+      return;
+    }
+    const c = document.getElementById("simCanvas");
+    if (!c) { simLoopStarted = false; return; }
+    const ctx = c.getContext("2d");
 
-    buildWalkGridForCanvas(w, h);
+    let rawDt = Math.min(0.05, Math.max(0, (now - simLastTime) / 1000));
+    simLastTime = now;
+    let dt = (simPaused || simDrag) ? 0 : rawDt * simSpd;
+    let moving = simPlayer.path.length > 0 && !simDrag && !simPaused;
+    let wantRun = (simShiftDown || simAutoRun) && moving;
 
-    const ctx = canvas.getContext("2d");
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    ctx.clearRect(0, 0, w, h);
-
-    if (!mapUseSimplified && mapImgObj) {
-      ctx.drawImage(mapImgObj, 0, 0, w, h);
+    if (dt > 0) {
+      if (wantRun && !simExh && simCurS > 0) {
+        simPlayer.run = true;
+        simCurS -= 10 * dt;
+        simDelay = 1.0;
+        if (simCurS <= 0) {
+          simCurS = 0;
+          simExh = true;
+          simPlayer.run = false;
+        }
+      } else {
+        simPlayer.run = false;
+        if (simCurS < simMaxS) {
+          if (simDelay > 0) {
+            simDelay = Math.max(0, simDelay - dt);
+          } else {
+            simCurS += 30 * (1 + simEng * 0.02) * dt;
+            if (simCurS >= simMaxS - 0.01) { simCurS = simMaxS; simExh = false; }
+          }
+        } else {
+          simExh = false;
+        }
+      }
     } else {
-      draw2DMapScene(ctx, w, h);
+      simPlayer.run = false;
     }
 
-    if (mapRoutePath && mapRoutePath.length >= 2) {
-      ctx.save();
-      ctx.strokeStyle = "#34d399";
-      ctx.lineWidth = 7;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.setLineDash([14, 9]);
+    let curSpd = simLandSpd() * simGetTerrainMult(simPlayer.x, simPlayer.y) * (simPlayer.run ? 1.8 : 1.0);
+    if (moving) {
+      let t = simPlayer.path[0], dx = t.x - simPlayer.x, dy = t.y - simPlayer.y, d = Math.hypot(dx, dy), step = curSpd * dt;
+      if (d <= step) {
+        simPlayer.x = t.x;
+        simPlayer.y = t.y;
+        simPlayer.vis.push({ x: simPlayer.x, y: simPlayer.y });
+        simPlayer.path.shift();
+        if (simPlayer.wps.length && Math.hypot(simPlayer.x - simPlayer.wps[0].x, simPlayer.y - simPlayer.wps[0].y) <= 4) {
+          simPlayer.wps.shift();
+        }
+        if (!simPlayer.path.length) {
+          simPlayer.dest = null;
+          simPlayer.wps = [];
+          simHov = null;
+        }
+      } else {
+        simPlayer.x += (dx / d) * step;
+        simPlayer.y += (dy / d) * step;
+      }
+    }
+
+    const barEl = document.getElementById("sim-stam-bar");
+    const txtEl = document.getElementById("sim-stam-txt");
+    const stEl = document.getElementById("sim-stat-txt");
+    if (barEl && txtEl && stEl) {
+      barEl.style.width = ((simCurS / simMaxS) * 100) + "%";
+      barEl.style.background = simPaused ? "#95a5a6" : (simExh ? "#e74c3c" : (simPlayer.run ? "#f39c12" : "#2ecc71"));
+      txtEl.innerText = Math.ceil(simCurS) + " / " + simMaxS;
+      const ms = (curSpd * SIM_MPP).toFixed(2);
+      const wt = simInWater(simPlayer.x, simPlayer.y) ? " [🌊강물 0.5x]" : (simInSteelHill(simPlayer.x, simPlayer.y) ? " [⛰️언덕 0.9x]" : "");
+      if (simDrag) { stEl.innerText = "경로 설정 중..."; stEl.style.color = "#74b9ff"; }
+      else if (simPaused) { stEl.innerText = "⏸ 일시정지 (" + ms + "m/s)" + wt; stEl.style.color = "#f39c12"; }
+      else if (simExh) { stEl.innerText = "탈진! (" + (simDelay > 0 ? simDelay.toFixed(1) + "초 대기" : "회복 중") + ")" + wt; stEl.style.color = "#e74c3c"; }
+      else if (wantRun && !simExh && simCurS > 0) { stEl.innerText = "달리는 중 (" + ms + "m/s)" + wt; stEl.style.color = "#f39c12"; }
+      else { stEl.innerText = (simCurS < simMaxS ? "회복 중" : "최대치") + " (" + ms + "m/s)" + wt; stEl.style.color = "#2ecc71"; }
+    }
+
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = "rgba(0,0,0,0.08)";
+    ctx.lineWidth = 1;
+    for (let r = 0; r < SIM_ROWS; r++) {
+      for (let col = 0; col < SIM_COLS; col++) ctx.strokeRect(col * SIM_TS, r * SIM_TS, SIM_TS, SIM_TS);
+    }
+
+    simRegions.forEach(reg => {
+      ctx.fillStyle = reg.bg;
+      ctx.strokeStyle = reg.bd;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      mapRoutePath.forEach((pt, idx) => {
-        const px = pt.nx * w;
-        const py = pt.ny * h;
-        if (idx === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      });
+      reg.cir ? ctx.arc(reg.x, reg.y, reg.r, 0, Math.PI * 2) : ctx.roundRect(reg.x - reg.w / 2, reg.y - reg.h / 2, reg.w, reg.h, 15);
+      ctx.fill();
       ctx.stroke();
-      ctx.restore();
-    }
-
-    (md.pins || []).forEach(pin => {
-      const px = pin.nx * w;
-      const py = pin.ny * h;
-      const label = pin.name || "";
-      ctx.save();
-      ctx.font = "bold 22px 'Malgun Gothic', sans-serif";
-      const textW = ctx.measureText(label).width;
-      const boxW = textW + 24;
-      const boxH = 38;
-      const bx = Math.max(8, Math.min(w - boxW - 8, px - boxW / 2));
-      const by = Math.max(8, Math.min(h - boxH - 8, py - boxH - 12));
-
-      ctx.fillStyle = pin.color || "#f2c265";
-      ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = "rgba(12, 15, 20, 0.90)";
-      ctx.strokeStyle = pin.color || "#f2c265";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.roundRect(bx, by, boxW, boxH, 8); ctx.fill(); ctx.stroke();
-
-      ctx.fillStyle = pin.color || "#f2c265";
+      if (reg.riv) {
+        simIslands.forEach(isl => {
+          ctx.beginPath(); ctx.arc(isl.x, isl.y, 4, 0, Math.PI * 2); ctx.fillStyle = "#ffeaa7"; ctx.fill();
+          ctx.beginPath(); ctx.arc(isl.x, isl.y, 2.5, 0, Math.PI * 2); ctx.fillStyle = "#55efc4"; ctx.fill();
+        });
+      }
+      ctx.fillStyle = "#2f3640";
+      ctx.font = 'bold 15px "Malgun Gothic"';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(label, bx + boxW / 2, by + boxH / 2);
+      ctx.fillText(reg.name, reg.x, reg.y + (reg.ly || 0));
+    });
+
+    for (let r = 0; r < SIM_ROWS; r++) {
+      for (let col = 0; col < SIM_COLS; col++) {
+        if (simIsWall(col, r)) {
+          let x = col * SIM_TS, y = r * SIM_TS;
+          if (r === 0 || r === SIM_ROWS - 1 || col === 0 || col === SIM_COLS - 1) {
+            ctx.fillStyle = "#2f3640";
+            ctx.fillRect(x, y, SIM_TS, SIM_TS);
+          } else {
+            ctx.fillStyle = "#576574";
+            ctx.beginPath(); ctx.moveTo(x + 10, y + 2); ctx.lineTo(x + 18, y + 18); ctx.lineTo(x + 2, y + 18); ctx.fill();
+            ctx.fillStyle = "#f5f6fa";
+            ctx.beginPath(); ctx.moveTo(x + 10, y + 2); ctx.lineTo(x + 13, y + 8); ctx.lineTo(x + 7, y + 8); ctx.fill();
+          }
+        }
+      }
+    }
+
+    // 사용자 지정 지명 핀 렌더링
+    const md = ensureMapData();
+    (md.pins || []).forEach(pin => {
+      const px = pin.nx * c.width;
+      const py = pin.ny * c.height;
+      ctx.save();
+      ctx.fillStyle = pin.color || "#f1c40f";
+      ctx.strokeStyle = "#1e272e";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.font = 'bold 12px "Malgun Gothic"';
+      const tw = ctx.measureText(pin.name).width;
+      const bw = tw + 14, bh = 22;
+      const bx = Math.max(4, Math.min(c.width - bw - 4, px - bw / 2));
+      const by = Math.max(4, py - bh - 7);
+      ctx.fillStyle = "rgba(30, 39, 46, 0.86)";
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill();
+      ctx.strokeStyle = pin.color || "#f1c40f";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = pin.color || "#f1c40f";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pin.name, bx + bw / 2, by + bh / 2);
       ctx.restore();
     });
 
-    if (mapPlayerPos) {
-      const sx = mapPlayerPos.nx * w;
-      const sy = mapPlayerPos.ny * h;
-      ctx.save();
-      ctx.fillStyle = "#38bdf8";
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(sx, sy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.font = "bold 20px 'Malgun Gothic', sans-serif";
-      ctx.fillStyle = "#ffffff";
-      ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 5;
-      ctx.textAlign = "center";
-      ctx.strokeText("출발(플레이어)", sx, sy - 20);
-      ctx.fillText("출발(플레이어)", sx, sy - 20);
-      ctx.restore();
+    if (simPlayer.vis.length) {
+      let hPts = [...simPlayer.vis, { x: simPlayer.x, y: simPlayer.y }];
+      ctx.beginPath();
+      ctx.moveTo(hPts[0].x, hPts[0].y);
+      hPts.forEach(pt => ctx.lineTo(pt.x, pt.y));
+      ctx.strokeStyle = "rgba(47,54,64,0.35)";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
-    if (mapDestPos) {
-      const dx = mapDestPos.nx * w;
-      const dy = mapDestPos.ny * h;
-      ctx.save();
-      ctx.fillStyle = "#ef4444";
-      ctx.strokeStyle = "#ffffff";
+    if (simPlayer.path.length) {
+      let fPts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], dest = fPts[fPts.length - 1];
+      ctx.beginPath();
+      ctx.moveTo(fPts[0].x, fPts[0].y);
+      fPts.forEach(pt => ctx.lineTo(pt.x, pt.y));
+      ctx.strokeStyle = simBoots ? "#6c5ce7" : "#0984e3";
       ctx.lineWidth = 3.5;
-      ctx.beginPath(); ctx.arc(dx, dy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
 
-      ctx.font = "bold 20px 'Malgun Gothic', sans-serif";
-      ctx.fillStyle = "#ffd6d6";
-      ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 5;
-      ctx.textAlign = "center";
-      ctx.strokeText("목적지", dx, dy - 20);
-      ctx.fillText("목적지", dx, dy - 20);
-      ctx.restore();
-    }
-  }
+      ctx.beginPath();
+      ctx.arc(dest.x, dest.y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = "#d63031";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "white";
+      ctx.stroke();
 
-  function getNormalizedCanvasCoords(canvas, clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const nx = (clientX - rect.left) / rect.width;
-    const ny = (clientY - rect.top) / rect.height;
-    return { nx: Math.max(0, Math.min(1, nx)), ny: Math.max(0, Math.min(1, ny)) };
-  }
-
-  function bindMapCanvasEvents() {
-    const canvas = document.getElementById("wikiMapCanvas");
-    if (!canvas || canvas.dataset.bound === "1") return;
-    canvas.dataset.bound = "1";
-
-    canvas.addEventListener("pointerdown", function(e) {
-      if (e.button !== 0 && e.pointerType === "mouse") return;
-      mapPointerDown = true;
-      mapIsDragging = false;
-      mapDragStartPx = { x: e.clientX, y: e.clientY };
-      canvas.setPointerCapture(e.pointerId);
-    });
-
-    canvas.addEventListener("pointermove", function(e) {
-      if (!mapPointerDown || !mapDragStartPx) return;
-      if (Math.hypot(e.clientX - mapDragStartPx.x, e.clientY - mapDragStartPx.y) > 8) {
-        mapIsDragging = true;
-        if (mapInteractionMode === "navigate") {
-          if (!mapPlayerPos) mapPlayerPos = getNormalizedCanvasCoords(canvas, mapDragStartPx.x, mapDragStartPx.y);
-          mapDestPos = getNormalizedCanvasCoords(canvas, e.clientX, e.clientY);
-          recalculateMapRoute();
+      if (simHov && simLastMx >= 0 && simPlayer.path.length) {
+        let pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], minD = 14;
+        simHov = null;
+        for (let i = 0; i < pts.length - 1; i++) {
+          let p1 = pts[i], p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y, l2 = dx * dx + dy * dy;
+          let t = l2 ? Math.max(0, Math.min(1, ((simLastMx - p1.x) * dx + (simLastMy - p1.y) * dy) / l2)) : 0;
+          let cx = p1.x + t * dx, cy = p1.y + t * dy, d = Math.hypot(simLastMx - cx, simLastMy - cy);
+          if (d <= minD) { minD = d; let m = simCalcMetrics(pts, i, { x: cx, y: cy }); simHov = { x: cx, y: cy, ...m }; }
         }
       }
-    });
 
-    canvas.addEventListener("pointerup", function(e) {
-      if (!mapPointerDown) return;
-      mapPointerDown = false;
-      const coords = getNormalizedCanvasCoords(canvas, e.clientX, e.clientY);
+      simPlayer.wps.forEach((w, idx) => {
+        ctx.beginPath(); ctx.arc(w.x, w.y, 7, 0, Math.PI * 2); ctx.fillStyle = "#f1c40f"; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = "#2d3436"; ctx.stroke();
+        ctx.fillStyle = "#2d3436"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(idx + 1, w.x, w.y);
+      });
 
-      if (mapInteractionMode === "label") {
-        if (!mapIsDragging) openNewMapLabelModal(coords.nx, coords.ny);
-        return;
-      }
-
-      if (mapIsDragging) {
-        mapDestPos = coords;
-        recalculateMapRoute();
+      let targetInfo = simHov;
+      if (!targetInfo) {
+        let m = simCalcMetrics(fPts), half = m.px / 2, mx = dest.x, my = dest.y;
+        for (let i = 0; i < fPts.length - 1; i++) {
+          let sl = Math.hypot(fPts[i + 1].x - fPts[i].x, fPts[i + 1].y - fPts[i].y);
+          if (half <= sl && sl > 0) {
+            mx = fPts[i].x + (fPts[i + 1].x - fPts[i].x) * (half / sl);
+            my = fPts[i].y + (fPts[i + 1].y - fPts[i].y) * (half / sl);
+            break;
+          }
+          half -= sl;
+        }
+        targetInfo = { x: mx, y: my, px: m.px, timePx: m.timePx };
       } else {
-        if (!mapPlayerPos || (mapPlayerPos && mapDestPos)) {
-          mapPlayerPos = coords;
-          mapDestPos = null;
-          mapRoutePath = [];
-          updateMapRouteSummary();
-          drawWikiMapCanvas();
-        } else {
-          mapDestPos = coords;
-          recalculateMapRoute();
-        }
+        ctx.beginPath(); ctx.arc(simHov.x, simHov.y, 5, 0, Math.PI * 2); ctx.fillStyle = "#ffeaa7"; ctx.fill();
+        ctx.strokeStyle = "#2d3436"; ctx.stroke();
       }
-    });
+
+      let meters = Math.round(targetInfo.px * SIM_MPP);
+      let dStr = meters >= 1000 ? (meters / 1000).toFixed(2) + "km" : meters + "m";
+      let l1 = (simHov ? "📍 해당 지점까지: " : "📏 남은 거리: ") + dStr;
+      let l2 = "🚶 기본: " + simFmtTime(targetInfo.timePx / simLandSpd()) + " | 🏃 달리기: " + simFmtTime(simCalcCycleTime(targetInfo.timePx));
+      ctx.font = 'bold 12px "Malgun Gothic"';
+      let bw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 22, bh = 44;
+      let bx = Math.max(10, Math.min(c.width - bw - 10, targetInfo.x - bw / 2));
+      let by = targetInfo.y - bh - 12 < 10 ? targetInfo.y + 16 : targetInfo.y - bh - 12;
+      ctx.fillStyle = "rgba(25,32,38,0.82)";
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
+      ctx.strokeStyle = simHov ? "#ffeaa7" : "#74b9ff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = simHov ? "#ffeaa7" : "#74b9ff";
+      ctx.fillText(l1, bx + 11, by + 7);
+      ctx.fillStyle = "#dfe6e9";
+      ctx.font = '11.5px "Malgun Gothic"';
+      ctx.fillText(l2, bx + 11, by + 24);
+    }
+
+    ctx.beginPath();
+    ctx.arc(simPlayer.x, simPlayer.y, 7, 0, Math.PI * 2);
+    ctx.fillStyle = simPlayer.run ? "#e67e22" : (simBoots ? "#6c5ce7" : "#0984e3");
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "white";
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(47,54,64,0.85)";
+    ctx.beginPath(); ctx.roundRect(25, 543, 120, 34, 6); ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(35, 560); ctx.lineTo(35, 565); ctx.lineTo(135, 565); ctx.lineTo(135, 560); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = 'bold 11px "Malgun Gothic"';
+    ctx.textAlign = "center";
+    ctx.fillText("750m (5칸)", 85, 554);
+
+    requestAnimationFrame(simLoop);
   }
 
-  function loadMapImageAndBuildGrid() {
-    return new Promise(resolve => {
-      const md = ensureMapData();
-      document.getElementById("mapBaseSpeedInput").value = md.baseSpeed || 5.0;
-      document.getElementById("mapAgilityInput").value = md.agility || 0;
-      document.getElementById("mapEnduranceInput").value = md.endurance || 0;
-      document.getElementById("mapStaminaStatInput").value = md.staminaStat !== undefined ? md.staminaStat : 6;
-      document.getElementById("mapMetersPerCellInput").value = md.metersPerCell || 5;
-      document.getElementById("mapSprintToggleInput").checked = md.useSprint !== false;
-      mapUseSimplified = md.simplified !== false;
+  function initFantasyWorldMapSimulator() {
+    const c = document.getElementById("simCanvas");
+    if (!c) return;
+    const md = ensureMapData();
 
-      const styleBtn = document.getElementById("mapStyleToggleBtn");
-      if (styleBtn) styleBtn.textContent = `🎨 위키 도형 지도: ${mapUseSimplified ? "ON" : "OFF"}`;
+    document.getElementById("sim-end").value = md.end || 0;
+    document.getElementById("sim-eng").value = md.eng || 0;
+    document.getElementById("sim-agi").value = md.agi || 0;
+    document.getElementById("sim-auto-run").checked = md.autoRun !== false;
+    document.getElementById("sim-boots").checked = Boolean(md.boots);
+    simAutoRun = md.autoRun !== false;
+    simBoots = Boolean(md.boots);
 
-      renderMapPinsList();
-      bindMapCanvasEvents();
+    updateSimStats();
+    renderMapPinsList();
 
-      if (!md.imageDataUrl) {
-        mapImgObj = null;
-        drawWikiMapCanvas();
-        updateMapRouteSummary();
-        resolve();
-        return;
-      }
+    if (c.dataset.bound !== "1") {
+      c.dataset.bound = "1";
 
-      const img = new Image();
-      img.onload = function() {
-        mapImgObj = img;
-        drawWikiMapCanvas();
-        updateMapRouteSummary();
-        resolve();
+      document.getElementById("sim-auto-run").onchange = e => { simAutoRun = e.target.checked; };
+      document.getElementById("sim-boots").onchange = e => { simBoots = e.target.checked; };
+      document.getElementById("sim-end").oninput = updateSimStats;
+      document.getElementById("sim-eng").oninput = updateSimStats;
+      document.getElementById("sim-agi").oninput = updateSimStats;
+
+      window.addEventListener("keydown", e => {
+        if (!docState || (DOC_TYPE_META[docState.docType] || {}).hasMap !== true) return;
+        if (e.repeat) return;
+        if (e.key === "Shift") simShiftDown = true;
+        if (e.key === "Alt" && simDrag && simLastMx >= 0 && simWalkOk(simLastMx, simLastMy)) {
+          e.preventDefault();
+          simPlayer.wps.push({ x: simLastMx, y: simLastMy });
+          simPlayer.dest = { x: simLastMx, y: simLastMy };
+          simRebuildRoute();
+        }
+        if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          toggleSimPause();
+        }
+      });
+
+      window.addEventListener("keyup", e => {
+        if (e.key === "Shift") simShiftDown = false;
+      });
+
+      c.onmousedown = e => {
+        if (e.button !== 0) return;
+        const { x: mx, y: my } = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
+
+        if (mapInteractionMode === "label") {
+          openNewMapLabelModal(mx / c.width, my / c.height);
+          return;
+        }
+
+        if (e.altKey && simWalkOk(mx, my)) {
+          e.preventDefault();
+          simDrag = "alt_wp";
+          simHov = null;
+          if (simPlayer.dest) simPlayer.wps.push(simPlayer.dest);
+          simPlayer.dest = { x: mx, y: my };
+          if (!simPlayer.vis.length) simPlayer.vis = [{ x: simPlayer.x, y: simPlayer.y }];
+          simRebuildRoute();
+          return;
+        }
+        if (Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= 14) {
+          simDrag = "p";
+          simHov = null;
+          return;
+        }
+        let wIdx = simPlayer.wps.findIndex(w => Math.hypot(mx - w.x, my - w.y) <= 12);
+        if (wIdx >= 0) {
+          simDrag = "wp";
+          simDragWpIdx = wIdx;
+          simHov = null;
+          return;
+        }
+        if (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= 14) {
+          simDrag = "d";
+          simHov = null;
+          simCurS = simMaxS;
+          simDelay = 0;
+          simExh = false;
+          return;
+        }
+        if (simWalkOk(mx, my)) {
+          simDrag = "new";
+          simHov = null;
+          simPlayer.x = mx;
+          simPlayer.y = my;
+          simPlayer.path = [];
+          simPlayer.wps = [];
+          simPlayer.dest = null;
+          simPlayer.vis = [{ x: mx, y: my }];
+          simCurS = simMaxS;
+          simDelay = 0;
+          simExh = false;
+        }
       };
-      img.onerror = function() {
-        mapImgObj = null;
-        drawWikiMapCanvas();
-        resolve();
+
+      c.onmousemove = e => {
+        const { x: mx, y: my } = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
+        simLastMx = mx;
+        simLastMy = my;
+
+        if (mapInteractionMode === "label") {
+          c.style.cursor = "copy";
+          return;
+        }
+
+        if (!simDrag) {
+          simHov = null;
+          if (simPlayer.path.length) {
+            let pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], minD = 14;
+            for (let i = 0; i < pts.length - 1; i++) {
+              let p1 = pts[i], p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y, l2 = dx * dx + dy * dy;
+              let t = l2 ? Math.max(0, Math.min(1, ((mx - p1.x) * dx + (my - p1.y) * dy) / l2)) : 0;
+              let cx = p1.x + t * dx, cy = p1.y + t * dy, d = Math.hypot(mx - cx, my - cy);
+              if (d <= minD) { minD = d; let m = simCalcMetrics(pts, i, { x: cx, y: cy }); simHov = { x: cx, y: cy, ...m }; }
+            }
+          }
+          let overWp = simPlayer.wps.some(w => Math.hypot(mx - w.x, my - w.y) <= 12);
+          c.style.cursor = (overWp || Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= 14 || (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= 14)) ? "grab" : (simHov ? "pointer" : "crosshair");
+          return;
+        }
+        c.style.cursor = "grabbing";
+        if (!simWalkOk(mx, my)) return;
+        if (simDrag === "alt_wp") {
+          if (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) >= 45) {
+            simPlayer.wps.push(simPlayer.dest);
+            simPlayer.dest = { x: mx, y: my };
+            simRebuildRoute();
+          }
+        } else if (simDrag === "p") {
+          simPlayer.x = mx;
+          simPlayer.y = my;
+          simPlayer.vis = [{ x: mx, y: my }];
+          simRebuildRoute();
+        } else if (simDrag === "wp") {
+          simPlayer.wps[simDragWpIdx].x = mx;
+          simPlayer.wps[simDragWpIdx].y = my;
+          simRebuildRoute();
+        } else {
+          simPlayer.dest = { x: mx, y: my };
+          simRebuildRoute();
+        }
       };
-      img.src = md.imageDataUrl;
-    });
+
+      window.addEventListener("mouseup", () => { if (simDrag) simDrag = null; });
+      c.onmouseleave = () => { simHov = null; simLastMx = -1; simLastMy = -1; };
+    }
+
+    if (!simLoopStarted) {
+      simLoopStarted = true;
+      simLastTime = performance.now();
+      requestAnimationFrame(simLoop);
+    }
   }
 
   /* ==================== 도감 및 일반 문서 로직 ==================== */
@@ -2775,9 +2638,9 @@
 
     if (showMap) {
       const mapTocLi = document.createElement("li");
-      mapTocLi.innerHTML = `<a href="#s-map" class="toc-num-link">${extraSecNum}.</a><a href="#s-map" class="toc-sec-link">탐색 지도 및 경로 계산기</a>`;
+      mapTocLi.innerHTML = `<a href="#s-map" class="toc-num-link">${extraSecNum}.</a><a href="#s-map" class="toc-sec-link">판타지 월드맵 시뮬레이터</a>`;
       toc.appendChild(mapTocLi);
-      loadMapImageAndBuildGrid();
+      initFantasyWorldMapSimulator();
     }
 
     if (showCatalog) {
@@ -2815,6 +2678,21 @@
     const editor = document.getElementById("titleEditorInput").value;
     await persistCurrentDoc(editor, `제목 변경: '${prev}' → '${t}'`);
     closeModal("titleEditModal");
+  }
+
+  function openCardSectionTitleModal() {
+    document.getElementById("cardSectionTitleInput").value = docState.cardSectionTitle || "도감 카드";
+    document.getElementById("cardCategoriesInput").value = getDocCategories().join(", ");
+    openModal("cardSectionTitleModal");
+  }
+
+  async function saveCardSectionTitle() {
+    const t = document.getElementById("cardSectionTitleInput").value.trim();
+    if (!t) { alert("도감 이름을 입력해주세요."); return; }
+    docState.cardSectionTitle = t;
+    docState.categories = parseCategoriesInput(document.getElementById("cardCategoriesInput").value);
+    await persistCurrentDoc("편집자", `도감 설정 수정: '${t}'`);
+    closeModal("cardSectionTitleModal");
   }
 
   function openSectionEditor(secId) {
