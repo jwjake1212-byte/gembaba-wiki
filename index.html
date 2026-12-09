@@ -227,9 +227,14 @@
   @media (max-width: 850px) {
     header { padding: 8px 12px; height: auto; }
     .header-inner { flex-wrap: wrap; gap: 8px; }
-    .nav-left { width: 100%; justify-content: flex-start; align-items: center; gap: 8px 12px; }
-    .nav-left .logo { margin-right: 4px; }
-    .nav-item { font-size: 13px; padding: 2px 0; }
+    .nav-left { width: 100%; justify-content: flex-start; align-items: center; gap: 6px 10px; margin-left: 0; padding-left: 0; }
+    .nav-left .logo { margin-right: 2px; }
+    .nav-item { font-size: 12.5px; padding: 2px 0; margin-left: 0; }
+    .nav-dropdown { position: static; }
+    .nav-dropdown-menu {
+      position: fixed; left: 12px; right: 12px; top: auto; margin-top: 8px;
+      min-width: 0; width: auto;
+    }
     .nav-right { width: 100%; justify-content: space-between; }
     .search-box { flex: 1; min-width: 0; }
     .search-box input { width: 100%; min-width: 0; }
@@ -239,6 +244,8 @@
     .doc-title-area .doc-title { font-size: 24px; }
     .btn-group { width: 100%; }
     .btn-group > button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
+    .more-wrap { position: static; }
+    .more-menu { position: fixed; left: 12px; right: 12px; top: auto; margin-top: 6px; min-width: 0; }
     .toc-media-wrapper { flex-direction: column; gap: 16px; margin-bottom: 22px; }
     .toc { width: 100%; min-width: 0; }
     .media-box { width: 100%; margin-left: 0; }
@@ -539,7 +546,13 @@
   function toggleNavDropdown(e) {
     e.stopPropagation();
     closeDocMoreMenu();
-    document.getElementById("specialNavDropdown").classList.toggle("open");
+    const dd = document.getElementById("specialNavDropdown");
+    const menu = dd.querySelector(".nav-dropdown-menu");
+    dd.classList.toggle("open");
+    if (dd.classList.contains("open") && window.innerWidth <= 850 && menu) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      menu.style.top = (rect.bottom + 4) + "px";
+    }
   }
   function closeNavDropdown() {
     const el = document.getElementById("specialNavDropdown");
@@ -548,7 +561,13 @@
   function toggleDocMoreMenu(e) {
     e.stopPropagation();
     closeNavDropdown();
-    document.getElementById("docMoreWrap").classList.toggle("open");
+    const wrap = document.getElementById("docMoreWrap");
+    const menu = wrap.querySelector(".more-menu");
+    wrap.classList.toggle("open");
+    if (wrap.classList.contains("open") && window.innerWidth <= 850 && menu) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      menu.style.top = (rect.bottom + 4) + "px";
+    }
   }
   function closeDocMoreMenu() {
     const el = document.getElementById("docMoreWrap");
