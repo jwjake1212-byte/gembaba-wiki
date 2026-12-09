@@ -197,14 +197,24 @@
 
   .card-title { font-size: 18.5px; font-weight: 800; color: var(--card-title); letter-spacing: -0.3px; margin-bottom: 2px; line-height: 1.35; }
   .card-slot { font-size: 13px; color: var(--card-muted); margin-bottom: 8px; line-height: 1.4; }
+  .card-item-level { font-size: 13.5px; font-weight: 700; color: var(--card-stat); margin-bottom: 4px; line-height: 1.4; }
   .card-meta-line { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(181, 148, 91, 0.25); line-height: 1.4; }
   .meta-gold { color: var(--card-title); }
   .meta-indestructible { color: var(--card-muted); }
+  .card-indestructible-line { font-size: 13px; font-weight: 600; color: var(--card-muted); margin-bottom: 6px; line-height: 1.4; }
+  .card-warning { font-size: 13px; font-weight: 700; color: #e06363; margin-bottom: 6px; line-height: 1.45; }
+  .card-req { font-size: 13px; font-weight: 600; color: var(--card-muted); margin-bottom: 6px; line-height: 1.45; }
+  .card-weapon-tags { font-size: 13px; color: var(--card-muted); margin-bottom: 6px; line-height: 1.5; }
   .card-stats { list-style: none; margin: 0 0 8px 0; padding: 0; }
   .card-stats li { font-size: 13.5px; font-weight: 700; color: var(--card-stat); line-height: 1.5; margin-bottom: 2px; }
   .card-lore { font-size: 13.5px; color: var(--card-text); margin-bottom: 8px; line-height: 1.55; }
   .card-effects { list-style: none; margin: 0 0 8px 0; padding: 0; }
   .card-effects li { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin-bottom: 3px; }
+  .card-active { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin: 4px 0 8px; }
+  .active-name { color: var(--card-title); font-weight: 700; }
+  .active-cool { color: var(--card-muted); }
+  .card-subnote { font-size: 12.5px; color: var(--card-muted); margin-bottom: 6px; line-height: 1.5; }
+  .card-condition { font-size: 13px; font-weight: 600; color: var(--card-stat); margin-top: 4px; line-height: 1.45; }
   .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(158, 168, 172, 0.25); font-size: 12.5px; color: var(--card-muted); line-height: 1.45; }
   .card-source-label { color: var(--card-title); font-weight: 700; margin-right: 4px; }
   .card-actions { gap: 6px; margin-top: 8px; }
@@ -220,7 +230,7 @@
 
   .wiki-modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
   .wiki-modal-backdrop.open { display: flex; }
-  .wiki-modal { width: 100%; max-width: 680px; max-height: 90vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-box); border-radius: 10px; padding: 22px 24px; color: var(--text-main); box-shadow: 0 14px 36px rgba(0,0,0,0.65); }
+  .wiki-modal { width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto; background: var(--bg-card); border: 1px solid var(--border-box); border-radius: 10px; padding: 22px 24px; color: var(--text-main); box-shadow: 0 14px 36px rgba(0,0,0,0.65); }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-box); }
   .modal-head h3 { font-size: 19px; color: var(--text-title); }
   .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
@@ -230,6 +240,14 @@
   .form-row input, .form-row textarea, .form-row select { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text-main); font-size: 14px; line-height: 1.6; }
   .form-row textarea { min-height: 130px; resize: vertical; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1.2fr 2fr 1fr; gap: 10px; }
+  .modal-subbox {
+    border: 1px solid var(--border-box); background: var(--hover-bg);
+    border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px;
+  }
+  .modal-subbox-title { font-size: 13px; font-weight: bold; color: var(--accent-color); margin-bottom: 8px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-title); margin-bottom: 8px; }
+  .checkbox-row input[type="checkbox"] { width: auto; }
   .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
   .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
@@ -279,7 +297,7 @@
     h2 { font-size: 19px; margin: 24px 0 12px; }
     #footnote-popup { max-width: calc(100vw - 24px); }
     .numbers-grid { grid-template-columns: 1fr; }
-    .form-grid-2 { grid-template-columns: 1fr; }
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -532,7 +550,7 @@
     <div class="form-grid-2">
       <div class="form-row">
         <label>번호/코드 (선택)</label>
-        <input type="text" id="itemNoInput" placeholder="예: 01">
+        <input type="text" id="itemNoInput" placeholder="예: 01, 24">
       </div>
       <div class="form-row">
         <label>항목 이름 *</label>
@@ -544,21 +562,93 @@
       </div>
       <div class="form-row">
         <label>등급/태그</label>
-        <input type="text" id="itemTierInput" placeholder="예: 일반">
+        <input type="text" id="itemTierInput" placeholder="예: 일반 / 트리플 넘버스">
+      </div>
+      <div class="form-row">
+        <label>부가 슬롯 / 레벨 (선택)</label>
+        <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
+      </div>
+      <div class="form-row">
+        <label>별도 레벨 줄 (선택)</label>
+        <input type="text" id="itemLevelInput" placeholder="예: 아이템 레벨 300">
       </div>
     </div>
-    <div class="form-row">
-      <label>핵심 수치/스탯 (줄바꿈으로 여러 줄 입력)</label>
-      <textarea id="itemStatsInput" style="min-height:60px;" placeholder="예: 마력 회복 +5"></textarea>
+
+    <div class="modal-subbox">
+      <div class="modal-subbox-title">휘두르기 속도 · 밀쳐내기 · 착용 제한 · 파괴불가</div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="itemIndestructibleInput">
+        <label for="itemIndestructibleInput" style="margin:0; font-weight:600;">등급 옆 '파괴불가' 표시</label>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>별도 파괴불가 문구</label>
+          <input type="text" id="itemIndestructibleLineInput" placeholder="예: 파괴불가 (하급)">
+        </div>
+        <div class="form-row">
+          <label>착용 가능 조건</label>
+          <input type="text" id="itemReqInput" placeholder="예: 요정 전용">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>경고 문구 (빨간색)</label>
+        <input type="text" id="itemWarningInput" placeholder="예: 바바리안·인간 전용 · 쓸 수 없음">
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <label>휘두르기 속도 · 밀쳐내기 · 무기 태그 (줄바꿈으로 여러 줄 가능)</label>
+        <textarea id="itemWeaponTagsInput" style="min-height:55px;" placeholder="예: 휘두르기 느림 · 길다 · 밀어낸다&#10;양손 무기 · 방패 칸이 잠긴다"></textarea>
+      </div>
     </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>핵심 수치/스탯 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="itemStatsInput" style="min-height:60px;" placeholder="예: 무기 공격력 118&#10;마력 회복 +5"></textarea>
+      </div>
+      <div class="form-row">
+        <label>추가 스탯 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="itemExtraStatsInput" style="min-height:60px;" placeholder="예: 근력 +25&#10;민첩성 +30"></textarea>
+      </div>
+    </div>
+
     <div class="form-row">
       <label>설명</label>
       <textarea id="itemLoreInput" style="min-height:65px;" placeholder="항목 설명을 입력하세요."></textarea>
     </div>
+
     <div class="form-row">
       <label>특수 효과 / 참고 사항 (줄바꿈으로 여러 줄 입력)</label>
       <textarea id="itemEffectsInput" style="min-height:65px;" placeholder="· 효과 설명을 입력하세요."></textarea>
     </div>
+
+    <div class="modal-subbox">
+      <div class="modal-subbox-title">액티브 스킬 · 부가 설명 · 발동 조건</div>
+      <div class="form-grid-3">
+        <div class="form-row">
+          <label>액티브 이름</label>
+          <input type="text" id="itemActiveNameInput" placeholder="예: (A) 돌진 베기">
+        </div>
+        <div class="form-row">
+          <label>액티브 설명</label>
+          <input type="text" id="itemActiveDescInput" placeholder="예: 전방으로 돌진하며 밀쳐낸다">
+        </div>
+        <div class="form-row">
+          <label>쿨타임/자원</label>
+          <input type="text" id="itemActiveCoolInput" placeholder="예: (쿨 30초)">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>부가 설명 (subnote)</label>
+          <textarea id="itemSubnoteInput" style="min-height:55px;" placeholder="예: 넘버스의 힘은 도시 밖에서만 깨어난다"></textarea>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>발동 조건 (condition)</label>
+          <textarea id="itemConditionInput" style="min-height:55px;" placeholder="예: 특정 층에서만 효과가 발동한다."></textarea>
+        </div>
+      </div>
+    </div>
+
     <div class="form-grid-2">
       <div class="form-row">
         <label>출처/비고</label>
@@ -1260,10 +1350,13 @@
     const filtered = indexed.filter(({ item }) => {
       const itemCat = item.category || cats[0] || "기타";
       const matchCat = (currentCategory === "전체") || (itemCat === currentCategory);
+      const activeText = item.active ? `${item.active.name || ""} ${item.active.desc || ""} ${item.active.cool || ""}` : "";
       const searchable = [
-        item.no || "", item.name || "", itemCat, item.tier || "",
-        (item.stats || []).join(" "), item.lore || "",
-        (item.effects || []).join(" "), item.source || "", item.linkUrl || ""
+        item.no || "", item.name || "", itemCat, item.subSlot || "", item.itemLevel || "",
+        item.tier || "", item.indestructibleLine || "", item.warning || "", item.req || "",
+        item.weaponTags || "", (item.stats || []).join(" "), (item.extraStats || []).join(" "),
+        item.lore || "", activeText, (item.effects || []).join(" "),
+        item.subnote || "", item.condition || "", item.source || "", item.linkUrl || ""
       ].join(" ").toLowerCase();
       const matchQuery = !query || searchable.includes(query);
       return matchCat && matchQuery;
@@ -1276,12 +1369,26 @@
       const card = document.createElement("div");
       card.className = "ingame-card";
 
+      const displayCat = item.category || cats[0] || "기타";
       const titleDisplay = item.no ? `No. ${item.no} ${item.name}` : item.name;
       const metaPrefix = item.no ? `No. ${item.no} · ${item.tier || "일반"}` : (item.tier || "일반");
+      const slotDisplay = item.subSlot ? `${displayCat} · ${item.subSlot}` : displayCat;
+      const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : "";
+      const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : "";
+      const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : "";
+      const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : "";
+      const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : "";
+      const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : "";
       const statsHtml = (item.stats && item.stats.length > 0)
         ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
+      const extraStatsHtml = (item.extraStats && item.extraStats.length > 0)
+        ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
+      const activeHtml = (item.active && (item.active.name || item.active.desc || item.active.cool))
+        ? `<div class="card-active"><span class="active-name">${item.active.name || ""}</span> ${item.active.desc || ""} <span class="active-cool">${item.active.cool || ""}</span></div>` : "";
       const effectsHtml = (item.effects && item.effects.length > 0)
         ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join("")}</ul>` : "";
+      const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : "";
+      const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : "";
 
       let linkHtml = "";
       if (item.linkUrl && item.linkUrl.trim()) {
@@ -1290,17 +1397,24 @@
         linkHtml = `<div style="margin-top:6px;"><a href="${rawUrl}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ""}>🔗 연결된 페이지/URL 열기</a></div>`;
       }
 
-      const displayCat = item.category || cats[0] || "기타";
-
       card.innerHTML = `
         <div class="card-title">${titleDisplay}</div>
-        <div class="card-slot">${displayCat}</div>
+        <div class="card-slot">${slotDisplay}</div>
+        ${itemLevelHtml}
         <div class="card-meta-line">
-          <span class="meta-gold">${metaPrefix}</span> · <span class="meta-indestructible">도감 카드</span>
+          <span class="meta-gold">${metaPrefix}</span>${indestructibleHtml}
         </div>
+        ${indestructibleLineHtml}
+        ${warningHtml}
+        ${reqHtml}
         ${statsHtml}
+        ${weaponTagsHtml}
+        ${extraStatsHtml}
         <div class="card-lore">${item.lore || ""}</div>
+        ${activeHtml}
         ${effectsHtml}
+        ${subnoteHtml}
+        ${conditionHtml}
         <div class="card-source">
           <div><span class="card-source-label">비고:</span>${item.source || "정보 없음"}</div>
           ${linkHtml}
@@ -1507,9 +1621,22 @@
       document.getElementById("itemNameInput").value = "";
       document.getElementById("itemCategoryInput").value = cats[0] || "기타";
       document.getElementById("itemTierInput").value = "일반";
+      document.getElementById("itemSubSlotInput").value = "";
+      document.getElementById("itemLevelInput").value = "";
+      document.getElementById("itemIndestructibleInput").checked = false;
+      document.getElementById("itemIndestructibleLineInput").value = "";
+      document.getElementById("itemReqInput").value = "";
+      document.getElementById("itemWarningInput").value = "";
+      document.getElementById("itemWeaponTagsInput").value = "";
       document.getElementById("itemStatsInput").value = "";
+      document.getElementById("itemExtraStatsInput").value = "";
       document.getElementById("itemLoreInput").value = "";
       document.getElementById("itemEffectsInput").value = "";
+      document.getElementById("itemActiveNameInput").value = "";
+      document.getElementById("itemActiveDescInput").value = "";
+      document.getElementById("itemActiveCoolInput").value = "";
+      document.getElementById("itemSubnoteInput").value = "";
+      document.getElementById("itemConditionInput").value = "";
       document.getElementById("itemSourceInput").value = "";
       document.getElementById("itemLinkUrlInput").value = "";
       delBtn.style.display = "none";
@@ -1521,9 +1648,23 @@
       document.getElementById("itemNameInput").value = it.name || "";
       document.getElementById("itemCategoryInput").value = cats.includes(it.category) ? it.category : (cats[0] || "기타");
       document.getElementById("itemTierInput").value = it.tier || "일반";
+      document.getElementById("itemSubSlotInput").value = it.subSlot || "";
+      document.getElementById("itemLevelInput").value = it.itemLevel || "";
+      document.getElementById("itemIndestructibleInput").checked = Boolean(it.indestructible);
+      document.getElementById("itemIndestructibleLineInput").value = it.indestructibleLine || "";
+      document.getElementById("itemReqInput").value = it.req || "";
+      document.getElementById("itemWarningInput").value = it.warning || "";
+      document.getElementById("itemWeaponTagsInput").value = (it.weaponTags || "").replace(/<br\s*\/?>/gi, "\n");
       document.getElementById("itemStatsInput").value = (it.stats || []).join("\n");
+      document.getElementById("itemExtraStatsInput").value = (it.extraStats || []).join("\n");
       document.getElementById("itemLoreInput").value = it.lore || "";
       document.getElementById("itemEffectsInput").value = (it.effects || []).join("\n");
+      const act = it.active || {};
+      document.getElementById("itemActiveNameInput").value = act.name || "";
+      document.getElementById("itemActiveDescInput").value = act.desc || "";
+      document.getElementById("itemActiveCoolInput").value = act.cool || "";
+      document.getElementById("itemSubnoteInput").value = (it.subnote || "").replace(/<br\s*\/?>/gi, "\n");
+      document.getElementById("itemConditionInput").value = it.condition || "";
       document.getElementById("itemSourceInput").value = it.source || "";
       document.getElementById("itemLinkUrlInput").value = it.linkUrl || "";
       delBtn.style.display = "inline-block";
@@ -1540,16 +1681,35 @@
     const cats = getDocCategories();
     const idxStr = document.getElementById("editItemIndex").value;
     const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const extraStatsLines = document.getElementById("itemExtraStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
     const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const weaponTagsRaw = document.getElementById("itemWeaponTagsInput").value.trim().replace(/\n/g, "<br>");
+    const subnoteRaw = document.getElementById("itemSubnoteInput").value.trim().replace(/\n/g, "<br>");
+
+    const actName = document.getElementById("itemActiveNameInput").value.trim();
+    const actDesc = document.getElementById("itemActiveDescInput").value.trim();
+    const actCool = document.getElementById("itemActiveCoolInput").value.trim();
+    const activeObj = (actName || actDesc || actCool) ? { name: actName, desc: actDesc, cool: actCool } : null;
 
     const payload = {
       no: document.getElementById("itemNoInput").value.trim(),
       name,
       category: document.getElementById("itemCategoryInput").value || cats[0] || "기타",
       tier: document.getElementById("itemTierInput").value.trim() || "일반",
+      subSlot: document.getElementById("itemSubSlotInput").value.trim(),
+      itemLevel: document.getElementById("itemLevelInput").value.trim(),
+      indestructible: document.getElementById("itemIndestructibleInput").checked,
+      indestructibleLine: document.getElementById("itemIndestructibleLineInput").value.trim(),
+      req: document.getElementById("itemReqInput").value.trim(),
+      warning: document.getElementById("itemWarningInput").value.trim(),
+      weaponTags: weaponTagsRaw,
       stats: statsLines,
+      extraStats: extraStatsLines,
       lore: document.getElementById("itemLoreInput").value.trim(),
       effects: effectLines,
+      active: activeObj,
+      subnote: subnoteRaw,
+      condition: document.getElementById("itemConditionInput").value.trim(),
       source: document.getElementById("itemSourceInput").value.trim(),
       linkUrl: document.getElementById("itemLinkUrlInput").value.trim()
     };
