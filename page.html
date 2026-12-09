@@ -238,7 +238,7 @@
   .form-row { margin-bottom: 14px; }
   .form-row label { display: block; font-size: 13.5px; font-weight: bold; margin-bottom: 5px; color: var(--text-title); }
   .form-row input, .form-row textarea, .form-row select { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text-main); font-size: 14px; line-height: 1.6; }
-  .form-row textarea { min-height: 130px; resize: vertical; }
+  .form-row textarea { min-height: 110px; resize: vertical; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .form-grid-3 { display: grid; grid-template-columns: 1.2fr 2fr 1fr; gap: 10px; }
   .modal-subbox {
@@ -459,7 +459,7 @@
       <h3>✨ 새 문서 만들기</h3>
       <button class="modal-close" onclick="closeModal('createDocModal')">✕</button>
     </div>
-    <div class="helper-tip">도감 또는 설명 문서를 고르고 필요한 항목을 입력하세요.</div>
+    <div class="helper-tip">문서 종류, 도감 이름·카테고리, 첫 문단과 첫 도감 항목까지 한 번에 설정할 수 있습니다.</div>
     <div class="form-grid-2">
       <div class="form-row">
         <label>1. 새 문서 제목 *</label>
@@ -473,10 +473,21 @@
         </select>
       </div>
     </div>
-    <div class="form-row" id="newDocCategoriesRow">
-      <label>3. 도감 카테고리 (쉼표로 구분)</label>
-      <input type="text" id="newPageCategoriesInput" value="정수, 등장인물, 종족, 지역, 장비, 기타" placeholder="예: 정수, 몬스터, 아이템">
+
+    <div class="modal-subbox" id="newDocCatalogConfigBox">
+      <div class="modal-subbox-title">도감 영역 이름 및 카테고리 설정</div>
+      <div class="form-grid-2">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>도감 영역 이름</label>
+          <input type="text" id="newPageCardSectionTitleInput" value="도감 카드" placeholder="예: 정수 도감, 몬스터 도감">
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>도감 카테고리 (쉼표로 구분)</label>
+          <input type="text" id="newPageCategoriesInput" value="정수, 등장인물, 종족, 지역, 장비, 기타" placeholder="예: 정수, 몬스터, 아이템">
+        </div>
+      </div>
     </div>
+
     <div class="form-row">
       <label>첫 문단 제목</label>
       <input type="text" id="newPageFirstHeadingInput" value="개요">
@@ -492,6 +503,47 @@
       </div>
       <textarea id="newPageFirstBodyInput" placeholder="여기에 내용을 편하게 적어주세요."></textarea>
     </div>
+
+    <div class="modal-subbox" id="newDocFirstItemBox">
+      <div class="modal-subbox-title">첫 도감 항목 바로 추가 (선택)</div>
+      <div class="form-grid-3">
+        <div class="form-row">
+          <label>번호/코드</label>
+          <input type="text" id="newFirstItemNoInput" placeholder="예: 01">
+        </div>
+        <div class="form-row">
+          <label>항목 이름</label>
+          <input type="text" id="newFirstItemNameInput" placeholder="비워두면 첫 항목 미추가">
+        </div>
+        <div class="form-row">
+          <label>등급/태그</label>
+          <input type="text" id="newFirstItemTierInput" value="일반" placeholder="예: 일반">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>분류 이름 (위 카테고리에 자동 포함)</label>
+          <input type="text" id="newFirstItemCategoryInput" placeholder="예: 정수">
+        </div>
+        <div class="form-row">
+          <label>비고 / 출처</label>
+          <input type="text" id="newFirstItemSourceInput" placeholder="예: 1층 미궁">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>스탯 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="newFirstItemStatsInput" style="min-height:55px;" placeholder="예: 마력 회복 +5"></textarea>
+      </div>
+      <div class="form-row">
+        <label>설명</label>
+        <textarea id="newFirstItemLoreInput" style="min-height:55px;" placeholder="항목 설명을 입력하세요."></textarea>
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <label>특수 효과 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="newFirstItemEffectsInput" style="min-height:55px;" placeholder="· 효과 설명을 입력하세요."></textarea>
+      </div>
+    </div>
+
     <div class="form-row">
       <label>작성자 닉네임 (선택)</label>
       <input type="text" id="newPageEditorInput" placeholder="비워두면 '익명 편집자'로 표시됩니다">
@@ -929,10 +981,11 @@
 
   function toggleCatalogCreateFields() {
     const typeVal = document.getElementById("newPageDocTypeInput").value;
-    const catRow = document.getElementById("newDocCategoriesRow");
-    if (catRow) {
-      catRow.style.display = (typeVal === "catalog") ? "block" : "none";
-    }
+    const isCatalog = typeVal === "catalog";
+    const catBox = document.getElementById("newDocCatalogConfigBox");
+    const firstItemBox = document.getElementById("newDocFirstItemBox");
+    if (catBox) catBox.style.display = isCatalog ? "block" : "none";
+    if (firstItemBox) firstItemBox.style.display = isCatalog ? "block" : "none";
   }
 
   function jumpSearch() {
@@ -1186,9 +1239,18 @@
   function openCreateDocModal() {
     document.getElementById("newPageTitleInput").value = "";
     document.getElementById("newPageDocTypeInput").value = "catalog";
+    document.getElementById("newPageCardSectionTitleInput").value = "도감 카드";
     document.getElementById("newPageCategoriesInput").value = DEFAULT_CATEGORIES.join(", ");
     document.getElementById("newPageFirstHeadingInput").value = "개요";
     document.getElementById("newPageFirstBodyInput").value = "";
+    document.getElementById("newFirstItemNoInput").value = "";
+    document.getElementById("newFirstItemNameInput").value = "";
+    document.getElementById("newFirstItemTierInput").value = "일반";
+    document.getElementById("newFirstItemCategoryInput").value = "";
+    document.getElementById("newFirstItemSourceInput").value = "";
+    document.getElementById("newFirstItemStatsInput").value = "";
+    document.getElementById("newFirstItemLoreInput").value = "";
+    document.getElementById("newFirstItemEffectsInput").value = "";
     document.getElementById("newPageEditorInput").value = "";
     toggleCatalogCreateFields();
     openModal("createDocModal");
@@ -1232,9 +1294,31 @@
     if (!title) { alert("새 문서 제목을 입력해주세요!"); return; }
     const docType = document.getElementById("newPageDocTypeInput").value || "catalog";
     const typeMeta = DOC_TYPE_META[docType] || DOC_TYPE_META.catalog;
+
+    const cardSectionTitle = (document.getElementById("newPageCardSectionTitleInput").value || "").trim() || "도감 카드";
     const categories = docType === "catalog"
       ? parseCategoriesInput(document.getElementById("newPageCategoriesInput").value)
       : [...DEFAULT_CATEGORIES];
+
+    const firstItemName = (document.getElementById("newFirstItemNameInput").value || "").trim();
+    const firstItemCatInput = (document.getElementById("newFirstItemCategoryInput").value || "").trim();
+    if (docType === "catalog" && firstItemName && firstItemCatInput && !categories.includes(firstItemCatInput)) {
+      categories.push(firstItemCatInput);
+    }
+
+    const initialItems = [];
+    if (docType === "catalog" && firstItemName) {
+      initialItems.push({
+        no: (document.getElementById("newFirstItemNoInput").value || "").trim(),
+        name: firstItemName,
+        category: firstItemCatInput || categories[0] || "기타",
+        tier: (document.getElementById("newFirstItemTierInput").value || "").trim() || "일반",
+        stats: (document.getElementById("newFirstItemStatsInput").value || "").split("\n").map(s => s.trim()).filter(Boolean),
+        lore: (document.getElementById("newFirstItemLoreInput").value || "").trim(),
+        effects: (document.getElementById("newFirstItemEffectsInput").value || "").split("\n").map(s => s.trim()).filter(Boolean),
+        source: (document.getElementById("newFirstItemSourceInput").value || "").trim()
+      });
+    }
 
     const btn = document.getElementById("createDocSubmitBtn");
     btn.textContent = "만드는 중...";
@@ -1251,9 +1335,9 @@
       docType,
       categories,
       updatedAt: ts,
-      cardSectionTitle: "도감 카드",
+      cardSectionTitle,
       sections: [{ id: "s1", heading: firstHeading, body: firstBody }],
-      items: [],
+      items: initialItems,
       footnotes: Array.isArray(docState && docState.footnotes) ? JSON.parse(JSON.stringify(docState.footnotes)) : []
     };
 
