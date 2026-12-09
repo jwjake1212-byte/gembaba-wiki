@@ -576,9 +576,11 @@
         </div>
 
         <div class="map-legend-bar">
-          <span><i class="legend-dot" style="background:#44403c; border:1px solid #78716c;"></i><strong>칠흑의 강어귀:</strong> 이동속도 0.6배</span>
-          <span><i class="legend-dot" style="background:#e09f5a;"></i><strong>황혼의 비탈길:</strong> 등고선 경사 지형</span>
-          <span><i class="legend-dot" style="background:#e2e8f0;"></i><strong>외곽 경계선:</strong> 둥글게 마감된 구역 경계</span>
+          <span><i class="legend-dot" style="background:#38bdf8;"></i><strong>파란 직선:</strong> 구역 연결 포탈</span>
+          <span><i class="legend-dot" style="background:#94a3b8;"></i><strong>강철 언덕:</strong> 산맥 지형</span>
+          <span><i class="legend-dot" style="background:#22c55e;"></i><strong>오크 군락지:</strong> 초록 나무 군락</span>
+          <span><i class="legend-dot" style="background:#78716c;"></i><strong>녹빛 꼬리 습지:</strong> 탁한 습지·얕은 늪</span>
+          <span><i class="legend-dot" style="background:#44403c; border:1px solid #a8a29e;"></i><strong>칠흑의 강어귀:</strong> 이동속도 0.6배 · 섬 다수</span>
         </div>
 
         <div class="map-speed-panel">
@@ -613,7 +615,7 @@
         </div>
 
         <div class="map-route-summary" id="mapRouteSummary">
-          <strong>안내:</strong> 지도 위를 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 위치 클릭)하면 목적지까지의 최적 루트와 예상 시간이 계산됩니다.
+          <strong>안내:</strong> 지도 위를 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 위치 클릭)하면 최적 루트와 예상 시간이 계산됩니다.
         </div>
 
         <div class="map-pins-list" id="mapPinsList"></div>
@@ -1124,14 +1126,29 @@
 
   /* 3층 지도 구도 기반 지명 핀 */
   const DEFAULT_MAP_PINS = [
-    { name: "녹빛 꼬리 습지", nx: 0.45, ny: 0.16, color: "#a3e635" },
+    { name: "녹빛 꼬리 습지", nx: 0.46, ny: 0.17, color: "#b8b07a" },
     { name: "강철 언덕", nx: 0.74, ny: 0.24, color: "#cbd5e1" },
     { name: "황혼의 비탈길", nx: 0.21, ny: 0.48, color: "#fb923c" },
     { name: "마녀의 숲", nx: 0.43, ny: 0.56, color: "#e879f9" },
     { name: "탑", nx: 0.51, ny: 0.51, color: "#f2c265" },
     { name: "오크 군락지", nx: 0.77, ny: 0.50, color: "#4ade80" },
     { name: "석상", nx: 0.69, ny: 0.62, color: "#67c5cc" },
-    { name: "칠흑의 강어귀", nx: 0.53, ny: 0.82, color: "#a8a29e" }
+    { name: "칠흑의 강어귀", nx: 0.53, ny: 0.83, color: "#a8a29e" }
+  ];
+
+  /* 칠흑의 강어귀 섬 위치 좌표(정규화 좌표) */
+  const ESTUARY_ISLANDS = [
+    { nx: 0.31, ny: 0.78, rx: 34, ry: 15, rot: -0.12 },
+    { nx: 0.42, ny: 0.84, rx: 44, ry: 18, rot: 0.08 },
+    { nx: 0.56, ny: 0.77, rx: 38, ry: 15, rot: -0.05 },
+    { nx: 0.67, ny: 0.85, rx: 42, ry: 17, rot: 0.10 },
+    { nx: 0.79, ny: 0.79, rx: 32, ry: 14, rot: -0.14 }
+  ];
+
+  /* 파란색 직선 포탈 세그먼트 (정규화 좌표) */
+  const BLUE_PORTALS = [
+    { x1: 0.625, y1: 0.14, x2: 0.632, y2: 0.365 },
+    { x1: 0.635, y1: 0.375, x2: 0.785, y2: 0.372 }
   ];
 
   function toggleEditMode(forceState) {
@@ -1826,7 +1843,7 @@
     }
   }
 
-  /* ==================== 지도 문서 전용 로직 (둥근 외곽선 + 등고선 + A* + 지구력/기력/민첩) ==================== */
+  /* ==================== 지도 문서 전용 로직 ==================== */
   function ensureMapData() {
     if (!docState.mapData || typeof docState.mapData !== "object") {
       docState.mapData = {
@@ -1936,7 +1953,7 @@
     ctx.closePath();
   }
 
-  /* 통행 가능/감속 비용 그리드 생성 (파란 절벽 제거됨) */
+  /* 통행 가능/감속 비용 그리드 생성 */
   function buildWalkGridForCanvas(w, h) {
     mapGridCols = Math.max(20, Math.floor(w / MAP_CELL_SIZE));
     mapGridRows = Math.max(20, Math.floor(h / MAP_CELL_SIZE));
@@ -2337,7 +2354,7 @@
     await persistCurrentDoc("편집자", `지도 지명 삭제: '${removed.name}'`);
   }
 
-  /* ==================== 고화질 곡선 위키 지도 & 등고선 & 탑뷰 3D 렌더링 ==================== */
+  /* ==================== 지형 · 산 · 포탈 · 나무 · 습지 · 강어귀 섬 · 고퀄 3D 렌더링 ==================== */
   function drawSlopeContourLines(ctx, w, h, is3d) {
     ctx.save();
     ctx.beginPath();
@@ -2347,11 +2364,10 @@
     ctx.lineTo(w * 0.24, h * 0.87);
     ctx.bezierCurveTo(w * 0.16, h * 0.76, w * 0.13, h * 0.50, w * 0.15, h * 0.29);
     ctx.closePath();
-    ctx.fillStyle = "rgba(217, 119, 6, 0.24)";
+    ctx.fillStyle = is3d ? "rgba(180, 83, 9, 0.34)" : "rgba(217, 119, 6, 0.24)";
     ctx.fill();
     ctx.clip();
 
-    // 실제 지도 스타일 등고선(주곡선/간곡선 형태)
     const levels = [0.22, 0.36, 0.50, 0.64, 0.78];
     levels.forEach((t, idx) => {
       const isIndexContour = idx % 2 === 1;
@@ -2364,9 +2380,9 @@
         w * (baseX - 0.025), h * 0.86
       );
       ctx.strokeStyle = isIndexContour
-        ? "rgba(251, 191, 36, 0.88)"
-        : "rgba(245, 158, 11, 0.58)";
-      ctx.lineWidth = isIndexContour ? (is3d ? 3.2 : 2.6) : (is3d ? 1.8 : 1.5);
+        ? "rgba(251, 191, 36, 0.90)"
+        : "rgba(245, 158, 11, 0.60)";
+      ctx.lineWidth = isIndexContour ? (is3d ? 3.4 : 2.6) : (is3d ? 2.0 : 1.5);
       ctx.setLineDash(isIndexContour ? [] : [7, 5]);
       ctx.stroke();
     });
@@ -2374,14 +2390,341 @@
     ctx.restore();
   }
 
+  /* 녹빛 꼬리 습지: 탁하고 메마른 색감 + 얕은 늪 웅덩이 */
+  function drawDryMurkySwamp(ctx, w, h, is3d) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.34, h * 0.07);
+    ctx.bezierCurveTo(w * 0.45, h * 0.04, w * 0.56, h * 0.06, w * 0.62, h * 0.17);
+    ctx.bezierCurveTo(w * 0.62, h * 0.27, w * 0.60, h * 0.34, w * 0.56, h * 0.36);
+    ctx.bezierCurveTo(w * 0.46, h * 0.38, w * 0.36, h * 0.36, w * 0.32, h * 0.32);
+    ctx.closePath();
+
+    const marshGrad = ctx.createLinearGradient(w * 0.32, h * 0.06, w * 0.62, h * 0.36);
+    marshGrad.addColorStop(0, "rgba(116, 112, 74, 0.44)");
+    marshGrad.addColorStop(0.55, "rgba(92, 89, 60, 0.48)");
+    marshGrad.addColorStop(1, "rgba(74, 72, 52, 0.50)");
+    ctx.fillStyle = marshGrad;
+    ctx.fill();
+    ctx.clip();
+
+    // 메마른 갈대·건초 질감
+    ctx.strokeStyle = "rgba(168, 154, 104, 0.38)";
+    ctx.lineWidth = 2;
+    for (let gx = 0.35; gx <= 0.60; gx += 0.025) {
+      for (let gy = 0.09; gy <= 0.33; gy += 0.03) {
+        const px = w * gx;
+        const py = h * gy;
+        ctx.beginPath();
+        ctx.moveTo(px - 6, py + 4);
+        ctx.lineTo(px + 6, py - 4);
+        ctx.stroke();
+      }
+    }
+
+    // 얕은 늪 웅덩이들
+    const bogPools = [
+      { x: 0.41, y: 0.15, rx: 36, ry: 18 },
+      { x: 0.53, y: 0.19, rx: 42, ry: 20 },
+      { x: 0.46, y: 0.28, rx: 48, ry: 22 }
+    ];
+    bogPools.forEach(p => {
+      const px = w * p.x;
+      const py = h * p.y;
+      if (is3d) {
+        ctx.fillStyle = "rgba(20, 28, 26, 0.55)";
+        ctx.beginPath();
+        ctx.ellipse(px, py + 4, p.rx + 4, p.ry + 3, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const bogGrad = ctx.createRadialGradient(px - p.rx * 0.2, py - p.ry * 0.2, 4, px, py, p.rx);
+      bogGrad.addColorStop(0, "rgba(62, 92, 84, 0.72)");
+      bogGrad.addColorStop(0.7, "rgba(41, 62, 58, 0.78)");
+      bogGrad.addColorStop(1, "rgba(28, 42, 40, 0.82)");
+      ctx.fillStyle = bogGrad;
+      ctx.beginPath();
+      ctx.ellipse(px, py, p.rx, p.ry, -0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(148, 163, 120, 0.42)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+
+  /* 강철 언덕: 회색 산 지형 (2D + 3D 고퀄리티 산맥) */
+  function drawSteelMountainRange(ctx, w, h, is3d) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.635, h * 0.15);
+    ctx.lineTo(w * 0.85, h * 0.15);
+    ctx.lineTo(w * 0.85, h * 0.37);
+    ctx.lineTo(w * 0.638, h * 0.372);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(71, 85, 105, 0.28)";
+    ctx.fill();
+    ctx.clip();
+
+    const peaks = [
+      { px: 0.68, py: 0.23, bw: 85, bh: is3d ? 92 : 58 },
+      { px: 0.74, py: 0.20, bw: 105, bh: is3d ? 118 : 74 },
+      { px: 0.80, py: 0.25, bw: 92, bh: is3d ? 98 : 62 },
+      { px: 0.71, py: 0.32, bw: 96, bh: is3d ? 90 : 56 },
+      { px: 0.78, py: 0.33, bw: 88, bh: is3d ? 84 : 52 }
+    ];
+
+    peaks.forEach(pk => {
+      const cx = w * pk.px;
+      const baseY = h * pk.py + pk.bh * 0.45;
+      const topY = baseY - pk.bh;
+
+      // 산 그림자
+      ctx.fillStyle = "rgba(15, 23, 42, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(cx + (is3d ? 14 : 6), baseY + 4, pk.bw * 0.62, pk.bh * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 좌측 밝은 암석 사면
+      const leftGrad = ctx.createLinearGradient(cx - pk.bw * 0.5, topY, cx, baseY);
+      leftGrad.addColorStop(0, "#cbd5e1");
+      leftGrad.addColorStop(0.55, "#94a3b8");
+      leftGrad.addColorStop(1, "#64748b");
+      ctx.fillStyle = leftGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx - pk.bw * 0.55, baseY);
+      ctx.lineTo(cx + 2, baseY + 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // 우측 그늘진 암석 사면
+      const rightGrad = ctx.createLinearGradient(cx, topY, cx + pk.bw * 0.55, baseY);
+      rightGrad.addColorStop(0, "#94a3b8");
+      rightGrad.addColorStop(0.6, "#475569");
+      rightGrad.addColorStop(1, "#334155");
+      ctx.fillStyle = rightGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx + 2, baseY + 3);
+      ctx.lineTo(cx + pk.bw * 0.55, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // 능선 하이라이트 & 산등성이 선
+      ctx.strokeStyle = "rgba(241, 245, 249, 0.75)";
+      ctx.lineWidth = is3d ? 2.6 : 2.0;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx - pk.bw * 0.14, topY + pk.bh * 0.42);
+      ctx.lineTo(cx - pk.bw * 0.34, baseY - 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.65)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(cx, topY);
+      ctx.lineTo(cx + pk.bw * 0.18, topY + pk.bh * 0.48);
+      ctx.lineTo(cx + pk.bw * 0.42, baseY - 1);
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+
+  /* 오크 군락지: 초록색 나무들이 있는 곳 (2D + 3D 고퀄리티 나무 군락) */
+  function drawOrcForestTrees(ctx, w, h, is3d) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(w * 0.635, h * 0.38);
+    ctx.bezierCurveTo(w * 0.73, h * 0.36, w * 0.83, h * 0.36, w * 0.87, h * 0.40);
+    ctx.bezierCurveTo(w * 0.90, h * 0.52, w * 0.89, h * 0.65, w * 0.85, h * 0.71);
+    ctx.lineTo(w * 0.635, h * 0.71);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(21, 128, 61, 0.22)";
+    ctx.fill();
+    ctx.clip();
+
+    const treeCoords = [
+      [0.66, 0.41, 18], [0.70, 0.42, 21], [0.75, 0.40, 19], [0.80, 0.42, 22], [0.85, 0.44, 18],
+      [0.65, 0.48, 20], [0.71, 0.48, 23], [0.77, 0.48, 20], [0.83, 0.49, 21],
+      [0.66, 0.58, 19], [0.71, 0.59, 22], [0.77, 0.58, 20], [0.82, 0.60, 22], [0.86, 0.63, 18],
+      [0.67, 0.67, 20], [0.73, 0.68, 21], [0.79, 0.67, 22], [0.84, 0.68, 19]
+    ];
+
+    treeCoords.forEach(([nx, ny, rad]) => {
+      const tx = w * nx;
+      const ty = h * ny;
+
+      // 지면 그림자
+      ctx.fillStyle = "rgba(5, 46, 22, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(tx + (is3d ? 9 : 4), ty + (is3d ? 7 : 4), rad * 1.05, rad * 0.68, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (is3d) {
+        // 3D 나무 기둥
+        ctx.fillStyle = "#5c3a21";
+        ctx.fillRect(tx - 4, ty - 14, 8, 16);
+      }
+
+      const crownY = is3d ? ty - 20 : ty;
+      const crownGrad = ctx.createRadialGradient(
+        tx - rad * 0.3, crownY - rad * 0.3, rad * 0.15,
+        tx, crownY, rad * 1.05
+      );
+      crownGrad.addColorStop(0, "#4ade80");
+      crownGrad.addColorStop(0.55, "#16a34a");
+      crownGrad.addColorStop(1, "#14532d");
+
+      ctx.fillStyle = crownGrad;
+      ctx.beginPath();
+      ctx.arc(tx, crownY, rad, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(187, 247, 208, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+
+    ctx.restore();
+  }
+
+  /* 칠흑의 강어귀: 어두운 수역 + 섬들 위치 */
+  function drawDarkEstuaryWithIslands(ctx, w, h, is3d) {
+    ctx.save();
+    traceDarkRiverEstuaryPath(ctx, w, h);
+
+    const waterGrad = ctx.createLinearGradient(0, h * 0.70, 0, h * 0.94);
+    waterGrad.addColorStop(0, "#1c2229");
+    waterGrad.addColorStop(0.5, "#14181e");
+    waterGrad.addColorStop(1, "#0d1015");
+    ctx.fillStyle = waterGrad;
+    ctx.fill();
+    ctx.clip();
+
+    // 잔물결
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.12)";
+    ctx.lineWidth = 2;
+    for (let ry = 0.74; ry <= 0.90; ry += 0.04) {
+      ctx.beginPath();
+      ctx.moveTo(w * 0.25, h * ry);
+      ctx.bezierCurveTo(w * 0.45, h * (ry - 0.012), w * 0.68, h * (ry + 0.012), w * 0.87, h * ry);
+      ctx.stroke();
+    }
+
+    // 섬들 위치 렌더링
+    ESTUARY_ISLANDS.forEach((isl, idx) => {
+      const ix = w * isl.nx;
+      const iy = h * isl.ny;
+
+      if (is3d) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+        ctx.beginPath();
+        ctx.ellipse(ix + 5, iy + 11, isl.rx * 1.04, isl.ry * 0.95, isl.rot, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const islandY = is3d ? iy - 5 : iy;
+
+      // 섬 모래/암석 토대
+      ctx.fillStyle = "#786a56";
+      ctx.strokeStyle = "#292524";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.ellipse(ix, islandY, isl.rx, isl.ry, isl.rot, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 섬 상단 초지
+      const turfGrad = ctx.createRadialGradient(
+        ix - isl.rx * 0.2, islandY - isl.ry * 0.2, 3,
+        ix, islandY, isl.rx * 0.85
+      );
+      turfGrad.addColorStop(0, "#84cc16");
+      turfGrad.addColorStop(1, "#3f6212");
+      ctx.fillStyle = turfGrad;
+      ctx.beginPath();
+      ctx.ellipse(ix, islandY - 1.5, isl.rx * 0.78, isl.ry * 0.72, isl.rot, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 섬 위치 마커/라벨
+      ctx.font = "bold 15px 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.strokeStyle = "#090b0f";
+      ctx.lineWidth = 4;
+      const tagText = `섬 ${idx + 1}`;
+      ctx.strokeText(tagText, ix, islandY - isl.ry - 7);
+      ctx.fillStyle = "#fde68a";
+      ctx.fillText(tagText, ix, islandY - isl.ry - 7);
+    });
+
+    ctx.restore();
+  }
+
+  /* 파란색 직선 포탈 렌더링 */
+  function drawBluePortals(ctx, w, h, is3d) {
+    BLUE_PORTALS.forEach(pt => {
+      const x1 = pt.x1 * w;
+      const y1 = pt.y1 * h;
+      const x2 = pt.x2 * w;
+      const y2 = pt.y2 * h;
+
+      ctx.save();
+      if (is3d) {
+        ctx.strokeStyle = "rgba(2, 132, 199, 0.35)";
+        ctx.lineWidth = 18;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(x1, y1 + 8);
+        ctx.lineTo(x2, y2 + 8);
+        ctx.stroke();
+      }
+
+      // 외곽 파란 글로우
+      ctx.shadowColor = "#38bdf8";
+      ctx.shadowBlur = is3d ? 18 : 10;
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = is3d ? 10 : 8;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // 중심 밝은 포탈 코어 라인
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#bae6fd";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      // 양끝 포탈 노드
+      [[x1, y1], [x2, y2]].forEach(([nx, ny]) => {
+        ctx.fillStyle = "#e0f2fe";
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(nx, ny, is3d ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      });
+
+      ctx.restore();
+    });
+  }
+
   function drawCurvedWikiMapScene(ctx, w, h, is3d) {
     const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
-    bgGrad.addColorStop(0, "#121720");
-    bgGrad.addColorStop(1, "#0b0e14");
+    bgGrad.addColorStop(0, is3d ? "#0e1522" : "#121720");
+    bgGrad.addColorStop(1, "#090c11");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
     ctx.lineWidth = 1;
     for (let x = 0; x < w; x += 20) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
@@ -2392,112 +2735,56 @@
 
     if (is3d) {
       ctx.save();
-      ctx.translate(0, 22);
+      ctx.translate(0, 26);
       traceOuterBoundaryPath(ctx, w, h);
-      ctx.fillStyle = "#06080c";
+      ctx.fillStyle = "#040609";
       ctx.fill();
-      ctx.strokeStyle = "#1e293b";
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 5;
       ctx.stroke();
       ctx.restore();
     }
 
     ctx.save();
     traceOuterBoundaryPath(ctx, w, h);
-    ctx.fillStyle = "#1c2430";
+    const groundGrad = ctx.createRadialGradient(w * 0.48, h * 0.48, 80, w * 0.5, h * 0.5, w * 0.55);
+    groundGrad.addColorStop(0, is3d ? "#283548" : "#1f2937");
+    groundGrad.addColorStop(1, is3d ? "#161e2a" : "#161c26");
+    ctx.fillStyle = groundGrad;
     ctx.fill();
     ctx.clip();
 
-    // 녹빛 꼬리 습지
-    ctx.beginPath();
-    ctx.moveTo(w * 0.34, h * 0.07);
-    ctx.bezierCurveTo(w * 0.45, h * 0.04, w * 0.56, h * 0.06, w * 0.62, h * 0.17);
-    ctx.bezierCurveTo(w * 0.62, h * 0.27, w * 0.60, h * 0.34, w * 0.56, h * 0.36);
-    ctx.bezierCurveTo(w * 0.46, h * 0.38, w * 0.36, h * 0.36, w * 0.32, h * 0.32);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(132, 204, 22, 0.28)";
-    ctx.fill();
+    // 1. 녹빛 꼬리 습지 (탁하고 메마른 톤 + 얕은 늪)
+    drawDryMurkySwamp(ctx, w, h, is3d);
 
-    ctx.fillStyle = "rgba(74, 222, 128, 0.45)";
-    const swampDots = [
-      [0.39, 0.14], [0.46, 0.12], [0.52, 0.15], [0.42, 0.21], [0.49, 0.20],
-      [0.55, 0.23], [0.38, 0.28], [0.45, 0.29], [0.52, 0.30]
-    ];
-    swampDots.forEach(([dx, dy]) => {
-      ctx.beginPath();
-      ctx.arc(w * dx, h * dy, 9, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    // 2. 강철 언덕 (회색 산 지형)
+    drawSteelMountainRange(ctx, w, h, is3d);
 
-    // 강철 언덕
-    ctx.beginPath();
-    ctx.moveTo(w * 0.63, h * 0.16);
-    ctx.lineTo(w * 0.84, h * 0.16);
-    ctx.lineTo(w * 0.84, h * 0.37);
-    ctx.lineTo(w * 0.635, h * 0.375);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(148, 163, 184, 0.24)";
-    ctx.fill();
-
-    // 황혼의 비탈길 (등고선 적용, 보라색 선 제거)
+    // 3. 황혼의 비탈길 (실제 지도 등고선)
     drawSlopeContourLines(ctx, w, h, is3d);
 
-    // 오크 군락지
-    ctx.beginPath();
-    ctx.moveTo(w * 0.63, h * 0.38);
-    ctx.bezierCurveTo(w * 0.73, h * 0.36, w * 0.83, h * 0.36, w * 0.87, h * 0.40);
-    ctx.bezierCurveTo(w * 0.90, h * 0.52, w * 0.89, h * 0.65, w * 0.85, h * 0.71);
-    ctx.lineTo(w * 0.63, h * 0.71);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(34, 197, 94, 0.26)";
-    ctx.fill();
+    // 4. 오크 군락지 (초록색 나무 군락)
+    drawOrcForestTrees(ctx, w, h, is3d);
 
-    const orcNodes = [
-      [0.67, 0.43], [0.73, 0.43], [0.80, 0.45],
-      [0.67, 0.64], [0.76, 0.64], [0.83, 0.64]
-    ];
-    ctx.strokeStyle = "rgba(217, 119, 6, 0.75)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.67, h * 0.43); ctx.lineTo(w * 0.73, h * 0.43); ctx.lineTo(w * 0.80, h * 0.45);
-    ctx.moveTo(w * 0.73, h * 0.43); ctx.lineTo(w * 0.73, h * 0.64);
-    ctx.moveTo(w * 0.67, h * 0.64); ctx.lineTo(w * 0.83, h * 0.64);
-    ctx.stroke();
+    // 5. 칠흑의 강어귀 (섬들 위치 포함)
+    drawDarkEstuaryWithIslands(ctx, w, h, is3d);
 
-    orcNodes.forEach(([nx, ny]) => {
-      ctx.fillStyle = "#f8fafc";
-      ctx.strokeStyle = "#b45309";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(w * nx, h * ny, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    });
-
-    // 칠흑의 강어귀 (이동속도 0.6배)
-    traceDarkRiverEstuaryPath(ctx, w, h);
-    ctx.fillStyle = "#2b2825";
-    ctx.fill();
-    ctx.strokeStyle = "#57534e";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = "rgba(101, 163, 13, 0.35)";
-    for (let gx = 0.28; gx <= 0.83; gx += 0.045) {
-      for (let gy = 0.75; gy <= 0.88; gy += 0.045) {
-        ctx.beginPath();
-        ctx.roundRect(w * gx, h * gy, 14, 6, 3);
-        ctx.fill();
-      }
-    }
-
-    // 마녀의 숲 원형 구역
+    // 6. 마녀의 숲 원형 구역
     const cx = w * 0.455;
     const cy = h * 0.545;
     const rad = Math.min(w, h) * 0.175;
-    ctx.fillStyle = "rgba(30, 36, 48, 0.85)";
+    if (is3d) {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.45)";
+      ctx.beginPath();
+      ctx.arc(cx + 6, cy + 10, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const forestGrad = ctx.createRadialGradient(cx - rad * 0.25, cy - rad * 0.25, 10, cx, cy, rad);
+    forestGrad.addColorStop(0, "rgba(59, 43, 79, 0.65)");
+    forestGrad.addColorStop(1, "rgba(26, 32, 46, 0.88)");
+    ctx.fillStyle = forestGrad;
     ctx.strokeStyle = "#c084fc";
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2.6;
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
     ctx.fill();
@@ -2518,22 +2805,40 @@
     ctx.stroke();
     ctx.restore();
 
-    // 탑 아이콘
+    // 파란색 직선 포탈 렌더링
+    drawBluePortals(ctx, w, h, is3d);
+
+    // 탑 아이콘 (고퀄 3D 타워)
     const tx = w * 0.51;
     const ty = h * 0.51;
     ctx.save();
     if (is3d) {
-      ctx.fillStyle = "#92400e";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
       ctx.beginPath();
-      ctx.ellipse(tx, ty, 16, 12, 0, 0, Math.PI * 2);
+      ctx.ellipse(tx + 8, ty + 8, 22, 14, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#d97706";
-      ctx.fillRect(tx - 13, ty - 26, 26, 26);
-      ctx.fillStyle = "#fbbf24";
+
+      const towerBodyGrad = ctx.createLinearGradient(tx - 16, ty, tx + 16, ty);
+      towerBodyGrad.addColorStop(0, "#fef08a");
+      towerBodyGrad.addColorStop(0.5, "#d97706");
+      towerBodyGrad.addColorStop(1, "#78350f");
+      ctx.fillStyle = towerBodyGrad;
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.ellipse(tx, ty - 26, 14, 10, 0, 0, Math.PI * 2);
+      ctx.roundRect(tx - 14, ty - 38, 28, 38, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      const roofGrad = ctx.createLinearGradient(tx - 18, ty - 48, tx + 18, ty - 34);
+      roofGrad.addColorStop(0, "#fde047");
+      roofGrad.addColorStop(1, "#b45309");
+      ctx.fillStyle = roofGrad;
+      ctx.beginPath();
+      ctx.moveTo(tx - 19, ty - 36);
+      ctx.lineTo(tx, ty - 54);
+      ctx.lineTo(tx + 19, ty - 36);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
     } else {
@@ -2568,11 +2873,11 @@
 
     ctx.save();
     if (mapIs3dView) {
-      ctx.fillStyle = "#090c10";
+      ctx.fillStyle = "#07090e";
       ctx.fillRect(0, 0, w, h);
-      ctx.translate(w * 0.5, h * 0.51);
-      ctx.scale(0.92, 0.82);
-      ctx.translate(-w * 0.5, -h * 0.5);
+      ctx.translate(w * 0.5, h * 0.50);
+      ctx.scale(0.93, 0.80);
+      ctx.translate(-w * 0.5, -h * 0.48);
     }
 
     if (mapUseSimplified || !mapImgObj) {
@@ -2720,8 +3025,8 @@
     let nx = (clientX - rect.left) / rect.width;
     let ny = (clientY - rect.top) / rect.height;
     if (mapIs3dView) {
-      nx = 0.5 + (nx - 0.5) / 0.92;
-      ny = 0.5 + (ny - 0.51) / 0.82;
+      nx = 0.5 + (nx - 0.5) / 0.93;
+      ny = 0.48 + (ny - 0.50) / 0.80;
     }
     return {
       nx: Math.max(0, Math.min(1, nx)),
