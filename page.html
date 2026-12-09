@@ -221,7 +221,7 @@
   .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
   .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
 
-  /* ==================== 판타지 월드맵 시뮬레이터 개선 UI ==================== */
+  /* ==================== 판타지 월드맵 시뮬레이터 UI ==================== */
   .map-workspace {
     border: 1px solid var(--border-box);
     background: var(--hover-bg);
@@ -234,7 +234,6 @@
     gap: 12px;
   }
 
-  /* 상단 모드 툴바 */
   .sim-toolbar-top {
     display: flex;
     flex-wrap: wrap;
@@ -285,7 +284,6 @@
   }
   .sim-reset-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
 
-  /* 실시간 상태 HUD 바 (스태미나 · 재생/일시정지 · 배속) */
   .sim-hud-bar {
     background: var(--bg-card);
     border: 1px solid var(--border-box);
@@ -384,7 +382,6 @@
     color: #ffffff;
   }
 
-  /* 스탯 & 이동 옵션 4열 카드 그리드 */
   .sim-stats-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -457,7 +454,6 @@
     cursor: pointer;
   }
 
-  /* 캔버스 프레임 */
   .map-canvas-frame {
     position: relative;
     width: 100%;
@@ -479,41 +475,23 @@
     cursor: crosshair;
   }
 
-  /* 하단 지형 범례 & 조작 단축키 바 */
   .sim-footer-bar {
     display: flex;
     flex-wrap: wrap;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
     gap: 10px;
     background: var(--bg-card);
     border: 1px solid var(--border-box);
     border-radius: 10px;
-    padding: 10px 14px;
+    padding: 9px 14px;
     font-size: 12.5px;
   }
-  .sim-legend-group, .sim-shortcut-group {
+  .sim-shortcut-group {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 12px;
-  }
-  .sim-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--hover-bg);
-    border: 1px solid var(--border-box);
-    padding: 3px 9px;
-    border-radius: 14px;
-    font-size: 12px;
-    color: var(--text-main);
-  }
-  .sim-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    display: inline-block;
+    gap: 8px 14px;
   }
   .sim-kbd {
     background: var(--bg-body);
@@ -530,6 +508,9 @@
     flex-wrap: wrap;
     gap: 6px;
     align-items: center;
+  }
+  .map-pins-list:empty {
+    display: none;
   }
   .map-pin-tag {
     display: inline-flex;
@@ -549,6 +530,47 @@
     font-weight: bold;
     margin-left: 2px;
     cursor: pointer;
+  }
+
+  /* 커스텀 컬러 피커 컨트롤 */
+  .color-picker-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .color-picker-wrap input[type="color"] {
+    width: 54px;
+    height: 40px;
+    padding: 2px;
+    border-radius: 6px;
+    border: 1px solid var(--border-box);
+    background: var(--bg-body);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .color-hex-input {
+    width: 115px !important;
+    font-family: monospace;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .color-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .color-swatch-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid var(--border-box);
+    cursor: pointer;
+    transition: transform 0.12s ease;
+  }
+  .color-swatch-btn:hover {
+    transform: scale(1.15);
+    border-color: #ffffff;
   }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
@@ -814,13 +836,8 @@
           <canvas id="simCanvas" width="900" height="600"></canvas>
         </div>
 
-        <!-- 지형 범례 & 조작 단축키 바 -->
+        <!-- 조작 단축키 바 -->
         <div class="sim-footer-bar">
-          <div class="sim-legend-group">
-            <span class="sim-chip"><span class="sim-dot" style="background:#2980b9;"></span>강어귀 <strong>0.5x</strong> (섬 정상)</span>
-            <span class="sim-chip"><span class="sim-dot" style="background:#7f8c8d;"></span>강철 언덕 <strong>0.9x</strong></span>
-            <span class="sim-chip"><span class="sim-dot" style="background:#576574;"></span>산악 장애물 우회</span>
-          </div>
           <div class="sim-shortcut-group">
             <span><span class="sim-kbd">좌클릭+드래그</span> 출발·도착 설정</span>
             <span><span class="sim-kbd">Alt+클릭</span> 경유지</span>
@@ -880,33 +897,40 @@
 
 <div id="footnote-popup"></div>
 
-<!-- 지명 라벨 입력 모달 -->
+<!-- 지명 라벨 입력 모달 (자유 색상 피커) -->
 <div class="wiki-modal-backdrop" id="mapLabelModal">
   <div class="wiki-modal" style="max-width:460px;">
     <div class="modal-head">
       <h3>🏷️ 지명 핀 추가 / 수정</h3>
       <button class="modal-close" onclick="closeModal('mapLabelModal')">✕</button>
     </div>
-    <div class="helper-tip">시뮬레이터 지도 위 특정 위치에 사용자 지정 지명 핀을 표시합니다.</div>
     <input type="hidden" id="mapLabelNormX">
     <input type="hidden" id="mapLabelNormY">
     <input type="hidden" id="mapLabelEditIndex">
     <div class="form-row">
-      <label>지역 / 지명 이름 *</label>
-      <input type="text" id="mapLabelTextInput" placeholder="예: 숨겨진 상자, 보스 스폰 지점" onkeydown="if(event.key==='Enter') saveMapLabelPin()">
+      <label>이름 *</label>
+      <input type="text" id="mapLabelTextInput" placeholder="예: 숨겨진 상자, 보스 위치" onkeydown="if(event.key==='Enter') saveMapLabelPin()">
     </div>
     <div class="form-row">
-      <label>라벨 색상</label>
-      <select id="mapLabelColorInput">
-        <option value="#f1c40f">황금색 (주요 지점)</option>
-        <option value="#00cec9">청록색 (거점/포탈)</option>
-        <option value="#ff7675">붉은색 (위험/보스)</option>
-        <option value="#ffffff">흰색 (일반 메모)</option>
-      </select>
+      <label>원하는 색상 선택</label>
+      <div class="color-picker-wrap">
+        <input type="color" id="mapLabelColorInput" value="#f1c40f" oninput="syncColorHexFromPicker(this.value)">
+        <input type="text" id="mapLabelColorHexInput" class="color-hex-input" value="#F1C40F" maxlength="7" placeholder="#F1C40F" oninput="syncColorPickerFromHex(this.value)">
+      </div>
+      <div class="color-swatches">
+        <button type="button" class="color-swatch-btn" style="background:#f1c40f;" onclick="applyPresetPinColor('#f1c40f')" title="황금색"></button>
+        <button type="button" class="color-swatch-btn" style="background:#00cec9;" onclick="applyPresetPinColor('#00cec9')" title="청록색"></button>
+        <button type="button" class="color-swatch-btn" style="background:#ff7675;" onclick="applyPresetPinColor('#ff7675')" title="산호색"></button>
+        <button type="button" class="color-swatch-btn" style="background:#a29bfe;" onclick="applyPresetPinColor('#a29bfe')" title="연보라"></button>
+        <button type="button" class="color-swatch-btn" style="background:#55efc4;" onclick="applyPresetPinColor('#55efc4')" title="민트"></button>
+        <button type="button" class="color-swatch-btn" style="background:#fd79a8;" onclick="applyPresetPinColor('#fd79a8')" title="핑크"></button>
+        <button type="button" class="color-swatch-btn" style="background:#74b9ff;" onclick="applyPresetPinColor('#74b9ff')" title="하늘색"></button>
+        <button type="button" class="color-swatch-btn" style="background:#ffffff;" onclick="applyPresetPinColor('#ffffff')" title="흰색"></button>
+      </div>
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('mapLabelModal')">취소</button>
-      <button class="btn-primary" onclick="saveMapLabelPin()">지명 저장</button>
+      <button class="btn-primary" onclick="saveMapLabelPin()">저장</button>
     </div>
   </div>
 </div>
@@ -971,7 +995,7 @@
         </div>
       </div>
       <div class="form-row" style="margin-top:10px; margin-bottom:0;">
-        <label>추가 지명 핀 목록 (선택 · 쉼표 구분)</label>
+        <label>추가 핀 목록 (선택 · 쉼표 구분)</label>
         <input type="text" id="newPageMapInitialLabelsInput" placeholder="예: 출발 거점, 채집터">
       </div>
     </div>
@@ -1946,7 +1970,7 @@
     }
   }
 
-  /* ==================== 판타지 월드맵 시뮬레이터 로직 (기본 지명 글자 제거) ==================== */
+  /* ==================== 판타지 월드맵 시뮬레이터 로직 ==================== */
   const SIM_TS = 20, SIM_MPP = 7.5, SIM_COLS = 45, SIM_ROWS = 30;
   const simIsWall = (col, row) => {
     if (row <= 0 || row >= SIM_ROWS - 1 || col <= 0 || col >= SIM_COLS - 1) return true;
@@ -2051,1080 +2075,4 @@
     const ec = Math.floor(ex / SIM_TS), er = Math.floor(ey / SIM_TS);
     if (simIsWall(ec, er)) return [];
     if (sc === ec && sr === er) return [{ x: ex, y: ey }];
-    let open = [{ c: sc, r: sr, g: 0, f: 0, par: null }], closed = new Set();
-    const dirs = [
-      { dc: 0, dr: -1, d: 1 }, { dc: 0, dr: 1, d: 1 }, { dc: -1, dr: 0, d: 1 }, { dc: 1, dr: 0, d: 1 },
-      { dc: -1, dr: -1, d: 1.414 }, { dc: 1, dr: -1, d: 1.414 }, { dc: -1, dr: 1, d: 1.414 }, { dc: 1, dr: 1, d: 1.414 }
-    ];
-    while (open.length) {
-      open.sort((a, b) => a.f - b.f);
-      let cur = open.shift();
-      if (cur.c === ec && cur.r === er) {
-        let res = [];
-        while (cur.par) {
-          res.push({ x: cur.c * SIM_TS + 10, y: cur.r * SIM_TS + 10 });
-          cur = cur.par;
-        }
-        res.reverse();
-        if (res.length) {
-          res.pop();
-          res.push({ x: ex, y: ey });
-        }
-        return res;
-      }
-      closed.add(cur.c + "," + cur.r);
-      for (let dir of dirs) {
-        let nc = cur.c + dir.dc, nr = cur.r + dir.dr;
-        if (!simIsWall(nc, nr) && !closed.has(nc + "," + nr)) {
-          if (dir.d > 1 && (simIsWall(nc, cur.r) || simIsWall(cur.c, nr))) continue;
-          let cost = 1.0 / simGetTerrainMult(nc * SIM_TS + 10, nr * SIM_TS + 10);
-          let g = cur.g + dir.d * cost, f = g + Math.hypot(ec - nc, er - nr);
-          let exNode = open.find(n => n.c === nc && n.r === nr);
-          if (!exNode) open.push({ c: nc, r: nr, g, f, par: cur });
-          else if (g < exNode.g) { exNode.g = g; exNode.f = f; exNode.par = cur; }
-        }
-      }
-    }
-    return [];
-  }
-
-  function simRebuildRoute() {
-    let pts = [...simPlayer.wps];
-    if (simPlayer.dest) pts.push(simPlayer.dest);
-    simPlayer.path = [];
-    let cx = simPlayer.x, cy = simPlayer.y;
-    for (let pt of pts) {
-      let seg = simFindPath(cx, cy, pt.x, pt.y);
-      if (seg.length) {
-        simPlayer.path.push(...seg);
-        cx = pt.x;
-        cy = pt.y;
-      }
-    }
-  }
-
-  function simCalcMetrics(pts, stopIdx = -1, stopPt = null) {
-    let px = 0, timePx = 0;
-    for (let i = 0; i < pts.length - 1; i++) {
-      let p1 = pts[i], p2 = (i === stopIdx && stopPt) ? stopPt : pts[i + 1];
-      let len = Math.hypot(p2.x - p1.x, p2.y - p1.y);
-      px += len;
-      timePx += len / simGetTerrainMult((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
-      if (i === stopIdx) break;
-    }
-    return { px, timePx };
-  }
-
-  const simFmtTime = s => s <= 0 ? "0초" : (s >= 60 ? Math.floor(s / 60) + "분 " + Math.floor(s % 60) + "초" : s.toFixed(1) + "초");
-  const simLandSpd = () => (5 / SIM_MPP) * (1 + simAgi * 0.0004) * (simBoots ? 1.8 : 1.0);
-
-  function simCalcCycleTime(timePx) {
-    let sp = simLandSpd(), reg = 30 * (1 + simEng * 0.0002), t = 0, rem = timePx, s = simCurS, d = simDelay, ex = simExh;
-    if (!ex && s > 0) {
-      let runT = s / 10, runDist = sp * 1.8 * runT;
-      if (rem <= runDist) return rem / (sp * 1.8);
-      rem -= runDist; t += runT; s = 0; d = 1.0; ex = true;
-    }
-    if (ex && s < simMaxS) {
-      let waitT = d, recT = (simMaxS - s) / reg, walkT = waitT + recT, walkDist = sp * walkT;
-      if (rem <= walkDist) return t + rem / sp;
-      rem -= walkDist; t += walkT;
-    }
-    let fullRunT = simMaxS / 10, fullRunDist = sp * 1.8 * fullRunT;
-    let fullWalkT = 1.0 + (simMaxS / reg), fullWalkDist = sp * fullWalkT;
-    let cycleDist = fullRunDist + fullWalkDist, fullCycles = Math.floor(rem / cycleDist);
-    t += fullCycles * (fullRunT + fullWalkT);
-    rem -= fullCycles * cycleDist;
-    if (rem <= fullRunDist) return t + rem / (sp * 1.8);
-    return t + fullRunT + (rem - fullRunDist) / sp;
-  }
-
-  function getSimCanvasLogicalXY(canvas, clientX, clientY) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY
-    };
-  }
-
-  function renderMapPinsList() {
-    const listEl = document.getElementById("mapPinsList");
-    if (!listEl) return;
-    const md = ensureMapData();
-    if (!md.pins.length) {
-      listEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">등록된 지명 핀이 없습니다. 상단 <strong>'🏷️ 지명 핀 추가'</strong> 탭을 눌러 원하는 위치에 지명을 기록해 보세요.</span>`;
-      return;
-    }
-    listEl.innerHTML = md.pins.map((pin, idx) => `
-      <span class="map-pin-tag" onclick="openEditMapLabelModal(${idx})" title="클릭해서 지명 수정">
-        <span style="color:${pin.color || '#f1c40f'};">●</span> ${escapeHtmlText(pin.name)}
-        <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapPin(${idx});" title="삭제">✕</span>
-      </span>
-    `).join("");
-  }
-
-  function openNewMapLabelModal(nx, ny) {
-    document.getElementById("mapLabelNormX").value = String(nx);
-    document.getElementById("mapLabelNormY").value = String(ny);
-    document.getElementById("mapLabelEditIndex").value = "";
-    document.getElementById("mapLabelTextInput").value = "";
-    document.getElementById("mapLabelColorInput").value = "#f1c40f";
-    openModal("mapLabelModal");
-    setTimeout(() => document.getElementById("mapLabelTextInput").focus(), 50);
-  }
-
-  function openEditMapLabelModal(idx) {
-    const md = ensureMapData();
-    const pin = md.pins[idx];
-    if (!pin) return;
-    document.getElementById("mapLabelNormX").value = String(pin.nx);
-    document.getElementById("mapLabelNormY").value = String(pin.ny);
-    document.getElementById("mapLabelEditIndex").value = String(idx);
-    document.getElementById("mapLabelTextInput").value = pin.name || "";
-    document.getElementById("mapLabelColorInput").value = pin.color || "#f1c40f";
-    openModal("mapLabelModal");
-  }
-
-  async function saveMapLabelPin() {
-    const name = document.getElementById("mapLabelTextInput").value.trim();
-    if (!name) { alert("지명 이름을 입력해주세요!"); return; }
-    const nx = parseFloat(document.getElementById("mapLabelNormX").value) || 0.5;
-    const ny = parseFloat(document.getElementById("mapLabelNormY").value) || 0.5;
-    const color = document.getElementById("mapLabelColorInput").value || "#f1c40f";
-    const editIdxStr = document.getElementById("mapLabelEditIndex").value;
-
-    const md = ensureMapData();
-    if (editIdxStr !== "") {
-      const idx = parseInt(editIdxStr, 10);
-      if (md.pins[idx]) { md.pins[idx].name = name; md.pins[idx].color = color; }
-    } else {
-      md.pins.push({ name, nx, ny, color });
-    }
-    closeModal("mapLabelModal");
-    renderMapPinsList();
-    await persistCurrentDoc("편집자", `지도 지명 핀 기록: '${name}'`);
-  }
-
-  async function deleteMapPin(idx) {
-    const md = ensureMapData();
-    const removed = md.pins[idx];
-    if (!removed) return;
-    md.pins.splice(idx, 1);
-    renderMapPinsList();
-    await persistCurrentDoc("편집자", `지도 지명 핀 삭제: '${removed.name}'`);
-  }
-
-  async function saveMapDataNow() {
-    const md = ensureMapData();
-    md.end = Math.max(0, parseInt(document.getElementById("sim-end").value, 10) || 0);
-    md.eng = Math.max(0, parseInt(document.getElementById("sim-eng").value, 10) || 0);
-    md.agi = Math.max(0, parseInt(document.getElementById("sim-agi").value, 10) || 0);
-    md.autoRun = Boolean(document.getElementById("sim-auto-run").checked);
-    md.boots = Boolean(document.getElementById("sim-boots").checked);
-    await persistCurrentDoc("편집자", "판타지 월드맵 시뮬레이터 스탯 및 지명 저장");
-    alert("시뮬레이터 스탯 설정과 지명 핀이 저장되었습니다.");
-  }
-
-  function simLoop(now) {
-    if (!docState || (DOC_TYPE_META[docState.docType] || {}).hasMap !== true) {
-      simLoopStarted = false;
-      return;
-    }
-    const c = document.getElementById("simCanvas");
-    if (!c) { simLoopStarted = false; return; }
-    const ctx = c.getContext("2d");
-
-    let rawDt = Math.min(0.05, Math.max(0, (now - simLastTime) / 1000));
-    simLastTime = now;
-    let dt = (simPaused || simDrag) ? 0 : rawDt * simSpd;
-    let moving = simPlayer.path.length > 0 && !simDrag && !simPaused;
-    let wantRun = (simShiftDown || simAutoRun) && moving;
-
-    if (dt > 0) {
-      if (wantRun && !simExh && simCurS > 0) {
-        simPlayer.run = true;
-        simCurS -= 10 * dt;
-        simDelay = 1.0;
-        if (simCurS <= 0) {
-          simCurS = 0;
-          simExh = true;
-          simPlayer.run = false;
-        }
-      } else {
-        simPlayer.run = false;
-        if (simCurS < simMaxS) {
-          if (simDelay > 0) {
-            simDelay = Math.max(0, simDelay - dt);
-          } else {
-            simCurS += 30 * (1 + simEng * 0.02) * dt;
-            if (simCurS >= simMaxS - 0.01) { simCurS = simMaxS; simExh = false; }
-          }
-        } else {
-          simExh = false;
-        }
-      }
-    } else {
-      simPlayer.run = false;
-    }
-
-    let curSpd = simLandSpd() * simGetTerrainMult(simPlayer.x, simPlayer.y) * (simPlayer.run ? 1.8 : 1.0);
-    if (moving) {
-      let t = simPlayer.path[0], dx = t.x - simPlayer.x, dy = t.y - simPlayer.y, d = Math.hypot(dx, dy), step = curSpd * dt;
-      if (d <= step) {
-        simPlayer.x = t.x;
-        simPlayer.y = t.y;
-        simPlayer.vis.push({ x: simPlayer.x, y: simPlayer.y });
-        simPlayer.path.shift();
-        if (simPlayer.wps.length && Math.hypot(simPlayer.x - simPlayer.wps[0].x, simPlayer.y - simPlayer.wps[0].y) <= 4) {
-          simPlayer.wps.shift();
-        }
-        if (!simPlayer.path.length) {
-          simPlayer.dest = null;
-          simPlayer.wps = [];
-          simHov = null;
-        }
-      } else {
-        simPlayer.x += (dx / d) * step;
-        simPlayer.y += (dy / d) * step;
-      }
-    }
-
-    const barEl = document.getElementById("sim-stam-bar");
-    const txtEl = document.getElementById("sim-stam-txt");
-    const stEl = document.getElementById("sim-stat-txt");
-    if (barEl && txtEl && stEl) {
-      barEl.style.width = ((simCurS / simMaxS) * 100) + "%";
-      barEl.style.background = simPaused
-        ? "#95a5a6"
-        : (simExh ? "linear-gradient(90deg, #c0392b, #e74c3c)" : (simPlayer.run ? "linear-gradient(90deg, #e67e22, #f39c12)" : "linear-gradient(90deg, #27ae60, #2ecc71)"));
-      txtEl.innerText = Math.ceil(simCurS) + " / " + simMaxS;
-      const ms = (curSpd * SIM_MPP).toFixed(2);
-      const wt = simInWater(simPlayer.x, simPlayer.y) ? " [🌊강물 0.5x]" : (simInSteelHill(simPlayer.x, simPlayer.y) ? " [⛰️언덕 0.9x]" : "");
-      if (simDrag) { stEl.innerText = "경로 설정 중..."; stEl.style.color = "#74b9ff"; }
-      else if (simPaused) { stEl.innerText = "⏸ 일시정지 (" + ms + "m/s)" + wt; stEl.style.color = "#f39c12"; }
-      else if (simExh) { stEl.innerText = "탈진! (" + (simDelay > 0 ? simDelay.toFixed(1) + "초 대기" : "회복 중") + ")" + wt; stEl.style.color = "#e74c3c"; }
-      else if (wantRun && !simExh && simCurS > 0) { stEl.innerText = "달리는 중 (" + ms + "m/s)" + wt; stEl.style.color = "#f39c12"; }
-      else { stEl.innerText = (simCurS < simMaxS ? "회복 중" : "최대치") + " (" + ms + "m/s)" + wt; stEl.style.color = "#2ecc71"; }
-    }
-
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = "rgba(0,0,0,0.08)";
-    ctx.lineWidth = 1;
-    for (let r = 0; r < SIM_ROWS; r++) {
-      for (let col = 0; col < SIM_COLS; col++) ctx.strokeRect(col * SIM_TS, r * SIM_TS, SIM_TS, SIM_TS);
-    }
-
-    // 지형 도형만 렌더링 (기본 지역 글자 제거됨)
-    simRegions.forEach(reg => {
-      ctx.fillStyle = reg.bg;
-      ctx.strokeStyle = reg.bd;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      reg.cir ? ctx.arc(reg.x, reg.y, reg.r, 0, Math.PI * 2) : ctx.roundRect(reg.x - reg.w / 2, reg.y - reg.h / 2, reg.w, reg.h, 15);
-      ctx.fill();
-      ctx.stroke();
-      if (reg.riv) {
-        simIslands.forEach(isl => {
-          ctx.beginPath(); ctx.arc(isl.x, isl.y, 4, 0, Math.PI * 2); ctx.fillStyle = "#ffeaa7"; ctx.fill();
-          ctx.beginPath(); ctx.arc(isl.x, isl.y, 2.5, 0, Math.PI * 2); ctx.fillStyle = "#55efc4"; ctx.fill();
-        });
-      }
-    });
-
-    for (let r = 0; r < SIM_ROWS; r++) {
-      for (let col = 0; col < SIM_COLS; col++) {
-        if (simIsWall(col, r)) {
-          let x = col * SIM_TS, y = r * SIM_TS;
-          if (r === 0 || r === SIM_ROWS - 1 || col === 0 || col === SIM_COLS - 1) {
-            ctx.fillStyle = "#2f3640";
-            ctx.fillRect(x, y, SIM_TS, SIM_TS);
-          } else {
-            ctx.fillStyle = "#576574";
-            ctx.beginPath(); ctx.moveTo(x + 10, y + 2); ctx.lineTo(x + 18, y + 18); ctx.lineTo(x + 2, y + 18); ctx.fill();
-            ctx.fillStyle = "#f5f6fa";
-            ctx.beginPath(); ctx.moveTo(x + 10, y + 2); ctx.lineTo(x + 13, y + 8); ctx.lineTo(x + 7, y + 8); ctx.fill();
-          }
-        }
-      }
-    }
-
-    // 사용자가 직접 추가한 지명 핀만 렌더링
-    const md = ensureMapData();
-    (md.pins || []).forEach(pin => {
-      const px = pin.nx * c.width;
-      const py = pin.ny * c.height;
-      ctx.save();
-      ctx.fillStyle = pin.color || "#f1c40f";
-      ctx.strokeStyle = "#1e272e";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      ctx.font = 'bold 12px "Malgun Gothic"';
-      const tw = ctx.measureText(pin.name).width;
-      const bw = tw + 14, bh = 22;
-      const bx = Math.max(4, Math.min(c.width - bw - 4, px - bw / 2));
-      const by = Math.max(4, py - bh - 7);
-      ctx.fillStyle = "rgba(30, 39, 46, 0.86)";
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill();
-      ctx.strokeStyle = pin.color || "#f1c40f";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      ctx.fillStyle = pin.color || "#f1c40f";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(pin.name, bx + bw / 2, by + bh / 2);
-      ctx.restore();
-    });
-
-    if (simPlayer.vis.length) {
-      let hPts = [...simPlayer.vis, { x: simPlayer.x, y: simPlayer.y }];
-      ctx.beginPath();
-      ctx.moveTo(hPts[0].x, hPts[0].y);
-      hPts.forEach(pt => ctx.lineTo(pt.x, pt.y));
-      ctx.strokeStyle = "rgba(47,54,64,0.35)";
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([4, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    if (simPlayer.path.length) {
-      let fPts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], dest = fPts[fPts.length - 1];
-      ctx.beginPath();
-      ctx.moveTo(fPts[0].x, fPts[0].y);
-      fPts.forEach(pt => ctx.lineTo(pt.x, pt.y));
-      ctx.strokeStyle = simBoots ? "#6c5ce7" : "#0984e3";
-      ctx.lineWidth = 3.5;
-      ctx.setLineDash([6, 4]);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      ctx.arc(dest.x, dest.y, 6, 0, Math.PI * 2);
-      ctx.fillStyle = "#d63031";
-      ctx.fill();
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = "white";
-      ctx.stroke();
-
-      if (simHov && simLastMx >= 0 && simPlayer.path.length) {
-        let pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], minD = 14;
-        simHov = null;
-        for (let i = 0; i < pts.length - 1; i++) {
-          let p1 = pts[i], p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y, l2 = dx * dx + dy * dy;
-          let t = l2 ? Math.max(0, Math.min(1, ((simLastMx - p1.x) * dx + (simLastMy - p1.y) * dy) / l2)) : 0;
-          let cx = p1.x + t * dx, cy = p1.y + t * dy, d = Math.hypot(simLastMx - cx, simLastMy - cy);
-          if (d <= minD) { minD = d; let m = simCalcMetrics(pts, i, { x: cx, y: cy }); simHov = { x: cx, y: cy, ...m }; }
-        }
-      }
-
-      simPlayer.wps.forEach((w, idx) => {
-        ctx.beginPath(); ctx.arc(w.x, w.y, 7, 0, Math.PI * 2); ctx.fillStyle = "#f1c40f"; ctx.fill();
-        ctx.lineWidth = 2; ctx.strokeStyle = "#2d3436"; ctx.stroke();
-        ctx.fillStyle = "#2d3436"; ctx.font = "bold 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.fillText(idx + 1, w.x, w.y);
-      });
-
-      let targetInfo = simHov;
-      if (!targetInfo) {
-        let m = simCalcMetrics(fPts), half = m.px / 2, mx = dest.x, my = dest.y;
-        for (let i = 0; i < fPts.length - 1; i++) {
-          let sl = Math.hypot(fPts[i + 1].x - fPts[i].x, fPts[i + 1].y - fPts[i].y);
-          if (half <= sl && sl > 0) {
-            mx = fPts[i].x + (fPts[i + 1].x - fPts[i].x) * (half / sl);
-            my = fPts[i].y + (fPts[i + 1].y - fPts[i].y) * (half / sl);
-            break;
-          }
-          half -= sl;
-        }
-        targetInfo = { x: mx, y: my, px: m.px, timePx: m.timePx };
-      } else {
-        ctx.beginPath(); ctx.arc(simHov.x, simHov.y, 5, 0, Math.PI * 2); ctx.fillStyle = "#ffeaa7"; ctx.fill();
-        ctx.strokeStyle = "#2d3436"; ctx.stroke();
-      }
-
-      let meters = Math.round(targetInfo.px * SIM_MPP);
-      let dStr = meters >= 1000 ? (meters / 1000).toFixed(2) + "km" : meters + "m";
-      let l1 = (simHov ? "📍 해당 지점까지: " : "📏 남은 거리: ") + dStr;
-      let l2 = "🚶 기본: " + simFmtTime(targetInfo.timePx / simLandSpd()) + " | 🏃 달리기: " + simFmtTime(simCalcCycleTime(targetInfo.timePx));
-      ctx.font = 'bold 12px "Malgun Gothic"';
-      let bw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 22, bh = 44;
-      let bx = Math.max(10, Math.min(c.width - bw - 10, targetInfo.x - bw / 2));
-      let by = targetInfo.y - bh - 12 < 10 ? targetInfo.y + 16 : targetInfo.y - bh - 12;
-      ctx.fillStyle = "rgba(25,32,38,0.85)";
-      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
-      ctx.strokeStyle = simHov ? "#ffeaa7" : "#74b9ff";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      ctx.textAlign = "left";
-      ctx.textBaseline = "top";
-      ctx.fillStyle = simHov ? "#ffeaa7" : "#74b9ff";
-      ctx.fillText(l1, bx + 11, by + 7);
-      ctx.fillStyle = "#dfe6e9";
-      ctx.font = '11.5px "Malgun Gothic"';
-      ctx.fillText(l2, bx + 11, by + 24);
-    }
-
-    ctx.beginPath();
-    ctx.arc(simPlayer.x, simPlayer.y, 7, 0, Math.PI * 2);
-    ctx.fillStyle = simPlayer.run ? "#e67e22" : (simBoots ? "#6c5ce7" : "#0984e3");
-    ctx.fill();
-    ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "white";
-    ctx.stroke();
-
-    ctx.fillStyle = "rgba(47,54,64,0.85)";
-    ctx.beginPath(); ctx.roundRect(25, 543, 120, 34, 6); ctx.fill();
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(35, 560); ctx.lineTo(35, 565); ctx.lineTo(135, 565); ctx.lineTo(135, 560); ctx.stroke();
-    ctx.fillStyle = "#fff";
-    ctx.font = 'bold 11px "Malgun Gothic"';
-    ctx.textAlign = "center";
-    ctx.fillText("750m (5칸)", 85, 554);
-
-    requestAnimationFrame(simLoop);
-  }
-
-  function initFantasyWorldMapSimulator() {
-    const c = document.getElementById("simCanvas");
-    if (!c) return;
-    const md = ensureMapData();
-
-    document.getElementById("sim-end").value = md.end || 0;
-    document.getElementById("sim-eng").value = md.eng || 0;
-    document.getElementById("sim-agi").value = md.agi || 0;
-    document.getElementById("sim-auto-run").checked = md.autoRun !== false;
-    document.getElementById("sim-boots").checked = Boolean(md.boots);
-    simAutoRun = md.autoRun !== false;
-    simBoots = Boolean(md.boots);
-
-    updateSimStats();
-    renderMapPinsList();
-
-    if (c.dataset.bound !== "1") {
-      c.dataset.bound = "1";
-
-      document.getElementById("sim-auto-run").onchange = e => { simAutoRun = e.target.checked; };
-      document.getElementById("sim-boots").onchange = e => { simBoots = e.target.checked; };
-      document.getElementById("sim-end").oninput = updateSimStats;
-      document.getElementById("sim-eng").oninput = updateSimStats;
-      document.getElementById("sim-agi").oninput = updateSimStats;
-
-      window.addEventListener("keydown", e => {
-        if (!docState || (DOC_TYPE_META[docState.docType] || {}).hasMap !== true) return;
-        if (e.repeat) return;
-        if (e.key === "Shift") simShiftDown = true;
-        if (e.key === "Alt" && simDrag && simLastMx >= 0 && simWalkOk(simLastMx, simLastMy)) {
-          e.preventDefault();
-          simPlayer.wps.push({ x: simLastMx, y: simLastMy });
-          simPlayer.dest = { x: simLastMx, y: simLastMy };
-          simRebuildRoute();
-        }
-        if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
-          e.preventDefault();
-          toggleSimPause();
-        }
-      });
-
-      window.addEventListener("keyup", e => {
-        if (e.key === "Shift") simShiftDown = false;
-      });
-
-      c.onmousedown = e => {
-        if (e.button !== 0) return;
-        const { x: mx, y: my } = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
-
-        if (mapInteractionMode === "label") {
-          openNewMapLabelModal(mx / c.width, my / c.height);
-          return;
-        }
-
-        if (e.altKey && simWalkOk(mx, my)) {
-          e.preventDefault();
-          simDrag = "alt_wp";
-          simHov = null;
-          if (simPlayer.dest) simPlayer.wps.push(simPlayer.dest);
-          simPlayer.dest = { x: mx, y: my };
-          if (!simPlayer.vis.length) simPlayer.vis = [{ x: simPlayer.x, y: simPlayer.y }];
-          simRebuildRoute();
-          return;
-        }
-        if (Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= 14) {
-          simDrag = "p";
-          simHov = null;
-          return;
-        }
-        let wIdx = simPlayer.wps.findIndex(w => Math.hypot(mx - w.x, my - w.y) <= 12);
-        if (wIdx >= 0) {
-          simDrag = "wp";
-          simDragWpIdx = wIdx;
-          simHov = null;
-          return;
-        }
-        if (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= 14) {
-          simDrag = "d";
-          simHov = null;
-          simCurS = simMaxS;
-          simDelay = 0;
-          simExh = false;
-          return;
-        }
-        if (simWalkOk(mx, my)) {
-          simDrag = "new";
-          simHov = null;
-          simPlayer.x = mx;
-          simPlayer.y = my;
-          simPlayer.path = [];
-          simPlayer.wps = [];
-          simPlayer.dest = null;
-          simPlayer.vis = [{ x: mx, y: my }];
-          simCurS = simMaxS;
-          simDelay = 0;
-          simExh = false;
-        }
-      };
-
-      c.onmousemove = e => {
-        const { x: mx, y: my } = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
-        simLastMx = mx;
-        simLastMy = my;
-
-        if (mapInteractionMode === "label") {
-          c.style.cursor = "copy";
-          return;
-        }
-
-        if (!simDrag) {
-          simHov = null;
-          if (simPlayer.path.length) {
-            let pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], minD = 14;
-            for (let i = 0; i < pts.length - 1; i++) {
-              let p1 = pts[i], p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y, l2 = dx * dx + dy * dy;
-              let t = l2 ? Math.max(0, Math.min(1, ((mx - p1.x) * dx + (my - p1.y) * dy) / l2)) : 0;
-              let cx = p1.x + t * dx, cy = p1.y + t * dy, d = Math.hypot(mx - cx, my - cy);
-              if (d <= minD) { minD = d; let m = simCalcMetrics(pts, i, { x: cx, y: cy }); simHov = { x: cx, y: cy, ...m }; }
-            }
-          }
-          let overWp = simPlayer.wps.some(w => Math.hypot(mx - w.x, my - w.y) <= 12);
-          c.style.cursor = (overWp || Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= 14 || (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= 14)) ? "grab" : (simHov ? "pointer" : "crosshair");
-          return;
-        }
-        c.style.cursor = "grabbing";
-        if (!simWalkOk(mx, my)) return;
-        if (simDrag === "alt_wp") {
-          if (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) >= 45) {
-            simPlayer.wps.push(simPlayer.dest);
-            simPlayer.dest = { x: mx, y: my };
-            simRebuildRoute();
-          }
-        } else if (simDrag === "p") {
-          simPlayer.x = mx;
-          simPlayer.y = my;
-          simPlayer.vis = [{ x: mx, y: my }];
-          simRebuildRoute();
-        } else if (simDrag === "wp") {
-          simPlayer.wps[simDragWpIdx].x = mx;
-          simPlayer.wps[simDragWpIdx].y = my;
-          simRebuildRoute();
-        } else {
-          simPlayer.dest = { x: mx, y: my };
-          simRebuildRoute();
-        }
-      };
-
-      window.addEventListener("mouseup", () => { if (simDrag) simDrag = null; });
-      c.onmouseleave = () => { simHov = null; simLastMx = -1; simLastMy = -1; };
-    }
-
-    if (!simLoopStarted) {
-      simLoopStarted = true;
-      simLastTime = performance.now();
-      requestAnimationFrame(simLoop);
-    }
-  }
-
-  /* ==================== 도감 및 일반 문서 로직 ==================== */
-  function setCategoryFilter(cat, btnEl) {
-    currentCategory = cat;
-    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
-    btnEl.classList.add("active");
-    renderCards();
-  }
-
-  function renderCards() {
-    if (!docState) return;
-    renderCategoryUI();
-    const cats = getDocCategories();
-    const items = Array.isArray(docState.items) ? docState.items : [];
-    const query = document.getElementById("cardSearchInput").value.trim().toLowerCase();
-    const grid = document.getElementById("cardsGrid");
-    const countEl = document.getElementById("resultCount");
-
-    const indexed = items.map((item, idx) => ({ item, idx }));
-    const filtered = indexed.filter(({ item }) => {
-      const itemCat = item.category || cats[0] || "기타";
-      const matchCat = (currentCategory === "전체") || (itemCat === currentCategory);
-      const activeText = item.active ? `${item.active.name || ""} ${item.active.desc || ""} ${item.active.cool || ""}` : "";
-      const searchable = [
-        item.no || "", item.name || "", itemCat, item.subSlot || "", item.itemLevel || "",
-        item.tier || "", item.indestructibleLine || "", item.warning || "", item.req || "",
-        item.weaponTags || "", (item.stats || []).join(" "), (item.extraStats || []).join(" "),
-        item.lore || "", activeText, (item.effects || []).join(" "),
-        item.subnote || "", item.condition || "", item.source || "", item.linkUrl || ""
-      ].join(" ").toLowerCase();
-      return matchCat && (!query || searchable.includes(query));
-    });
-
-    countEl.textContent = `검색 결과: 총 ${filtered.length}개의 항목`;
-    grid.innerHTML = "";
-
-    filtered.forEach(({ item, idx }) => {
-      const card = document.createElement("div");
-      card.className = "ingame-card";
-
-      const displayCat = item.category || cats[0] || "기타";
-      const titleDisplay = item.no ? `No. ${item.no} ${item.name}` : item.name;
-      const metaPrefix = item.no ? `No. ${item.no} · ${item.tier || "일반"}` : (item.tier || "일반");
-      const slotDisplay = item.subSlot ? `${displayCat} · ${item.subSlot}` : displayCat;
-      const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : "";
-      const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : "";
-      const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : "";
-      const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : "";
-      const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : "";
-      const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : "";
-      const statsHtml = (item.stats && item.stats.length > 0) ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
-      const extraStatsHtml = (item.extraStats && item.extraStats.length > 0) ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
-      const activeHtml = (item.active && (item.active.name || item.active.desc || item.active.cool)) ? `<div class="card-active"><span class="active-name">${item.active.name || ""}</span> ${item.active.desc || ""} <span class="active-cool">${item.active.cool || ""}</span></div>` : "";
-      const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join("")}</ul>` : "";
-      const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : "";
-      const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : "";
-
-      let linkHtml = "";
-      if (item.linkUrl && item.linkUrl.trim()) {
-        const rawUrl = item.linkUrl.trim().replace(/"/g, "&quot;");
-        const isExt = /^https?:\/\//i.test(rawUrl);
-        linkHtml = `<div style="margin-top:6px;"><a href="${rawUrl}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ""}>🔗 연결된 페이지/URL 열기</a></div>`;
-      }
-
-      card.innerHTML = `
-        <div class="card-title">${titleDisplay}</div>
-        <div class="card-slot">${slotDisplay}</div>
-        ${itemLevelHtml}
-        <div class="card-meta-line"><span class="meta-gold">${metaPrefix}</span>${indestructibleHtml}</div>
-        ${indestructibleLineHtml}
-        ${warningHtml}
-        ${reqHtml}
-        ${statsHtml}
-        ${weaponTagsHtml}
-        ${extraStatsHtml}
-        <div class="card-lore">${item.lore || ""}</div>
-        ${activeHtml}
-        ${effectsHtml}
-        ${subnoteHtml}
-        ${conditionHtml}
-        <div class="card-source">
-          <div><span class="card-source-label">비고:</span>${item.source || "정보 없음"}</div>
-          ${linkHtml}
-          <div class="card-actions edit-only">
-            <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
-          </div>
-        </div>
-      `;
-      grid.appendChild(card);
-    });
-  }
-
-  function renderPage() {
-    if (!docState) return;
-    if (!Array.isArray(docState.sections) || !docState.sections.length) docState.sections = [{ id: "s1", heading: "개요", body: "" }];
-    if (!Array.isArray(docState.items)) docState.items = [];
-    if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
-    if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
-    if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
-
-    const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
-    const showCatalog = Boolean(typeMeta.hasCatalog);
-    const showMap = Boolean(typeMeta.hasMap);
-    const extraSecNum = docState.sections.length + 1;
-
-    document.title = `${docState.title} - 겜바바 팬위키`;
-    document.getElementById("docTitleHeading").textContent = docState.title;
-    document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
-    document.getElementById("docKindBadge").textContent = typeMeta.label;
-    document.getElementById("cardSectionNumLink").textContent = `${extraSecNum}.`;
-    document.getElementById("cardSectionHeadingText").textContent = docState.cardSectionTitle;
-    document.getElementById("mapSectionNumLink").textContent = `${extraSecNum}.`;
-
-    const catalogWrapper = document.getElementById("catalogSectionWrapper");
-    if (catalogWrapper) catalogWrapper.style.display = showCatalog ? "block" : "none";
-
-    const mapWrapper = document.getElementById("mapSectionWrapper");
-    if (mapWrapper) mapWrapper.style.display = showMap ? "block" : "none";
-
-    const barAddCardBtn = document.getElementById("barAddCardBtn");
-    if (barAddCardBtn) barAddCardBtn.style.display = showCatalog ? "inline-block" : "none";
-
-    const moreAddCardBtn = document.getElementById("moreAddCardBtn");
-    if (moreAddCardBtn) moreAddCardBtn.style.display = showCatalog ? "flex" : "none";
-
-    const delDocBtn = document.getElementById("deleteDocBtn");
-    if (delDocBtn) delDocBtn.style.display = PROTECTED_SLUGS.includes(slug) ? "none" : "flex";
-
-    const toc = document.getElementById("tocList");
-    const container = document.getElementById("sectionsContainer");
-    toc.innerHTML = "";
-    container.innerHTML = "";
-
-    docState.sections.forEach((sec, idx) => {
-      const num = idx + 1;
-      const anchor = `s-${num}`;
-      const refUrl = extractReferenceTargetUrl(sec.body);
-      const highlighted = Boolean(refUrl) || hasDocReferenceNotice(sec.body);
-
-      const li = document.createElement("li");
-      if (highlighted) li.className = "toc-has-ref";
-      if (refUrl) {
-        const safeRefUrl = escapeHtmlText(refUrl);
-        const isExternal = /^https?:\/\//i.test(refUrl);
-        const extAttr = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
-        li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="${safeRefUrl}" class="toc-sec-link"${extAttr}>${escapeHtmlText(sec.heading)}</a>`;
-      } else {
-        li.innerHTML = `<a href="#${anchor}" class="toc-num-link">${num}.</a><a href="#${anchor}" class="toc-sec-link">${escapeHtmlText(sec.heading)}</a>`;
-      }
-      toc.appendChild(li);
-
-      const h2 = document.createElement("h2");
-      h2.id = anchor;
-      h2.innerHTML = `
-        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchor}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
-        <span class="sec-actions edit-only">
-          <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
-        </span>
-      `;
-      container.appendChild(h2);
-
-      const div = document.createElement("div");
-      div.innerHTML = (sec.body && sec.body.trim())
-        ? `<div class="section-body">${formatSectionBodyHtml(sec.body)}</div>`
-        : `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="toggleEditMode(true); openSectionEditor('${sec.id}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
-      container.appendChild(div);
-    });
-
-    if (showMap) {
-      const mapTocLi = document.createElement("li");
-      mapTocLi.innerHTML = `<a href="#s-map" class="toc-num-link">${extraSecNum}.</a><a href="#s-map" class="toc-sec-link">판타지 월드맵 시뮬레이터</a>`;
-      toc.appendChild(mapTocLi);
-      initFantasyWorldMapSimulator();
-    }
-
-    if (showCatalog) {
-      const cardsTocLi = document.createElement("li");
-      cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">${extraSecNum}.</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
-      toc.appendChild(cardsTocLi);
-      renderCards();
-    }
-
-    renderRecentWidget();
-    renderFootnotes();
-  }
-
-  async function persistCurrentDoc(editor, summary) {
-    docState.updatedAt = nowStr();
-    syncFootnotesWithBody();
-    const snap = JSON.parse(JSON.stringify(docState));
-    const rev = await WikiSync.saveDocAndRevision(docKey, snap, editor, summary, docState.updatedAt);
-    historyList.unshift({ id: rev.id, time: rev.created_at_str, editor: rev.editor, summary: rev.summary, snapshot: snap });
-    await registerInDocIndex(slug, docState.title);
-    renderPage();
-  }
-
-  function openTitleEditor() {
-    document.getElementById("newDocTitleInput").value = docState.title;
-    document.getElementById("titleEditorInput").value = "";
-    openModal("titleEditModal");
-  }
-
-  async function saveDocTitle() {
-    const t = document.getElementById("newDocTitleInput").value.trim();
-    if (!t) { alert("제목을 입력해주세요."); return; }
-    const prev = docState.title;
-    docState.title = t;
-    const editor = document.getElementById("titleEditorInput").value;
-    await persistCurrentDoc(editor, `제목 변경: '${prev}' → '${t}'`);
-    closeModal("titleEditModal");
-  }
-
-  function openCardSectionTitleModal() {
-    document.getElementById("cardSectionTitleInput").value = docState.cardSectionTitle || "도감 카드";
-    document.getElementById("cardCategoriesInput").value = getDocCategories().join(", ");
-    openModal("cardSectionTitleModal");
-  }
-
-  async function saveCardSectionTitle() {
-    const t = document.getElementById("cardSectionTitleInput").value.trim();
-    if (!t) { alert("도감 이름을 입력해주세요."); return; }
-    docState.cardSectionTitle = t;
-    docState.categories = parseCategoriesInput(document.getElementById("cardCategoriesInput").value);
-    await persistCurrentDoc("편집자", `도감 설정 수정: '${t}'`);
-    closeModal("cardSectionTitleModal");
-  }
-
-  function openSectionEditor(secId) {
-    const delBtn = document.getElementById("deleteSecModalBtn");
-    if (!secId) {
-      document.getElementById("editingSecId").value = "";
-      document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
-      document.getElementById("secHeadingInput").value = "";
-      document.getElementById("secContentInput").value = "";
-      delBtn.style.display = "none";
-    } else {
-      const sec = docState.sections.find(s => s.id === secId);
-      if (!sec) return;
-      document.getElementById("editingSecId").value = sec.id;
-      document.getElementById("secModalTitle").textContent = `✏️ '${sec.heading}' 편집하기`;
-      document.getElementById("secHeadingInput").value = sec.heading;
-      document.getElementById("secContentInput").value = sec.body || "";
-      delBtn.style.display = docState.sections.length > 1 ? "inline-block" : "none";
-    }
-    document.getElementById("secEditorInput").value = "";
-    openModal("sectionEditModal");
-  }
-
-  async function saveSectionEdit() {
-    const secId = document.getElementById("editingSecId").value;
-    const heading = document.getElementById("secHeadingInput").value.trim();
-    if (!heading) { alert("문단 제목을 입력해주세요."); return; }
-    const body = document.getElementById("secContentInput").value;
-    const editor = document.getElementById("secEditorInput").value;
-    let summary = "";
-
-    if (!secId) {
-      docState.sections.push({ id: "sec-" + Date.now(), heading, body });
-      summary = `'${heading}' 문단 추가`;
-    } else {
-      const sec = docState.sections.find(s => s.id === secId);
-      if (sec) { sec.heading = heading; sec.body = body; }
-      summary = `'${heading}' 문단 수정`;
-    }
-
-    await persistCurrentDoc(editor, summary);
-    closeModal("sectionEditModal");
-  }
-
-  async function deleteEditingSectionFromModal() {
-    const secId = document.getElementById("editingSecId").value;
-    if (!secId) return;
-    if ((docState.sections || []).length <= 1) { alert("최소 1개의 문단은 남아 있어야 합니다."); return; }
-    const target = docState.sections.find(s => s.id === secId);
-    if (!target) return;
-    if (!confirm(`'${target.heading}' 문단을 삭제할까요? (삭제 후에도 '🕒 역사'에서 복원할 수 있습니다.)`)) return;
-    docState.sections = docState.sections.filter(s => s.id !== secId);
-    const editor = document.getElementById("secEditorInput").value || "편집자";
-    closeModal("sectionEditModal");
-    await persistCurrentDoc(editor, `'${target.heading}' 문단 삭제`);
-  }
-
-  function openItemEditor(dataIndex) {
-    if (!Array.isArray(docState.items)) docState.items = [];
-    renderCategoryUI();
-    const cats = getDocCategories();
-    const delBtn = document.getElementById("deleteItemBtn");
-    if (dataIndex === null || dataIndex === undefined) {
-      document.getElementById("itemModalTitle").textContent = "➕ 새 도감 항목 추가";
-      document.getElementById("editItemIndex").value = "";
-      document.getElementById("itemNoInput").value = "";
-      document.getElementById("itemNameInput").value = "";
-      document.getElementById("itemCategoryInput").value = cats[0] || "기타";
-      document.getElementById("itemTierInput").value = "일반";
-      document.getElementById("itemSubSlotInput").value = "";
-      document.getElementById("itemLevelInput").value = "";
-      document.getElementById("itemIndestructibleInput").checked = false;
-      document.getElementById("itemIndestructibleLineInput").value = "";
-      document.getElementById("itemReqInput").value = "";
-      document.getElementById("itemWarningInput").value = "";
-      document.getElementById("itemWeaponTagsInput").value = "";
-      document.getElementById("itemStatsInput").value = "";
-      document.getElementById("itemExtraStatsInput").value = "";
-      document.getElementById("itemLoreInput").value = "";
-      document.getElementById("itemEffectsInput").value = "";
-      document.getElementById("itemActiveNameInput").value = "";
-      document.getElementById("itemActiveDescInput").value = "";
-      document.getElementById("itemActiveCoolInput").value = "";
-      document.getElementById("itemSubnoteInput").value = "";
-      document.getElementById("itemConditionInput").value = "";
-      document.getElementById("itemSourceInput").value = "";
-      document.getElementById("itemLinkUrlInput").value = "";
-      delBtn.style.display = "none";
-    } else {
-      const it = docState.items[dataIndex];
-      document.getElementById("itemModalTitle").textContent = `📝 항목 수정: ${it.name}`;
-      document.getElementById("editItemIndex").value = String(dataIndex);
-      document.getElementById("itemNoInput").value = it.no || "";
-      document.getElementById("itemNameInput").value = it.name || "";
-      document.getElementById("itemCategoryInput").value = cats.includes(it.category) ? it.category : (cats[0] || "기타");
-      document.getElementById("itemTierInput").value = it.tier || "일반";
-      document.getElementById("itemSubSlotInput").value = it.subSlot || "";
-      document.getElementById("itemLevelInput").value = it.itemLevel || "";
-      document.getElementById("itemIndestructibleInput").checked = Boolean(it.indestructible);
-      document.getElementById("itemIndestructibleLineInput").value = it.indestructibleLine || "";
-      document.getElementById("itemReqInput").value = it.req || "";
-      document.getElementById("itemWarningInput").value = it.warning || "";
-      document.getElementById("itemWeaponTagsInput").value = (it.weaponTags || "").replace(/<br\s*\/?>/gi, "\n");
-      document.getElementById("itemStatsInput").value = (it.stats || []).join("\n");
-      document.getElementById("itemExtraStatsInput").value = (it.extraStats || []).join("\n");
-      document.getElementById("itemLoreInput").value = it.lore || "";
-      document.getElementById("itemEffectsInput").value = (it.effects || []).join("\n");
-      const act = it.active || {};
-      document.getElementById("itemActiveNameInput").value = act.name || "";
-      document.getElementById("itemActiveDescInput").value = act.desc || "";
-      document.getElementById("itemActiveCoolInput").value = act.cool || "";
-      document.getElementById("itemSubnoteInput").value = (it.subnote || "").replace(/<br\s*\/?>/gi, "\n");
-      document.getElementById("itemConditionInput").value = it.condition || "";
-      document.getElementById("itemSourceInput").value = it.source || "";
-      document.getElementById("itemLinkUrlInput").value = it.linkUrl || "";
-      delBtn.style.display = "inline-block";
-    }
-    document.getElementById("itemEditorInput").value = "";
-    document.getElementById("itemSummaryInput").value = "";
-    openModal("itemModal");
-  }
-
-  async function saveItemEdit() {
-    const name = document.getElementById("itemNameInput").value.trim();
-    if (!name) { alert("항목 이름을 입력해주세요!"); return; }
-    if (!Array.isArray(docState.items)) docState.items = [];
-    const cats = getDocCategories();
-    const idxStr = document.getElementById("editItemIndex").value;
-    const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
-    const extraStatsLines = document.getElementById("itemExtraStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
-    const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
-    const weaponTagsRaw = document.getElementById("itemWeaponTagsInput").value.trim().replace(/\n/g, "<br>");
-    const subnoteRaw = document.getElementById("itemSubnoteInput").value.trim().replace(/\n/g, "<br>");
-
-    const actName = document.getElementById("itemActiveNameInput").value.trim();
-    const actDesc = document.getElementById("itemActiveDescInput").value.trim();
-    const actCool = document.getElementById("itemActiveCoolInput").value.trim();
-    const activeObj = (actName || actDesc || actCool) ? { name: actName, desc: actDesc, cool: actCool } : null;
-
-    const payload = {
-      no: document.getElementById("itemNoInput").value.trim(),
-      name,
-      category: document.getElementById("itemCategoryInput").value || cats[0] || "기타",
-      tier: document.getElementById("itemTierInput").value.trim() || "일반",
-      subSlot: document.getElementById("itemSubSlotInput").value.trim(),
-      itemLevel: document.getElementById("itemLevelInput").value.trim(),
-      indestructible: document.getElementById("itemIndestructibleInput").checked,
-      indestructibleLine: document.getElementById("itemIndestructibleLineInput").value.trim(),
-      req: document.getElementById("itemReqInput").value.trim(),
-      warning: document.getElementById("itemWarningInput").value.trim(),
-      weaponTags: weaponTagsRaw,
-      stats: statsLines,
-      extraStats: extraStatsLines,
-      lore: document.getElementById("itemLoreInput").value.trim(),
-      effects: effectLines,
-      active: activeObj,
-      subnote: subnoteRaw,
-      condition: document.getElementById("itemConditionInput").value.trim(),
-      source: document.getElementById("itemSourceInput").value.trim(),
-      linkUrl: document.getElementById("itemLinkUrlInput").value.trim()
-    };
-
-    let defaultSummary = "";
-    if (idxStr !== "") {
-      docState.items[parseInt(idxStr, 10)] = payload;
-      defaultSummary = `'${name}' 항목 수정`;
-    } else {
-      docState.items.push(payload);
-      defaultSummary = `'${name}' 항목 추가`;
-    }
-
-    const editor = document.getElementById("itemEditorInput").value;
-    const summary = document.getElementById("itemSummaryInput").value || defaultSummary;
-    await persistCurrentDoc(editor, summary);
-    closeModal("itemModal");
-  }
-
-  async function deleteCurrentItem() {
-    const idxStr = document.getElementById("editItemIndex").value;
-    if (idxStr === "") return;
-    const idx = parseInt(idxStr, 10);
-    const removed = docState.items[idx];
-    if (!removed) return;
-    if (!confirm(`'${removed.name}' 항목을 삭제할까요?`)) return;
-    docState.items.splice(idx, 1);
-    const editor = document.getElementById("itemEditorInput").value || "편집자";
-    closeModal("itemModal");
-    await persistCurrentDoc(editor, `'${removed.name}' 항목 삭제`);
-  }
-
-  async function openHistoryModal() {
-    historyList = await WikiSync.loadRevisions(docKey);
-    const el = document.getElementById("historyList");
-    el.innerHTML = historyList.length
-      ? historyList.map((h, i) => `
-          <div class="history-item">
-            <div>
-              <div class="history-meta">${h.time} · 작성자: <strong>${h.editor}</strong> ${i === 0 ? "(현재)" : ""}</div>
-              <div class="history-summary">${h.summary}</div>
-            </div>
-            <button class="btn-secondary" onclick="restoreRev('${h.id}')">이 시점으로 되돌리기</button>
-          </div>
-        `).join("")
-      : "<p>아직 수정 기록이 없습니다.</p>";
-    openModal("historyModal");
-  }
-
-  async function restoreRev(id) {
-    const found = historyList.find(h => h.id === id);
-    if (!found || !found.snapshot) return;
-    if (!confirm(`${found.time} 버전으로 되돌릴까요?`)) return;
-    docState = JSON.parse(JSON.stringify(found.snapshot));
-    if (!docState.docType || !DOC_TYPE_META[docState.docType]) docState.docType = "catalog";
-    if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
-    if (!Array.isArray(docState.sections) || !docState.sections.length) docState.sections = [{ id: "s1", heading: "개요", body: "" }];
-    if (!Array.isArray(docState.items)) docState.items = [];
-    if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
-    if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
-    await persistCurrentDoc("복원", `'${found.time}' 버전으로 되돌림`);
-    closeModal("historyModal");
-  }
-
-  async function initPage() {
-    const fallback = {
-      title: slug === "sample_page" ? "새 문서" : slug,
-      docType: "catalog",
-      categories: [...DEFAULT_CATEGORIES],
-      updatedAt: nowStr(),
-      cardSectionTitle: "도감 카드",
-      sections: [{ id: "s1", heading: "개요", body: "" }],
-      items: [],
-      mapData: null,
-      footnotes: []
-    };
-    const loaded = await WikiSync.loadDoc(docKey, fallback);
-    docState = Object.assign({}, fallback, loaded || {});
-    if (!docState.docType || !DOC_TYPE_META[docState.docType]) docState.docType = "catalog";
-    if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
-    if (!Array.isArray(docState.sections) || !docState.sections.length) docState.sections = [{ id: "s1", heading: "개요", body: "" }];
-    if (!Array.isArray(docState.items)) docState.items = [];
-    if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
-    if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
-
-    historyList = await WikiSync.loadRevisions(docKey);
-    const idxList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
-    renderDocIndexSidebar(idxList);
-    renderPage();
-  }
-
-  popup = document.getElementById("footnote-popup");
-  popup.addEventListener("mouseenter", function() { clearTimeout(hideTimer); });
-  popup.addEventListener("mouseleave", scheduleHidePopup);
-
-  initPage();
-  if (params.get("new") === "1") openCreateDocModal();
-</script>
-</body>
-</html>
+    let open = [{ c: sc, r: sr, g: 0, f: 0, par
