@@ -2089,13 +2089,20 @@
   }
 
   /* ==================== 민첩성 + 기력(지구력) 정밀 시뮬레이터 ==================== */
-  function getStaminaStats(staminaStat) {
-    const s = Math.max(0, Number(staminaStat) || 0);
-    const maxStamina = 88 + 4 * s; // 지구력 0 -> 88, 1당 +4
-    const baseRegenAt6 = 92 / 2.8;
-    const regenPerSec = baseRegenAt6 * Math.max(0.1, 1 + 0.02 * (s - 6));
-    return { maxStamina, regenPerSec };
-  }
+  function getStaminaStats(endurance = 0, staminaStat = 6) {
+  const end = Math.max(0, Number(endurance) || 0);
+  const sta = Math.max(0, Number(staminaStat) || 0);
+
+  // 최대 스테미나는 지구력(endurance)에만 비례 (0일 때 88, 1당 +4)
+  const maxStamina = 88 + 4 * end;
+
+  // 회복 속도는 기력(staminaStat)에만 연동
+  const baseRegenPerSec = 92 / 2.8;
+  const regenMultiplier = Math.max(0.1, 1 + 0.02 * (sta - 6));
+  const regenPerSec = baseRegenPerSec * regenMultiplier;
+
+  return { maxStamina, regenPerSec, regenMultiplier };
+}
 
   function simulateRouteMovement(path, metersPerCell, baseSpeedMps, agility, staminaStat, useSprint) {
     if (!path || path.length < 2 || baseSpeedMps <= 0) {
