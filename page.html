@@ -221,162 +221,254 @@
   .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
   .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
 
-  /* ==================== 판타지 월드맵 시뮬레이터 스타일 ==================== */
+  /* ==================== 판타지 월드맵 시뮬레이터 개선 UI ==================== */
   .map-workspace {
     border: 1px solid var(--border-box);
     background: var(--hover-bg);
-    border-radius: var(--radius-md);
-    padding: 14px;
+    border-radius: 12px;
+    padding: 16px;
     margin-bottom: 20px;
     user-select: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
   }
-  .map-controls-bar {
+
+  /* 상단 모드 툴바 */
+  .sim-toolbar-top {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    justify-content: space-between;
     align-items: center;
-    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .sim-mode-segmented {
+    display: inline-flex;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
   }
   .map-mode-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .map-mode-btn:hover { color: var(--text-title); background: var(--hover-bg); }
+  .map-mode-btn.active {
+    background: var(--accent-color);
+    color: #141517;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+  body.light-mode .map-mode-btn.active { color: #ffffff; }
+
+  .sim-reset-btn {
     background: var(--bg-card);
     border: 1px solid var(--border-box);
     color: var(--text-main);
-    padding: 6px 11px;
-    border-radius: var(--radius-sm);
+    padding: 6px 12px;
+    border-radius: 8px;
     font-size: 12.5px;
-    cursor: pointer;
     font-weight: 600;
+    cursor: pointer;
     transition: 0.15s;
   }
-  .map-mode-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
-  .map-mode-btn.active {
-    background: var(--accent-color);
-    border-color: var(--accent-color);
-    color: #141517;
-  }
-  body.light-mode .map-mode-btn.active { color: #fff; }
+  .sim-reset-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
 
-  .sim-controls-panel {
-    background: #2f3640;
-    color: #ffffff;
-    padding: 12px 14px;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    display: flex;
-    gap: 12px 14px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: center;
+  /* 실시간 상태 HUD 바 (스태미나 · 재생/일시정지 · 배속) */
+  .sim-hud-bar {
+    background: var(--bg-card);
     border: 1px solid var(--border-box);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
-  .sim-stat-group {
+  .sim-hud-status {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    font-size: 13px;
+    gap: 6px;
+    flex: 1;
+    min-width: 230px;
   }
-  .sim-stat-group label {
+  .sim-hud-top-row {
     display: flex;
     align-items: center;
-    gap: 5px;
-    font-weight: 600;
-  }
-  .sim-stat-group input[type="number"] {
-    width: 54px;
-    padding: 4px 6px;
-    border-radius: 4px;
-    border: none;
-    font-weight: bold;
-    background: #ffffff;
-    color: #1e272e;
-    font-size: 13px;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
   }
   .sim-stam-box {
-    width: 205px;
+    width: 100%;
     height: 22px;
-    background: #1a252f;
+    background: #12161c;
     border-radius: 11px;
     overflow: hidden;
-    border: 2px solid #ecf0f1;
+    border: 1.5px solid var(--border-box);
     position: relative;
   }
   #sim-stam-bar {
     height: 100%;
     width: 100%;
-    background: #2ecc71;
+    background: linear-gradient(90deg, #27ae60, #2ecc71);
     transition: background 0.15s;
   }
   #sim-stam-txt {
     position: absolute;
-    width: 100%;
-    text-align: center;
-    top: 1px;
-    font-size: 12px;
-    font-weight: bold;
-    color: #ffffff;
-    text-shadow: 1px 1px 2px black;
-  }
-  .sim-opt-box {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    background: #222831;
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px solid #485460;
-    font-size: 12.5px;
-    font-weight: bold;
-  }
-  .sim-opt-box label {
+    inset: 0;
     display: flex;
     align-items: center;
-    gap: 5px;
-    cursor: pointer;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   }
-  .sim-opt-box input[type="checkbox"] {
-    width: auto;
+  .sim-hud-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .sim-play-btn {
-    padding: 9px 14px;
+    padding: 8px 14px;
     font-size: 13px;
-    font-weight: bold;
+    font-weight: 800;
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    color: white;
+    color: #ffffff;
     background: #27ae60;
-    min-width: 92px;
+    min-width: 96px;
+    transition: 0.15s;
   }
-  .sim-play-btn.paused {
-    background: #e67e22;
+  .sim-play-btn:hover { filter: brightness(1.08); }
+  .sim-play-btn.paused { background: #e67e22; }
+
+  .sim-spd-group {
+    display: inline-flex;
+    background: var(--bg-body);
+    border: 1px solid var(--border-box);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
   }
   .sim-spd-btn {
-    padding: 4px 8px;
-    background: #353b48;
-    color: #dcdde1;
-    border: 1px solid #718093;
-    border-radius: 4px;
+    padding: 5px 9px;
+    background: transparent;
+    color: var(--text-muted);
+    border: none;
+    border-radius: 5px;
     cursor: pointer;
-    font-weight: bold;
+    font-weight: 700;
     font-size: 12px;
-    margin-right: 3px;
+    transition: 0.15s;
   }
+  .sim-spd-btn:hover { color: var(--text-title); }
   .sim-spd-btn.active {
     background: #0984e3;
-    color: white;
-    border-color: #74b9ff;
+    color: #ffffff;
   }
 
+  /* 스탯 & 이동 옵션 4열 카드 그리드 */
+  .sim-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .sim-stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .sim-stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .sim-stat-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--text-title);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .sim-stat-card input[type="number"] {
+    width: 64px;
+    padding: 4px 7px;
+    border-radius: 6px;
+    border: 1px solid var(--border-box);
+    font-weight: 800;
+    background: var(--bg-body);
+    color: var(--accent-color);
+    font-size: 13.5px;
+    text-align: right;
+    outline: none;
+  }
+  .sim-stat-card input[type="number"]:focus { border-color: var(--accent-color); }
+  .sim-stat-sub {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sim-stat-sub strong { color: var(--text-main); }
+
+  .sim-toggle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .sim-toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    cursor: pointer;
+  }
+  .sim-toggle-item input[type="checkbox"] {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+  }
+
+  /* 캔버스 프레임 */
   .map-canvas-frame {
     position: relative;
     width: 100%;
     background: #1e272e;
     border: 1.5px solid var(--border-box);
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
     touch-action: none;
   }
   #simCanvas {
@@ -384,27 +476,60 @@
     width: 100%;
     height: auto;
     background: #dcdde1;
-    border-radius: 6px;
     cursor: crosshair;
   }
 
-  .sim-guide-bar {
-    margin-top: 10px;
+  /* 하단 지형 범례 & 조작 단축키 바 */
+  .sim-footer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
     background: var(--bg-card);
     border: 1px solid var(--border-box);
-    border-left: 4px solid var(--accent-color);
-    border-radius: var(--radius-sm);
-    padding: 9px 13px;
-    font-size: 13px;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12.5px;
+  }
+  .sim-legend-group, .sim-shortcut-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .sim-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    padding: 3px 9px;
+    border-radius: 14px;
+    font-size: 12px;
     color: var(--text-main);
-    line-height: 1.6;
+  }
+  .sim-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .sim-kbd {
+    background: var(--bg-body);
+    border: 1px solid var(--border-box);
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-color);
   }
 
   .map-pins-list {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    margin-top: 10px;
+    align-items: center;
   }
   .map-pin-tag {
     display: inline-flex;
@@ -414,8 +539,9 @@
     border: 1px solid var(--border-box);
     border-radius: 14px;
     padding: 4px 10px;
-    font-size: 12.5px;
+    font-size: 12px;
     cursor: pointer;
+    transition: 0.15s;
   }
   .map-pin-tag:hover { border-color: var(--accent-color); color: var(--accent-color); }
   .map-pin-del {
@@ -501,6 +627,7 @@
     h2 { font-size: 19px; margin: 24px 0 12px; }
     #footnote-popup { max-width: calc(100vw - 24px); }
     .numbers-grid { grid-template-columns: 1fr; }
+    .sim-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
   }
 </style>
@@ -600,40 +727,31 @@
       </h2>
 
       <div class="map-workspace">
-        <div class="map-controls-bar">
-          <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 시뮬레이터 조작 모드</button>
-          <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 핀 추가 모드 (클릭)</button>
-          <button type="button" class="map-mode-btn" onclick="resetSimRoute()">🔄 이동·웨이포인트 초기화</button>
+        <!-- 상단 조작 모드 & 초기화 바 -->
+        <div class="sim-toolbar-top">
+          <div class="sim-mode-segmented">
+            <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색 모드</button>
+            <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 핀 추가</button>
+          </div>
+          <button type="button" class="sim-reset-btn" onclick="resetSimRoute()">🔄 이동·웨이포인트 초기화</button>
         </div>
 
-        <div class="sim-controls-panel">
-          <div class="sim-stat-group">
-            <label>지구력: <input type="number" id="sim-end" value="0" min="0"></label>
-            <small style="color:#bdc3c7;">최대 스태미나: <span id="sim-max-s">88</span></small>
-          </div>
-          <div class="sim-stat-group">
-            <label>기력: <input type="number" id="sim-eng" value="0" min="0"></label>
-            <small style="color:#bdc3c7;">초당 회복: <span id="sim-reg-r">30.00</span></small>
-          </div>
-          <div class="sim-stat-group">
-            <label>민첩성: <input type="number" id="sim-agi" value="0" min="0"></label>
-            <small style="color:#bdc3c7;">이속 보너스: +<span id="sim-agi-b">0.00</span>%</small>
-          </div>
-          <div class="sim-stat-group">
+        <!-- 실시간 상태 HUD 바 (스태미나 · 재생/일시정지 · 배속) -->
+        <div class="sim-hud-bar">
+          <div class="sim-hud-status">
+            <div class="sim-hud-top-row">
+              <span id="sim-stat-txt" style="color:#2ecc71;">최대치 (5.00m/s)</span>
+              <span style="color:var(--text-muted); font-size:11.5px;">스태미나 게이지</span>
+            </div>
             <div class="sim-stam-box">
               <div id="sim-stam-bar"></div>
               <div id="sim-stam-txt">88 / 88</div>
             </div>
-            <small id="sim-stat-txt" style="text-align:center; color:#f1c40f;">상태: 대기 중</small>
           </div>
-          <div class="sim-opt-box">
-            <label><input type="checkbox" id="sim-auto-run" checked> 🔄 자동 달리기 사이클</label>
-            <label style="color:#a29bfe;"><input type="checkbox" id="sim-boots"> 👢 룩베르타 장화 (상시 1.8x)</label>
-          </div>
-          <button type="button" id="sim-play-btn" class="sim-play-btn" onclick="toggleSimPause()">⏸ 일시정지</button>
-          <div class="sim-stat-group">
-            <small style="color:#bdc3c7;">⏩ 배속</small>
-            <div>
+
+          <div class="sim-hud-controls">
+            <button type="button" id="sim-play-btn" class="sim-play-btn" onclick="toggleSimPause()">⏸ 일시정지</button>
+            <div class="sim-spd-group" title="시뮬레이션 배속">
               <button type="button" class="sim-spd-btn active" onclick="setSimSpd(1,this)">1x</button>
               <button type="button" class="sim-spd-btn" onclick="setSimSpd(5,this)">5x</button>
               <button type="button" class="sim-spd-btn" onclick="setSimSpd(10,this)">10x</button>
@@ -642,14 +760,75 @@
           </div>
         </div>
 
+        <!-- 스탯 & 옵션 4열 카드 그리드 -->
+        <div class="sim-stats-grid">
+          <div class="sim-stat-card">
+            <div class="sim-stat-head">
+              <span class="sim-stat-title">🛡️ 지구력</span>
+              <input type="number" id="sim-end" value="0" min="0">
+            </div>
+            <div class="sim-stat-sub">
+              <span>최대 스태미나</span>
+              <strong><span id="sim-max-s">88</span></strong>
+            </div>
+          </div>
+
+          <div class="sim-stat-card">
+            <div class="sim-stat-head">
+              <span class="sim-stat-title">🔋 기력</span>
+              <input type="number" id="sim-eng" value="0" min="0">
+            </div>
+            <div class="sim-stat-sub">
+              <span>초당 회복량</span>
+              <strong><span id="sim-reg-r">30.00</span> /초</strong>
+            </div>
+          </div>
+
+          <div class="sim-stat-card">
+            <div class="sim-stat-head">
+              <span class="sim-stat-title">🍃 민첩성</span>
+              <input type="number" id="sim-agi" value="0" min="0">
+            </div>
+            <div class="sim-stat-sub">
+              <span>이속 보너스</span>
+              <strong>+<span id="sim-agi-b">0.00</span>%</strong>
+            </div>
+          </div>
+
+          <div class="sim-stat-card">
+            <div class="sim-toggle-list">
+              <label class="sim-toggle-item">
+                <input type="checkbox" id="sim-auto-run" checked>
+                <span>🔄 자동 달리기 사이클</span>
+              </label>
+              <label class="sim-toggle-item" style="color:#a29bfe;">
+                <input type="checkbox" id="sim-boots">
+                <span>👢 룩베르타 장화 (1.8x)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 지도 캔버스 -->
         <div class="map-canvas-frame">
           <canvas id="simCanvas" width="900" height="600"></canvas>
         </div>
 
-        <div class="sim-guide-bar">
-          🖱️ 빈 땅을 <b>좌클릭(출발지) 후 드래그(목적지)</b>하고 떼면 자동 이동 | 🌊 <b>강어귀:</b> 0.5x (섬 정상) | ⛰️ <b>강철 언덕:</b> 0.9x | 🔍 <b>Alt + 좌클릭</b> 웨이포인트 설정 | ⌨️ <b>Space</b> 일시정지
+        <!-- 지형 범례 & 조작 단축키 바 -->
+        <div class="sim-footer-bar">
+          <div class="sim-legend-group">
+            <span class="sim-chip"><span class="sim-dot" style="background:#2980b9;"></span>강어귀 <strong>0.5x</strong> (섬 정상)</span>
+            <span class="sim-chip"><span class="sim-dot" style="background:#7f8c8d;"></span>강철 언덕 <strong>0.9x</strong></span>
+            <span class="sim-chip"><span class="sim-dot" style="background:#576574;"></span>산악 장애물 우회</span>
+          </div>
+          <div class="sim-shortcut-group">
+            <span><span class="sim-kbd">좌클릭+드래그</span> 출발·도착 설정</span>
+            <span><span class="sim-kbd">Alt+클릭</span> 경유지</span>
+            <span><span class="sim-kbd">Space</span> 일시정지</span>
+          </div>
         </div>
 
+        <!-- 사용자 지정 지명 핀 목록 -->
         <div class="map-pins-list" id="mapPinsList"></div>
       </div>
     </div>
@@ -1767,7 +1946,7 @@
     }
   }
 
-  /* ==================== 판타지 월드맵 시뮬레이터 로직 ==================== */
+  /* ==================== 판타지 월드맵 시뮬레이터 로직 (기본 지명 글자 제거) ==================== */
   const SIM_TS = 20, SIM_MPP = 7.5, SIM_COLS = 45, SIM_ROWS = 30;
   const simIsWall = (col, row) => {
     if (row <= 0 || row >= SIM_ROWS - 1 || col <= 0 || col >= SIM_COLS - 1) return true;
@@ -1776,13 +1955,13 @@
     return false;
   };
   const simRegions = [
-    { name: "갈대숲", x: 440, y: 295, r: 122, bg: "rgba(255,234,167,0.45)", bd: "#f1c40f", cir: true, ly: -102 },
-    { name: "마녀의 숲", x: 440, y: 295, r: 82, bg: "rgba(142,68,173,0.35)", bd: "#8e44ad", cir: true, ly: 0 },
-    { name: "녹빛꼬리 습지", x: 300, y: 90, w: 550, h: 130, bg: "rgba(39,174,96,0.32)", bd: "#27ae60" },
-    { name: "황혼의 비탈길", x: 130, y: 372, w: 210, h: 410, bg: "rgba(230,126,34,0.32)", bd: "#e67e22" },
-    { name: "칠흑의 강어귀", x: 515, y: 522, w: 520, h: 110, bg: "rgba(41,128,185,0.38)", bd: "#2980b9", riv: true },
-    { name: "오크 군락지", x: 775, y: 365, w: 200, h: 210, bg: "rgba(192,57,43,0.32)", bd: "#c0392b" },
-    { name: "강철 언덕", x: 755, y: 120, w: 235, h: 190, bg: "rgba(127,140,141,0.4)", bd: "#7f8c8d" }
+    { x: 440, y: 295, r: 122, bg: "rgba(255,234,167,0.45)", bd: "#f1c40f", cir: true },
+    { x: 440, y: 295, r: 82, bg: "rgba(142,68,173,0.35)", bd: "#8e44ad", cir: true },
+    { x: 300, y: 90, w: 550, h: 130, bg: "rgba(39,174,96,0.32)", bd: "#27ae60" },
+    { x: 130, y: 372, w: 210, h: 410, bg: "rgba(230,126,34,0.32)", bd: "#e67e22" },
+    { x: 515, y: 522, w: 520, h: 110, bg: "rgba(41,128,185,0.38)", bd: "#2980b9", riv: true },
+    { x: 775, y: 365, w: 200, h: 210, bg: "rgba(192,57,43,0.32)", bd: "#c0392b" },
+    { x: 755, y: 120, w: 235, h: 190, bg: "rgba(127,140,141,0.4)", bd: "#7f8c8d" }
   ];
   const simIslands = [];
   (function initSimIslands() {
@@ -1975,7 +2154,7 @@
     if (!listEl) return;
     const md = ensureMapData();
     if (!md.pins.length) {
-      listEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">등록된 추가 지명 핀이 없습니다. 상단 '🏷️ 지명 핀 추가 모드'로 지도 위에 찍을 수 있습니다.</span>`;
+      listEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">등록된 지명 핀이 없습니다. 상단 <strong>'🏷️ 지명 핀 추가'</strong> 탭을 눌러 원하는 위치에 지명을 기록해 보세요.</span>`;
       return;
     }
     listEl.innerHTML = md.pins.map((pin, idx) => `
@@ -2117,7 +2296,9 @@
     const stEl = document.getElementById("sim-stat-txt");
     if (barEl && txtEl && stEl) {
       barEl.style.width = ((simCurS / simMaxS) * 100) + "%";
-      barEl.style.background = simPaused ? "#95a5a6" : (simExh ? "#e74c3c" : (simPlayer.run ? "#f39c12" : "#2ecc71"));
+      barEl.style.background = simPaused
+        ? "#95a5a6"
+        : (simExh ? "linear-gradient(90deg, #c0392b, #e74c3c)" : (simPlayer.run ? "linear-gradient(90deg, #e67e22, #f39c12)" : "linear-gradient(90deg, #27ae60, #2ecc71)"));
       txtEl.innerText = Math.ceil(simCurS) + " / " + simMaxS;
       const ms = (curSpd * SIM_MPP).toFixed(2);
       const wt = simInWater(simPlayer.x, simPlayer.y) ? " [🌊강물 0.5x]" : (simInSteelHill(simPlayer.x, simPlayer.y) ? " [⛰️언덕 0.9x]" : "");
@@ -2135,6 +2316,7 @@
       for (let col = 0; col < SIM_COLS; col++) ctx.strokeRect(col * SIM_TS, r * SIM_TS, SIM_TS, SIM_TS);
     }
 
+    // 지형 도형만 렌더링 (기본 지역 글자 제거됨)
     simRegions.forEach(reg => {
       ctx.fillStyle = reg.bg;
       ctx.strokeStyle = reg.bd;
@@ -2149,11 +2331,6 @@
           ctx.beginPath(); ctx.arc(isl.x, isl.y, 2.5, 0, Math.PI * 2); ctx.fillStyle = "#55efc4"; ctx.fill();
         });
       }
-      ctx.fillStyle = "#2f3640";
-      ctx.font = 'bold 15px "Malgun Gothic"';
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(reg.name, reg.x, reg.y + (reg.ly || 0));
     });
 
     for (let r = 0; r < SIM_ROWS; r++) {
@@ -2173,7 +2350,7 @@
       }
     }
 
-    // 사용자 지정 지명 핀 렌더링
+    // 사용자가 직접 추가한 지명 핀만 렌더링
     const md = ensureMapData();
     (md.pins || []).forEach(pin => {
       const px = pin.nx * c.width;
@@ -2276,7 +2453,7 @@
       let bw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 22, bh = 44;
       let bx = Math.max(10, Math.min(c.width - bw - 10, targetInfo.x - bw / 2));
       let by = targetInfo.y - bh - 12 < 10 ? targetInfo.y + 16 : targetInfo.y - bh - 12;
-      ctx.fillStyle = "rgba(25,32,38,0.82)";
+      ctx.fillStyle = "rgba(25,32,38,0.85)";
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
       ctx.strokeStyle = simHov ? "#ffeaa7" : "#74b9ff";
       ctx.lineWidth = 1.5;
