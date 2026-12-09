@@ -120,9 +120,14 @@
   .edit-only { display: none !important; }
   body.edit-mode .edit-only { display: inline-flex !important; }
 
-  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
-  .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
-
+  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .category-box > span:first-child { color: var(--text-main); font-weight: bold; margin-right: 2px; }
+  .cat-tag-item { display: inline-flex; align-items: center; gap: 4px; }
+  .cat-tag-del { background: transparent; border: none; color: #e06363; font-weight: bold; font-size: 12px; cursor: pointer; padding: 0 2px; line-height: 1; }
+  .cat-tag-del:hover { color: #ff8787; }
+  .cat-add-btn { background: var(--hover-bg); border: 1px dashed var(--border-box); color: var(--accent-color); font-size: 12px; padding: 1px 8px; border-radius: 10px; cursor: pointer; }
+  .cat-add-btn:hover { border-color: var(--accent-color); border-style: solid; }
+  
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
@@ -725,8 +730,10 @@
       </div>
     </div>
 
-    <div class="category-box">
-      <span>분류:</span> <a href="index.html">던전 앤 스톤</a> | <span id="docKindBadge">도감</span> | <a href="page.html?new=1">사용자 문서</a>
+    <div class="category-box" id="categoryBox">
+      <span>분류:</span>
+      <span id="docCategoryList"></span>
+      <button type="button" class="cat-add-btn edit-only" onclick="addDocCategoryTag()">+ 분류 추가</button>
     </div>
 
     <div class="toc" id="tocBox">
@@ -2790,6 +2797,46 @@
     });
   }
 
+  function renderDocCategoryTags() {
+    const listEl = document.getElementById("docCategoryList");
+    if (!listEl || !docState) return;
+    const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
+
+    if (!Array.isArray(docState.docTags)) {
+      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
+    }
+
+    listEl.innerHTML = docState.docTags.map((tag, idx) => {
+      const href = tag === "던전 앤 스톤" ? "index.html" : (tag === "사용자 문서" ? "page.html?new=1" : "javascript:void(0)");
+      const sep = idx < docState.docTags.length - 1 ? ` <span style="color:var(--text-muted); margin:0 2px;">|</span> ` : "";
+      return `<span class="cat-tag-item"><a href="${href}">${escapeHtmlText(tag)}</a><button type="button" class="cat-tag-del edit-only" onclick="removeDocCategoryTag(${idx})" title="분류 삭제">×</button></span>${sep}`;
+    }).join("");
+  }
+
+  async function addDocCategoryTag() {
+    const raw = prompt("추가할 분류 이름을 입력하세요 (예: 지역, 시스템, 공략):");
+    if (!raw || !raw.trim()) return;
+    const tag = raw.trim();
+    if (!Array.isArray(docState.docTags)) {
+      const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
+      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
+    }
+    if (docState.docTags.includes(tag)) {
+      alert("이미 등록된 분류입니다.");
+      return;
+    }
+    docState.docTags.push(tag);
+    await persistCurrentDoc("편집자", `분류 추가: '${tag}'`);
+  }
+
+  async function removeDocCategoryTag(idx) {
+    if (!Array.isArray(docState.docTags)) return;
+    const removed = docState.docTags[idx];
+    if (!removed) return;
+    docState.docTags.splice(idx, 1);
+    await persistCurrentDoc("편집자", `분류 삭제: '${removed}'`);
+  }
+
   function renderPage() {
     if (!docState) return;
     if (!Array.isArray(docState.sections) || !docState.sections.length) docState.sections = [{ id: "s1", heading: "개요", body: "" }];
@@ -2806,7 +2853,7 @@
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
-    document.getElementById("docKindBadge").textContent = typeMeta.label;
+    renderDocCategoryTags();
     document.getElementById("cardSectionNumLink").textContent = `${extraSecNum}.`;
     document.getElementById("cardSectionHeadingText").textContent = docState.cardSectionTitle;
     document.getElementById("mapSectionNumLink").textContent = `${extraSecNum}.`;
