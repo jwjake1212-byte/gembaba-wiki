@@ -120,14 +120,26 @@
   .edit-only { display: none !important; }
   body.edit-mode .edit-only { display: inline-flex !important; }
 
-  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  /* 분류 박스 및 분류 태그 추가·삭제 스타일 */
+  .category-box {
+    border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  }
   .category-box > span:first-child { color: var(--text-main); font-weight: bold; margin-right: 2px; }
   .cat-tag-item { display: inline-flex; align-items: center; gap: 4px; }
-  .cat-tag-del { background: transparent; border: none; color: #e06363; font-weight: bold; font-size: 12px; cursor: pointer; padding: 0 2px; line-height: 1; }
+  .cat-tag-del {
+    background: transparent; border: none; color: #e06363; font-weight: bold;
+    font-size: 12px; cursor: pointer; padding: 0 2px; line-height: 1;
+  }
   .cat-tag-del:hover { color: #ff8787; }
-  .cat-add-btn { background: var(--hover-bg); border: 1px dashed var(--border-box); color: var(--accent-color); font-size: 12px; padding: 1px 8px; border-radius: 10px; cursor: pointer; }
+  .cat-add-btn {
+    background: var(--hover-bg); border: 1px dashed var(--border-box);
+    color: var(--accent-color); font-size: 12px; padding: 1px 8px;
+    border-radius: 10px; cursor: pointer;
+  }
   .cat-add-btn:hover { border-color: var(--accent-color); border-style: solid; }
-  
+
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
@@ -171,11 +183,30 @@
     display: flex; flex-direction: column; gap: 10px; background: var(--hover-bg);
     border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px;
   }
+  .filter-top-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .filter-search {
-    width: 100%; background: var(--bg-card); border: 1px solid var(--border-box);
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg-card); border: 1px solid var(--border-box);
     border-radius: var(--radius-sm); padding: 8px 12px; color: var(--text-main); font-size: 14px; outline: none;
   }
   .filter-search:focus { border-color: var(--accent-color); }
+  .sort-select {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .sort-select:focus { border-color: var(--accent-color); }
   .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill-btn {
     background: var(--bg-card); border: 1px solid var(--border-box); color: var(--text-main);
@@ -201,6 +232,19 @@
   .ingame-card::after { top: 5px; right: 6px; }
 
   .card-title { font-size: 18.5px; font-weight: 800; color: var(--card-title); letter-spacing: -0.3px; margin-bottom: 2px; line-height: 1.35; }
+  .new-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff5252, #ff1744);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 6px rgba(255, 23, 68, 0.45);
+  }
   .card-slot { font-size: 13px; color: var(--card-muted); margin-bottom: 8px; line-height: 1.4; }
   .card-item-level { font-size: 13.5px; font-weight: 700; color: var(--card-stat); margin-bottom: 4px; line-height: 1.4; }
   .card-meta-line { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(181, 148, 91, 0.25); line-height: 1.4; }
@@ -720,7 +764,7 @@
     </div>
 
     <div class="edit-mode-bar">
-      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집·추가, 도감 및 지도 라벨 관리를 할 수 있습니다.</span>
+      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집·추가, 분류 태그, 도감 및 지도 라벨 관리를 할 수 있습니다.</span>
       <div class="edit-mode-actions">
         <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
         <button type="button" class="tool-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
@@ -756,7 +800,6 @@
       </h2>
 
       <div class="map-workspace">
-        <!-- 상단 조작 모드 & 초기화 바 -->
         <div class="sim-toolbar-top">
           <div class="sim-mode-segmented">
             <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색 모드</button>
@@ -765,7 +808,6 @@
           <button type="button" class="sim-reset-btn" onclick="resetSimRoute()">🔄 이동·웨이포인트 초기화</button>
         </div>
 
-        <!-- 실시간 상태 HUD 바 (스태미나 · 재생/일시정지 · 배속) -->
         <div class="sim-hud-bar">
           <div class="sim-hud-status">
             <div class="sim-hud-top-row">
@@ -789,7 +831,6 @@
           </div>
         </div>
 
-        <!-- 스탯 & 옵션 4열 카드 그리드 -->
         <div class="sim-stats-grid">
           <div class="sim-stat-card">
             <div class="sim-stat-head">
@@ -838,12 +879,10 @@
           </div>
         </div>
 
-        <!-- 지도 캔버스 -->
         <div class="map-canvas-frame">
           <canvas id="simCanvas" width="900" height="600"></canvas>
         </div>
 
-        <!-- 조작 단축키 바 -->
         <div class="sim-footer-bar">
           <div class="sim-shortcut-group">
             <span><span class="sim-kbd">좌클릭+드래그</span> 출발·도착 설정</span>
@@ -852,7 +891,6 @@
           </div>
         </div>
 
-        <!-- 사용자 지정 지명 핀 목록 -->
         <div class="map-pins-list" id="mapPinsList"></div>
       </div>
     </div>
@@ -868,7 +906,18 @@
       </h2>
 
       <div class="filter-toolbar">
-        <input type="text" id="cardSearchInput" class="filter-search" placeholder="번호, 이름, 분류, 스탯, 효과, 비고·링크 검색..." oninput="renderCards()">
+        <div class="filter-top-row">
+          <input type="text" id="cardSearchInput" class="filter-search" placeholder="번호, 이름, 분류, 스탯, 효과, 비고·링크 검색..." oninput="renderCards()">
+          <select id="cardSortSelect" class="sort-select" onchange="renderCards()">
+            <option value="default">등록순 (기본)</option>
+            <option value="tier-asc">등급 낮은순 (일반 → 상위)</option>
+            <option value="tier-desc">등급 높은순 (상위 → 일반)</option>
+            <option value="no-asc">번호 낮은순 (1 → 999)</option>
+            <option value="no-desc">번호 높은순 (999 → 1)</option>
+            <option value="newest">최신 추가순 (NEW 우선)</option>
+            <option value="name-asc">이름순 (가나다)</option>
+          </select>
+        </div>
         <div class="filter-pills" id="categoryFilterPills"></div>
       </div>
 
@@ -1487,6 +1536,47 @@
     return docState.categories;
   }
 
+  /* ==================== 상단 분류 태그 추가·삭제·렌더링 ==================== */
+  function renderDocCategoryTags() {
+    const listEl = document.getElementById("docCategoryList");
+    if (!listEl || !docState) return;
+    const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
+
+    if (!Array.isArray(docState.docTags)) {
+      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
+    }
+
+    listEl.innerHTML = docState.docTags.map((tag, idx) => {
+      const href = tag === "던전 앤 스톤" ? "index.html" : (tag === "사용자 문서" ? "page.html?new=1" : "javascript:void(0)");
+      const sep = idx < docState.docTags.length - 1 ? ` <span style="color:var(--text-muted); margin:0 2px;">|</span> ` : "";
+      return `<span class="cat-tag-item"><a href="${href}">${escapeHtmlText(tag)}</a><button type="button" class="cat-tag-del edit-only" onclick="removeDocCategoryTag(${idx})" title="분류 삭제">×</button></span>${sep}`;
+    }).join("");
+  }
+
+  async function addDocCategoryTag() {
+    const raw = prompt("추가할 분류 이름을 입력하세요 (예: 지역, 시스템, 공략):");
+    if (!raw || !raw.trim()) return;
+    const tag = raw.trim();
+    if (!Array.isArray(docState.docTags)) {
+      const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
+      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
+    }
+    if (docState.docTags.includes(tag)) {
+      alert("이미 등록된 분류입니다.");
+      return;
+    }
+    docState.docTags.push(tag);
+    await persistCurrentDoc("편집자", `분류 추가: '${tag}'`);
+  }
+
+  async function removeDocCategoryTag(idx) {
+    if (!Array.isArray(docState.docTags)) return;
+    const removed = docState.docTags[idx];
+    if (!removed) return;
+    docState.docTags.splice(idx, 1);
+    await persistCurrentDoc("편집자", `분류 삭제: '${removed}'`);
+  }
+
   function renderCategoryUI() {
     const cats = getDocCategories();
     if (currentCategory !== "전체" && !cats.includes(currentCategory)) {
@@ -1862,7 +1952,8 @@
         stats: (document.getElementById("newFirstItemStatsInput").value || "").split("\n").map(s => s.trim()).filter(Boolean),
         lore: (document.getElementById("newFirstItemLoreInput").value || "").trim(),
         effects: (document.getElementById("newFirstItemEffectsInput").value || "").split("\n").map(s => s.trim()).filter(Boolean),
-        source: (document.getElementById("newFirstItemSourceInput").value || "").trim()
+        source: (document.getElementById("newFirstItemSourceInput").value || "").trim(),
+        createdAt: Date.now()
       });
     }
 
@@ -1902,6 +1993,7 @@
     const newDoc = {
       title,
       docType,
+      docTags: ["던전 앤 스톤", typeMeta.label, "사용자 문서"],
       categories,
       updatedAt: ts,
       cardSectionTitle,
@@ -2180,7 +2272,6 @@
     };
   }
 
-  /* ==================== 자유 색상 피커 연동 함수 ==================== */
   function normalizeHexColor(val) {
     let v = String(val || "").trim();
     if (!v.startsWith("#")) v = "#" + v;
@@ -2376,7 +2467,6 @@
       for (let col = 0; col < SIM_COLS; col++) ctx.strokeRect(col * SIM_TS, r * SIM_TS, SIM_TS, SIM_TS);
     }
 
-    // 지형 도형만 렌더링
     simRegions.forEach(reg => {
       ctx.fillStyle = reg.bg;
       ctx.strokeStyle = reg.bd;
@@ -2410,7 +2500,6 @@
       }
     }
 
-    // 사용자가 직접 추가한 핀 렌더링
     const md = ensureMapData();
     (md.pins || []).forEach(pin => {
       const px = pin.nx * c.width;
@@ -2706,7 +2795,7 @@
     }
   }
 
-  /* ==================== 도감 및 일반 문서 로직 ==================== */
+  /* ==================== 도감 카드 정렬 · NEW 배지 · 렌더링 ==================== */
   function setCategoryFilter(cat, btnEl) {
     currentCategory = cat;
     document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
@@ -2738,6 +2827,54 @@
       return matchCat && (!query || searchable.includes(query));
     });
 
+    const getCatalogTierRank = (tierStr) => {
+      const t = String(tierStr || "");
+      const gradeMatch = t.match(/(\d+)\s*등급/);
+      if (gradeMatch) return parseInt(gradeMatch[1], 10);
+      if (t.includes("신화") || t.includes("초월") || t.includes("시크릿")) return 70;
+      if (t.includes("전설") || t.includes("유일") || t.includes("싱글")) return 60;
+      if (t.includes("영웅") || t.includes("유물") || t.includes("더블")) return 50;
+      if (t.includes("희귀") || t.includes("레어") || t.includes("트리플")) return 40;
+      if (t.includes("고급") || t.includes("언커먼") || t.includes("쿼드")) return 30;
+      if (t.includes("일반") || t.includes("커먼")) return 20;
+      if (t.includes("하급") || t.includes("잡동사니")) return 10;
+      return 25;
+    };
+
+    const sortMode = (document.getElementById("cardSortSelect") || {}).value || "default";
+    filtered.sort((a, b) => {
+      const numA = parseInt(a.item.no, 10);
+      const numB = parseInt(b.item.no, 10);
+
+      if (sortMode === "tier-asc") {
+        const diff = getCatalogTierRank(a.item.tier) - getCatalogTierRank(b.item.tier);
+        if (diff !== 0) return diff;
+      } else if (sortMode === "tier-desc") {
+        const diff = getCatalogTierRank(b.item.tier) - getCatalogTierRank(a.item.tier);
+        if (diff !== 0) return diff;
+      } else if (sortMode === "no-asc") {
+        if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, "ko");
+        if (isNaN(numA)) return 1;
+        if (isNaN(numB)) return -1;
+        return numA - numB;
+      } else if (sortMode === "no-desc") {
+        if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, "ko");
+        if (isNaN(numA)) return 1;
+        if (isNaN(numB)) return -1;
+        return numB - numA;
+      } else if (sortMode === "newest") {
+        const timeDiff = (b.item.createdAt || 0) - (a.item.createdAt || 0);
+        if (timeDiff !== 0) return timeDiff;
+        return b.idx - a.idx;
+      } else if (sortMode === "name-asc") {
+        return a.item.name.localeCompare(b.item.name, "ko");
+      }
+      return a.idx - b.idx;
+    });
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
+
     countEl.textContent = `검색 결과: 총 ${filtered.length}개의 항목`;
     grid.innerHTML = "";
 
@@ -2745,8 +2882,10 @@
       const card = document.createElement("div");
       card.className = "ingame-card";
 
+      const isNew = item.createdAt && (nowMs - Number(item.createdAt) <= DAY_MS);
+      const newBadgeHtml = isNew ? `<span class="new-badge">NEW</span>` : "";
       const displayCat = item.category || cats[0] || "기타";
-      const titleDisplay = item.no ? `No. ${item.no} ${item.name}` : item.name;
+      const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
       const metaPrefix = item.no ? `No. ${item.no} · ${item.tier || "일반"}` : (item.tier || "일반");
       const slotDisplay = item.subSlot ? `${displayCat} · ${item.subSlot}` : displayCat;
       const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : "";
@@ -2795,46 +2934,6 @@
       `;
       grid.appendChild(card);
     });
-  }
-
-  function renderDocCategoryTags() {
-    const listEl = document.getElementById("docCategoryList");
-    if (!listEl || !docState) return;
-    const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
-
-    if (!Array.isArray(docState.docTags)) {
-      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
-    }
-
-    listEl.innerHTML = docState.docTags.map((tag, idx) => {
-      const href = tag === "던전 앤 스톤" ? "index.html" : (tag === "사용자 문서" ? "page.html?new=1" : "javascript:void(0)");
-      const sep = idx < docState.docTags.length - 1 ? ` <span style="color:var(--text-muted); margin:0 2px;">|</span> ` : "";
-      return `<span class="cat-tag-item"><a href="${href}">${escapeHtmlText(tag)}</a><button type="button" class="cat-tag-del edit-only" onclick="removeDocCategoryTag(${idx})" title="분류 삭제">×</button></span>${sep}`;
-    }).join("");
-  }
-
-  async function addDocCategoryTag() {
-    const raw = prompt("추가할 분류 이름을 입력하세요 (예: 지역, 시스템, 공략):");
-    if (!raw || !raw.trim()) return;
-    const tag = raw.trim();
-    if (!Array.isArray(docState.docTags)) {
-      const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
-      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
-    }
-    if (docState.docTags.includes(tag)) {
-      alert("이미 등록된 분류입니다.");
-      return;
-    }
-    docState.docTags.push(tag);
-    await persistCurrentDoc("편집자", `분류 추가: '${tag}'`);
-  }
-
-  async function removeDocCategoryTag(idx) {
-    if (!Array.isArray(docState.docTags)) return;
-    const removed = docState.docTags[idx];
-    if (!removed) return;
-    docState.docTags.splice(idx, 1);
-    await persistCurrentDoc("편집자", `분류 삭제: '${removed}'`);
   }
 
   function renderPage() {
@@ -3134,9 +3233,13 @@
 
     let defaultSummary = "";
     if (idxStr !== "") {
-      docState.items[parseInt(idxStr, 10)] = payload;
+      const idx = parseInt(idxStr, 10);
+      const prev = docState.items[idx] || {};
+      if (prev.createdAt) payload.createdAt = prev.createdAt;
+      docState.items[idx] = payload;
       defaultSummary = `'${name}' 항목 수정`;
     } else {
+      payload.createdAt = Date.now();
       docState.items.push(payload);
       defaultSummary = `'${name}' 항목 추가`;
     }
