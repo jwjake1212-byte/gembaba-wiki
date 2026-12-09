@@ -162,6 +162,7 @@
   .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 32px; padding-top: 14px; font-size: 13px; color: var(--text-main); line-height: 1.6; }
   .footnotes-area div { margin-bottom: 6px; }
 
+  /* 도감 스타일 */
   .filter-toolbar {
     display: flex; flex-direction: column; gap: 10px; background: var(--hover-bg);
     border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px;
@@ -220,6 +221,147 @@
   .card-actions { gap: 6px; margin-top: 8px; }
   .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
   .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
+
+  /* 지도 문서 전용 스타일 */
+  .map-workspace {
+    border: 1px solid var(--border-box);
+    background: var(--hover-bg);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-bottom: 20px;
+  }
+  .map-controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .map-mode-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    color: var(--text-main);
+    padding: 6px 11px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .map-mode-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .map-mode-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #141517;
+  }
+  body.light-mode .map-mode-btn.active { color: #fff; }
+
+  .map-speed-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 13px;
+  }
+  .map-speed-panel label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-title);
+    font-weight: 600;
+  }
+  .map-speed-panel input[type="number"] {
+    width: 72px;
+    background: var(--bg-body);
+    border: 1px solid var(--border-box);
+    border-radius: 4px;
+    padding: 4px 7px;
+    color: var(--text-main);
+    font-size: 13px;
+  }
+  .map-speed-panel input[type="checkbox"] { width: auto; }
+
+  .map-canvas-frame {
+    position: relative;
+    width: 100%;
+    background: #0d0f12;
+    border: 1.5px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 320px;
+    user-select: none;
+    touch-action: none;
+  }
+  #wikiMapCanvas {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    cursor: crosshair;
+  }
+  .map-empty-placeholder {
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .map-route-summary {
+    margin-top: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-left: 4px solid var(--accent-color);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+  .map-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .map-stat-chip {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    border-radius: 6px;
+    padding: 7px 10px;
+  }
+  .map-stat-chip .k { font-size: 11.5px; color: var(--text-muted); display: block; }
+  .map-stat-chip .v { font-size: 15px; font-weight: 800; color: var(--accent-color); }
+
+  .map-pins-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .map-pin-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+  .map-pin-tag:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .map-pin-del {
+    color: #e06363;
+    font-weight: bold;
+    margin-left: 2px;
+    cursor: pointer;
+  }
 
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
@@ -362,7 +504,7 @@
     </div>
 
     <div class="edit-mode-bar">
-      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집·추가, 도감 설정 및 항목 관리를 할 수 있습니다.</span>
+      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집·추가, 도감 및 지도 라벨 관리를 할 수 있습니다.</span>
       <div class="edit-mode-actions">
         <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
         <button type="button" class="tool-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
@@ -386,6 +528,67 @@
 
     <div id="sectionsContainer"></div>
 
+    <!-- 지도 문서 전용 섹션 -->
+    <div id="mapSectionWrapper" style="display:none;">
+      <h2 id="s-map">
+        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-map" id="mapSectionNumLink" class="toc-num-link">2.</a> <span id="mapSectionHeadingText">탐색 지도 및 경로 계산기</span></span>
+        <span class="sec-actions edit-only">
+          <label class="edit-link" style="cursor:pointer;">
+            [📷 지도 사진 첨부]
+            <input type="file" id="mapImageUploadInput" accept="image/*" style="display:none;" onchange="handleMapImageUpload(event)">
+          </label>
+          <span class="edit-link" onclick="saveMapDataNow()">[💾 지도 저장]</span>
+        </span>
+      </h2>
+
+      <div class="map-workspace">
+        <div class="map-controls-bar">
+          <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색 (좌클릭: 출발 / 드래그: 목적지)</button>
+          <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 이름 적기 (클릭해서 라벨 추가)</button>
+          <button type="button" class="map-mode-btn" id="mapStyleToggleBtn" onclick="toggleSimplifiedMapStyle()">🎨 단순화 지도 보기: ON</button>
+          <button type="button" class="map-mode-btn" onclick="clearMapRoute()">🔄 출발·목적지 초기화</button>
+          <label class="map-mode-btn" style="cursor:pointer;">
+            📷 사진 변경
+            <input type="file" accept="image/*" style="display:none;" onchange="handleMapImageUpload(event)">
+          </label>
+        </div>
+
+        <div class="map-speed-panel">
+          <label>
+            🚶 기본 이동속도:
+            <input type="number" id="mapBaseSpeedInput" value="5.0" min="0.5" max="100" step="0.5" oninput="recalculateMapRoute()"> m/s
+          </label>
+          <label>
+            ⚡ 이속 보정(%):
+            <input type="number" id="mapSpeedBonusInput" value="100" min="10" max="500" step="5" oninput="recalculateMapRoute()"> %
+          </label>
+          <label>
+            📏 격자(1칸) 거리:
+            <input type="number" id="mapMetersPerCellInput" value="5" min="1" max="200" step="1" oninput="recalculateMapRoute()"> m
+          </label>
+          <label title="7초 동안 1.6배 속도로 달리고, 3초 동안 기본 속도로 쉬는 사이클을 반복합니다.">
+            <input type="checkbox" id="mapSprintToggleInput" checked onchange="recalculateMapRoute()">
+            🏃 달리기 적용 (7초 1.6배속 달리기 + 3초 휴식)
+          </label>
+        </div>
+
+        <div class="map-canvas-frame" id="mapCanvasFrame">
+          <canvas id="wikiMapCanvas" style="display:none;"></canvas>
+          <div class="map-empty-placeholder" id="mapEmptyPlaceholder">
+            지도 사진을 첨부하면 자동으로 단순화된 위키 지도로 변환됩니다.<br>
+            <span style="font-size:12.5px;">상단의 <strong>[📷 사진 변경]</strong> 버튼을 눌러 지도 이미지를 선택해 주세요.</span>
+          </div>
+        </div>
+
+        <div class="map-route-summary" id="mapRouteSummary">
+          <strong>안내:</strong> 지도 위에서 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 지점 클릭)하면 목적지까지 최적 루트와 예상 이동 시간이 계산됩니다.
+        </div>
+
+        <div class="map-pins-list" id="mapPinsList"></div>
+      </div>
+    </div>
+
+    <!-- 도감 문서 전용 섹션 -->
     <div id="catalogSectionWrapper">
       <h2 id="s-cards">
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-cards" id="cardSectionNumLink" class="toc-num-link">2.</a> <span id="cardSectionHeadingText">도감 카드</span></span>
@@ -432,6 +635,37 @@
 
 <div id="footnote-popup"></div>
 
+<!-- 지명 라벨 입력 모달 -->
+<div class="wiki-modal-backdrop" id="mapLabelModal">
+  <div class="wiki-modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3>🏷️ 지명 이름 적기</h3>
+      <button class="modal-close" onclick="closeModal('mapLabelModal')">✕</button>
+    </div>
+    <div class="helper-tip">지도 사진 속 지역이나 건물 이름을 입력하면 해당 위치에 라벨이 표시됩니다.</div>
+    <input type="hidden" id="mapLabelNormX">
+    <input type="hidden" id="mapLabelNormY">
+    <input type="hidden" id="mapLabelEditIndex">
+    <div class="form-row">
+      <label>지역 / 지명 이름 *</label>
+      <input type="text" id="mapLabelTextInput" placeholder="예: 1층 입구, 황금 유적, 핏빛 성채" onkeydown="if(event.key==='Enter') saveMapLabelPin()">
+    </div>
+    <div class="form-row">
+      <label>라벨 색상</label>
+      <select id="mapLabelColorInput">
+        <option value="#f2c265">황금색 (주요 지역)</option>
+        <option value="#67c5cc">청록색 (거점/포탈)</option>
+        <option value="#ff7b7b">붉은색 (위험/보스)</option>
+        <option value="#ffffff">흰색 (일반 지명)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('mapLabelModal')">취소</button>
+      <button class="btn-primary" onclick="saveMapLabelPin()">지명 저장</button>
+    </div>
+  </div>
+</div>
+
 <div class="wiki-modal-backdrop" id="cardSectionTitleModal">
   <div class="wiki-modal">
     <div class="modal-head">
@@ -459,18 +693,42 @@
       <h3>✨ 새 문서 만들기</h3>
       <button class="modal-close" onclick="closeModal('createDocModal')">✕</button>
     </div>
-    <div class="helper-tip">문서 종류, 도감 이름·카테고리, 첫 문단과 첫 도감 항목까지 한 번에 설정할 수 있습니다.</div>
+    <div class="helper-tip">문서 종류(<strong>도감 / 설명 문서 / 지도 문서</strong>)를 선택하고 필요한 항목을 입력하세요.</div>
     <div class="form-grid-2">
       <div class="form-row">
         <label>1. 새 문서 제목 *</label>
-        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/정수 정보">
+        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/1층 미궁 지도">
       </div>
       <div class="form-row">
         <label>2. 문서 종류</label>
         <select id="newPageDocTypeInput" onchange="toggleCatalogCreateFields()">
           <option value="catalog">도감 (카드 목록 + 검색/분류)</option>
+          <option value="map">지도 문서 (단순화 지도 + 지명 + 최적 루트/시간 계산)</option>
           <option value="guide">설명 문서 (문단 중심)</option>
         </select>
+      </div>
+    </div>
+
+    <div class="modal-subbox" id="newDocMapConfigBox" style="display:none;">
+      <div class="modal-subbox-title">지도 사진 첨부 및 초기 이동속도 설정</div>
+      <div class="form-row">
+        <label>지도 사진 첨부 (선택 — 생성 후에도 언제든 첨부/변경 가능)</label>
+        <input type="file" id="newPageMapFileInput" accept="image/*" onchange="handleNewDocMapFile(event)">
+        <div id="newPageMapFileStatus" style="font-size:12px; color:var(--text-muted); margin-top:4px;">첨부된 사진이 없으면 빈 지도 캔버스로 시작합니다.</div>
+      </div>
+      <div class="form-grid-3">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>기본 이동속도 (m/s)</label>
+          <input type="number" id="newPageMapBaseSpeedInput" value="5.0" step="0.5" min="0.5">
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>1칸당 거리 (m)</label>
+          <input type="number" id="newPageMapMetersCellInput" value="5" step="1" min="1">
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>초기 지명 목록 (쉼표 구분)</label>
+          <input type="text" id="newPageMapInitialLabelsInput" placeholder="예: 입구, 중앙 광장, 보스방">
+        </div>
       </div>
     </div>
 
@@ -827,8 +1085,9 @@
   const DEFAULT_CATEGORIES = ["정수", "등장인물", "종족", "지역", "장비", "기타"];
 
   const DOC_TYPE_META = {
-    catalog: { label: "도감", defaultHeading: "개요", hasCatalog: true },
-    guide: { label: "설명 문서", defaultHeading: "개요", hasCatalog: false }
+    catalog: { label: "도감", defaultHeading: "개요", hasCatalog: true, hasMap: false },
+    map: { label: "지도 문서", defaultHeading: "지역 개요", hasCatalog: false, hasMap: true },
+    guide: { label: "설명 문서", defaultHeading: "개요", hasCatalog: false, hasMap: false }
   };
 
   function toggleEditMode(forceState) {
@@ -922,6 +1181,23 @@
   let popup = null;
   let hideTimer = null;
 
+  /* 지도 상태 변수 */
+  let newDocMapDataUrl = "";
+  let mapInteractionMode = "navigate";
+  let mapUseSimplified = true;
+  let mapImgObj = null;
+  let mapSimpleCanvas = null;
+  let mapWalkGrid = null;
+  let mapGridCols = 0;
+  let mapGridRows = 0;
+  const MAP_CELL_SIZE = 10;
+  let mapPlayerPos = null; // { nx, ny }
+  let mapDestPos = null;   // { nx, ny }
+  let mapRoutePath = [];   // [{ nx, ny }, ...]
+  let mapPointerDown = false;
+  let mapDragStartPx = null;
+  let mapIsDragging = false;
+
   function nowStr() {
     const d = new Date();
     const pad = n => String(n).padStart(2, "0");
@@ -982,10 +1258,67 @@
   function toggleCatalogCreateFields() {
     const typeVal = document.getElementById("newPageDocTypeInput").value;
     const isCatalog = typeVal === "catalog";
+    const isMap = typeVal === "map";
     const catBox = document.getElementById("newDocCatalogConfigBox");
     const firstItemBox = document.getElementById("newDocFirstItemBox");
+    const mapBox = document.getElementById("newDocMapConfigBox");
+    const headingInput = document.getElementById("newPageFirstHeadingInput");
     if (catBox) catBox.style.display = isCatalog ? "block" : "none";
     if (firstItemBox) firstItemBox.style.display = isCatalog ? "block" : "none";
+    if (mapBox) mapBox.style.display = isMap ? "block" : "none";
+    if (headingInput && (!headingInput.value.trim() || headingInput.value === "개요" || headingInput.value === "지역 개요")) {
+      headingInput.value = isMap ? "지역 개요" : "개요";
+    }
+  }
+
+  function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.78) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round(h * (maxDim / w));
+              w = maxDim;
+            } else {
+              w = Math.round(w * (maxDim / h));
+              h = maxDim;
+            }
+          }
+          const c = document.createElement("canvas");
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(c.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject;
+        img.src = ev.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleNewDocMapFile(e) {
+    const file = e.target.files && e.target.files[0];
+    const statusEl = document.getElementById("newPageMapFileStatus");
+    if (!file) {
+      newDocMapDataUrl = "";
+      if (statusEl) statusEl.textContent = "첨부된 사진이 없으면 빈 지도 캔버스로 시작합니다.";
+      return;
+    }
+    if (statusEl) statusEl.textContent = "지도 사진 변환 중...";
+    try {
+      newDocMapDataUrl = await compressImageFileToDataUrl(file, 960, 0.78);
+      if (statusEl) statusEl.textContent = `✓ '${file.name}' 준비 완료 (생성 시 단순화 지도로 변환됩니다)`;
+    } catch (err) {
+      newDocMapDataUrl = "";
+      if (statusEl) statusEl.textContent = "이미지 처리에 실패했습니다.";
+    }
   }
 
   function jumpSearch() {
@@ -1237,6 +1570,7 @@
   }
 
   function openCreateDocModal() {
+    newDocMapDataUrl = "";
     document.getElementById("newPageTitleInput").value = "";
     document.getElementById("newPageDocTypeInput").value = "catalog";
     document.getElementById("newPageCardSectionTitleInput").value = "도감 카드";
@@ -1252,6 +1586,13 @@
     document.getElementById("newFirstItemLoreInput").value = "";
     document.getElementById("newFirstItemEffectsInput").value = "";
     document.getElementById("newPageEditorInput").value = "";
+    const mapFileInput = document.getElementById("newPageMapFileInput");
+    if (mapFileInput) mapFileInput.value = "";
+    const mapFileStatus = document.getElementById("newPageMapFileStatus");
+    if (mapFileStatus) mapFileStatus.textContent = "첨부된 사진이 없으면 빈 지도 캔버스로 시작합니다.";
+    document.getElementById("newPageMapBaseSpeedInput").value = "5.0";
+    document.getElementById("newPageMapMetersCellInput").value = "5";
+    document.getElementById("newPageMapInitialLabelsInput").value = "";
     toggleCatalogCreateFields();
     openModal("createDocModal");
   }
@@ -1320,6 +1661,29 @@
       });
     }
 
+    let mapData = null;
+    if (docType === "map") {
+      const baseSpd = parseFloat(document.getElementById("newPageMapBaseSpeedInput").value) || 5.0;
+      const metersCell = parseFloat(document.getElementById("newPageMapMetersCellInput").value) || 5;
+      const rawLabels = (document.getElementById("newPageMapInitialLabelsInput").value || "")
+        .split(",").map(s => s.trim()).filter(Boolean);
+      const pins = rawLabels.map((lbl, idx) => ({
+        name: lbl,
+        nx: Math.min(0.85, 0.2 + idx * 0.22),
+        ny: 0.25 + (idx % 2) * 0.25,
+        color: "#f2c265"
+      }));
+      mapData = {
+        imageDataUrl: newDocMapDataUrl || "",
+        baseSpeed: baseSpd,
+        speedBonus: 100,
+        metersPerCell: metersCell,
+        useSprint: true,
+        simplified: true,
+        pins
+      };
+    }
+
     const btn = document.getElementById("createDocSubmitBtn");
     btn.textContent = "만드는 중...";
     btn.disabled = true;
@@ -1338,6 +1702,7 @@
       cardSectionTitle,
       sections: [{ id: "s1", heading: firstHeading, body: firstBody }],
       items: initialItems,
+      mapData,
       footnotes: Array.isArray(docState && docState.footnotes) ? JSON.parse(JSON.stringify(docState.footnotes)) : []
     };
 
@@ -1352,68 +1717,666 @@
     }
   }
 
-  async function deleteCurrentDocument() {
-    if (PROTECTED_SLUGS.includes(slug)) {
-      alert("기본 문서는 삭제할 수 없습니다.");
+  /* ==================== 지도 문서 전용 로직 ==================== */
+  function ensureMapData() {
+    if (!docState.mapData || typeof docState.mapData !== "object") {
+      docState.mapData = {
+        imageDataUrl: "",
+        baseSpeed: 5.0,
+        speedBonus: 100,
+        metersPerCell: 5,
+        useSprint: true,
+        simplified: true,
+        pins: []
+      };
+    }
+    if (!Array.isArray(docState.mapData.pins)) docState.mapData.pins = [];
+    return docState.mapData;
+  }
+
+  function setMapInteractionMode(mode) {
+    mapInteractionMode = mode;
+    const navBtn = document.getElementById("mapModeNavigateBtn");
+    const lblBtn = document.getElementById("mapModeLabelBtn");
+    if (navBtn) navBtn.classList.toggle("active", mode === "navigate");
+    if (lblBtn) lblBtn.classList.toggle("active", mode === "label");
+  }
+
+  function toggleSimplifiedMapStyle() {
+    const md = ensureMapData();
+    mapUseSimplified = !mapUseSimplified;
+    md.simplified = mapUseSimplified;
+    const btn = document.getElementById("mapStyleToggleBtn");
+    if (btn) btn.textContent = `🎨 단순화 지도 보기: ${mapUseSimplified ? "ON" : "OFF"}`;
+    drawWikiMapCanvas();
+  }
+
+  function clearMapRoute() {
+    mapPlayerPos = null;
+    mapDestPos = null;
+    mapRoutePath = [];
+    updateMapRouteSummary();
+    drawWikiMapCanvas();
+  }
+
+  async function handleMapImageUpload(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try {
+      const dataUrl = await compressImageFileToDataUrl(file, 960, 0.78);
+      const md = ensureMapData();
+      md.imageDataUrl = dataUrl;
+      clearMapRoute();
+      await loadMapImageAndBuildGrid();
+      await persistCurrentDoc("편집자", "지도 이미지 첨부 및 단순화 변환");
+    } catch (err) {
+      alert("지도 이미지를 불러오지 못했습니다.");
+    }
+  }
+
+  async function saveMapDataNow() {
+    const md = ensureMapData();
+    md.baseSpeed = parseFloat(document.getElementById("mapBaseSpeedInput").value) || 5.0;
+    md.speedBonus = parseFloat(document.getElementById("mapSpeedBonusInput").value) || 100;
+    md.metersPerCell = parseFloat(document.getElementById("mapMetersPerCellInput").value) || 5;
+    md.useSprint = Boolean(document.getElementById("mapSprintToggleInput").checked);
+    await persistCurrentDoc("편집자", "지도 지명 및 설정 저장");
+    alert("지도 설정과 지명 라벨이 저장되었습니다.");
+  }
+
+  function buildSimplifiedMapAndWalkGrid(img) {
+    const w = img.width;
+    const h = img.height;
+    const off = document.createElement("canvas");
+    off.width = w;
+    off.height = h;
+    const ctx = off.getContext("2d");
+    ctx.drawImage(img, 0, 0, w, h);
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    // 1) 이미지를 단순화된(포스터화 + 고대비 위키 지도 톤) 그래픽으로 변환
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+      if (lum < 58) {
+        // 벽/통행 불가 외곽선 -> 짙은 네이비/차콜
+        data[i] = 22; data[i + 1] = 27; data[i + 2] = 36;
+      } else if (lum < 115) {
+        // 어두운 지형/장애물 경계 -> 슬레이트 블루
+        data[i] = 52; data[i + 1] = 66; data[i + 2] = 84;
+      } else if (lum < 185) {
+        // 일반 통행 통로 -> 차분한 청회색 타일
+        data[i] = 118; data[i + 1] = 142; data[i + 2] = 158;
+      } else {
+        // 밝은 바닥/광장 -> 밝은 지도 배경
+        data[i] = 214; data[i + 1] = 224; data[i + 2] = 230;
+      }
+    }
+    ctx.putImageData(imgData, 0, 0);
+
+    // 은은한 격자선 오버레이
+    ctx.strokeStyle = "rgba(15, 23, 32, 0.18)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += MAP_CELL_SIZE * 2) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 0; y < h; y += MAP_CELL_SIZE * 2) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    mapSimpleCanvas = off;
+
+    // 2) A* 경로 탐색용 통행 가능 그리드 생성 (어두운 벽/경계는 장애물 처리)
+    mapGridCols = Math.max(8, Math.floor(w / MAP_CELL_SIZE));
+    mapGridRows = Math.max(8, Math.floor(h / MAP_CELL_SIZE));
+    mapWalkGrid = Array.from({ length: mapGridRows }, () => new Uint8Array(mapGridCols));
+
+    const origCanvas = document.createElement("canvas");
+    origCanvas.width = w;
+    origCanvas.height = h;
+    const octx = origCanvas.getContext("2d");
+    octx.drawImage(img, 0, 0, w, h);
+    const oData = octx.getImageData(0, 0, w, h).data;
+
+    for (let r = 0; r < mapGridRows; r++) {
+      for (let c = 0; c < mapGridCols; c++) {
+        const sx = Math.min(w - 1, Math.floor((c + 0.5) * MAP_CELL_SIZE));
+        const sy = Math.min(h - 1, Math.floor((r + 0.5) * MAP_CELL_SIZE));
+        const idx = (sy * w + sx) * 4;
+        const lum = 0.299 * oData[idx] + 0.587 * oData[idx + 1] + 0.114 * oData[idx + 2];
+        // 매우 어두운 픽셀(벽/외곽선)은 1(장애물), 나머지는 0(통행 가능)
+        mapWalkGrid[r][c] = lum < 55 ? 1 : 0;
+      }
+    }
+  }
+
+  function findNearestWalkableCell(col, row) {
+    col = Math.max(0, Math.min(mapGridCols - 1, col));
+    row = Math.max(0, Math.min(mapGridRows - 1, row));
+    if (!mapWalkGrid || mapWalkGrid[row][col] === 0) return { col, row };
+    for (let rad = 1; rad <= 8; rad++) {
+      for (let dr = -rad; dr <= rad; dr++) {
+        for (let dc = -rad; dc <= rad; dc++) {
+          const nr = row + dr;
+          const nc = col + dc;
+          if (nr >= 0 && nr < mapGridRows && nc >= 0 && nc < mapGridCols && mapWalkGrid[nr][nc] === 0) {
+            return { col: nc, row: nr };
+          }
+        }
+      }
+    }
+    return { col, row };
+  }
+
+  function computeOptimalAStarPath(startNorm, endNorm) {
+    if (!mapGridCols || !mapGridRows || !mapWalkGrid) {
+      return [startNorm, endNorm];
+    }
+    const sRawCol = Math.floor(startNorm.nx * mapGridCols);
+    const sRawRow = Math.floor(startNorm.ny * mapGridRows);
+    const eRawCol = Math.floor(endNorm.nx * mapGridCols);
+    const eRawRow = Math.floor(endNorm.ny * mapGridRows);
+
+    const start = findNearestWalkableCell(sRawCol, sRawRow);
+    const goal = findNearestWalkableCell(eRawCol, eRawRow);
+
+    if (start.col === goal.col && start.row === goal.row) {
+      return [startNorm, endNorm];
+    }
+
+    const total = mapGridCols * mapGridRows;
+    const gScore = new Float32Array(total).fill(Infinity);
+    const fScore = new Float32Array(total).fill(Infinity);
+    const cameFrom = new Int32Array(total).fill(-1);
+    const closed = new Uint8Array(total);
+
+    const startIdx = start.row * mapGridCols + start.col;
+    const goalIdx = goal.row * mapGridCols + goal.col;
+    gScore[startIdx] = 0;
+    fScore[startIdx] = Math.hypot(goal.col - start.col, goal.row - start.row);
+
+    const open = [startIdx];
+    const dirs = [
+      [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+      [1, 1, Math.SQRT2], [1, -1, Math.SQRT2], [-1, 1, Math.SQRT2], [-1, -1, Math.SQRT2]
+    ];
+
+    let iterations = 0;
+    const maxIter = total * 2;
+
+    while (open.length > 0 && iterations++ < maxIter) {
+      let bestPos = 0;
+      for (let i = 1; i < open.length; i++) {
+        if (fScore[open[i]] < fScore[open[bestPos]]) bestPos = i;
+      }
+      const current = open[bestPos];
+      if (current === goalIdx) {
+        const path = [];
+        let curr = current;
+        while (curr !== -1) {
+          const r = Math.floor(curr / mapGridCols);
+          const c = curr % mapGridCols;
+          path.push({
+            nx: (c + 0.5) / mapGridCols,
+            ny: (r + 0.5) / mapGridRows
+          });
+          curr = cameFrom[curr];
+        }
+        path.reverse();
+        path[0] = startNorm;
+        path[path.length - 1] = endNorm;
+        return path;
+      }
+
+      open.splice(bestPos, 1);
+      closed[current] = 1;
+
+      const cr = Math.floor(current / mapGridCols);
+      const cc = current % mapGridCols;
+
+      for (const [dc, dr, cost] of dirs) {
+        const nc = cc + dc;
+        const nr = cr + dr;
+        if (nc < 0 || nc >= mapGridCols || nr < 0 || nr >= mapGridRows) continue;
+        const nIdx = nr * mapGridCols + nc;
+        if (closed[nIdx] || mapWalkGrid[nr][nc] === 1) continue;
+
+        const tentativeG = gScore[current] + cost;
+        if (tentativeG < gScore[nIdx]) {
+          cameFrom[nIdx] = current;
+          gScore[nIdx] = tentativeG;
+          fScore[nIdx] = tentativeG + Math.hypot(goal.col - nc, goal.row - nr);
+          if (!open.includes(nIdx)) open.push(nIdx);
+        }
+      }
+    }
+
+    // 경로가 막혀 있으면 직선 경로로 대체
+    return [startNorm, endNorm];
+  }
+
+  function calculateTravelTimeWithSprint(totalDistanceMeters, baseSpeedMps, useSprint) {
+    if (totalDistanceMeters <= 0 || baseSpeedMps <= 0) {
+      return { totalSec: 0, normalSec: 0, sprintCycles: 0 };
+    }
+    const normalSec = totalDistanceMeters / baseSpeedMps;
+    if (!useSprint) {
+      return { totalSec: normalSec, normalSec, sprintCycles: 0 };
+    }
+
+    // 달리기 7초 동안 1.6배속 + 휴식 3초 동안 기본(1.0배속) 반복
+    const sprintSpeed = baseSpeedMps * 1.6;
+    const sprintDist = sprintSpeed * 7.0;
+    const restDist = baseSpeedMps * 3.0;
+    const cycleDist = sprintDist + restDist;
+
+    const fullCycles = Math.floor(totalDistanceMeters / cycleDist);
+    let remDist = totalDistanceMeters - fullCycles * cycleDist;
+    let timeSec = fullCycles * 10.0;
+
+    if (remDist <= sprintDist) {
+      timeSec += remDist / sprintSpeed;
+    } else {
+      remDist -= sprintDist;
+      timeSec += 7.0 + (remDist / baseSpeedMps);
+    }
+
+    return { totalSec: timeSec, normalSec, sprintCycles: fullCycles + (remDist > 0 ? 1 : 0) };
+  }
+
+  function formatDurationKo(sec) {
+    if (!isFinite(sec) || sec <= 0) return "0.0초";
+    if (sec < 60) return `${sec.toFixed(1)}초`;
+    const m = Math.floor(sec / 60);
+    const s = (sec % 60).toFixed(1);
+    return `${m}분 ${s}초`;
+  }
+
+  function recalculateMapRoute() {
+    const md = ensureMapData();
+    md.baseSpeed = parseFloat(document.getElementById("mapBaseSpeedInput").value) || 5.0;
+    md.speedBonus = parseFloat(document.getElementById("mapSpeedBonusInput").value) || 100;
+    md.metersPerCell = parseFloat(document.getElementById("mapMetersPerCellInput").value) || 5;
+    md.useSprint = Boolean(document.getElementById("mapSprintToggleInput").checked);
+
+    if (mapPlayerPos && mapDestPos) {
+      mapRoutePath = computeOptimalAStarPath(mapPlayerPos, mapDestPos);
+    } else {
+      mapRoutePath = [];
+    }
+    updateMapRouteSummary();
+    drawWikiMapCanvas();
+  }
+
+  function updateMapRouteSummary() {
+    const box = document.getElementById("mapRouteSummary");
+    if (!box) return;
+    const md = ensureMapData();
+
+    if (!mapPlayerPos) {
+      box.innerHTML = `<strong>안내:</strong> 지도 위를 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 위치 클릭)하면 목적지까지의 최적 루트와 예상 시간이 계산됩니다.`;
       return;
     }
-    const title = (docState && docState.title) ? docState.title : slug;
-    if (!confirm(`'${title}' 문서를 완전히 삭제하시겠습니까?`)) return;
-
-    const btn = document.getElementById("deleteDocBtn");
-    if (btn) {
-      btn.textContent = "삭제 중...";
-      btn.disabled = true;
+    if (!mapDestPos || mapRoutePath.length < 2) {
+      box.innerHTML = `<strong>📍 출발지 지정 완료:</strong> 이제 지도를 <strong>드래그</strong>하거나 원하는 <strong>목적지를 클릭</strong>하면 최적 경로와 예상 시간을 계산합니다.`;
+      return;
     }
 
-    try {
-      const currentList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
-      const nextList = Array.isArray(currentList) ? currentList.filter(it => it.slug !== slug) : [];
-      await WikiSync.saveDocAndRevision(INDEX_LIST_KEY, nextList, "편집자", `'${title}' 문서 삭제`, nowStr());
+    let gridUnits = 0;
+    const cols = mapGridCols || 80;
+    const rows = mapGridRows || 50;
+    for (let i = 1; i < mapRoutePath.length; i++) {
+      const dx = (mapRoutePath[i].nx - mapRoutePath[i - 1].nx) * cols;
+      const dy = (mapRoutePath[i].ny - mapRoutePath[i - 1].ny) * rows;
+      gridUnits += Math.hypot(dx, dy);
+    }
 
-      const emptyDoc = {
-        title,
-        updatedAt: nowStr(),
-        cardSectionTitle: "도감 카드",
-        sections: [],
-        items: [],
-        footnotes: [],
-        deleted: true
+    const totalMeters = gridUnits * (md.metersPerCell || 5);
+    const effectiveBaseSpeed = (md.baseSpeed || 5.0) * ((md.speedBonus || 100) / 100);
+    const timing = calculateTravelTimeWithSprint(totalMeters, effectiveBaseSpeed, md.useSprint);
+
+    box.innerHTML = `
+      <div><strong>🧭 최적 경로 탐색 완료</strong> (${md.useSprint ? "달리기 7초 1.6배속 + 휴식 3초 사이클 적용" : "일반 이동 기준"})</div>
+      <div class="map-stats-grid">
+        <div class="map-stat-chip"><span class="k">예상 소요 시간</span><span class="v">${formatDurationKo(timing.totalSec)}</span></div>
+        <div class="map-stat-chip"><span class="k">총 이동 거리</span><span class="v">${totalMeters.toFixed(1)} m</span></div>
+        <div class="map-stat-chip"><span class="k">적용 기본/달리기 속도</span><span class="v">${effectiveBaseSpeed.toFixed(1)} / ${(effectiveBaseSpeed * 1.6).toFixed(1)} m/s</span></div>
+        <div class="map-stat-chip"><span class="k">달리기 7초 구간 / 일반 시간</span><span class="v">${md.useSprint ? `${timing.sprintCycles}회 (${formatDurationKo(timing.normalSec)})` : "미사용"}</span></div>
+      </div>
+    `;
+  }
+
+  function renderMapPinsList() {
+    const listEl = document.getElementById("mapPinsList");
+    if (!listEl) return;
+    const md = ensureMapData();
+    if (!md.pins.length) {
+      listEl.innerHTML = `<span style="font-size:12px; color:var(--text-muted);">등록된 지명 라벨이 없습니다. (상단 '🏷️ 지명 이름 적기' 선택 후 지도를 클릭해 추가)</span>`;
+      return;
+    }
+    listEl.innerHTML = md.pins.map((pin, idx) => `
+      <span class="map-pin-tag" onclick="openEditMapLabelModal(${idx})" title="클릭해서 이름 수정">
+        <span style="color:${pin.color || '#f2c265'};">●</span> ${escapeHtmlText(pin.name)}
+        <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapPin(${idx});" title="삭제">✕</span>
+      </span>
+    `).join("");
+  }
+
+  function openNewMapLabelModal(nx, ny) {
+    document.getElementById("mapLabelNormX").value = String(nx);
+    document.getElementById("mapLabelNormY").value = String(ny);
+    document.getElementById("mapLabelEditIndex").value = "";
+    document.getElementById("mapLabelTextInput").value = "";
+    document.getElementById("mapLabelColorInput").value = "#f2c265";
+    openModal("mapLabelModal");
+    setTimeout(() => document.getElementById("mapLabelTextInput").focus(), 50);
+  }
+
+  function openEditMapLabelModal(idx) {
+    const md = ensureMapData();
+    const pin = md.pins[idx];
+    if (!pin) return;
+    document.getElementById("mapLabelNormX").value = String(pin.nx);
+    document.getElementById("mapLabelNormY").value = String(pin.ny);
+    document.getElementById("mapLabelEditIndex").value = String(idx);
+    document.getElementById("mapLabelTextInput").value = pin.name || "";
+    document.getElementById("mapLabelColorInput").value = pin.color || "#f2c265";
+    openModal("mapLabelModal");
+  }
+
+  async function saveMapLabelPin() {
+    const name = document.getElementById("mapLabelTextInput").value.trim();
+    if (!name) { alert("지명 이름을 입력해주세요!"); return; }
+    const nx = parseFloat(document.getElementById("mapLabelNormX").value) || 0.5;
+    const ny = parseFloat(document.getElementById("mapLabelNormY").value) || 0.5;
+    const color = document.getElementById("mapLabelColorInput").value || "#f2c265";
+    const editIdxStr = document.getElementById("mapLabelEditIndex").value;
+
+    const md = ensureMapData();
+    if (editIdxStr !== "") {
+      const idx = parseInt(editIdxStr, 10);
+      if (md.pins[idx]) {
+        md.pins[idx].name = name;
+        md.pins[idx].color = color;
+      }
+    } else {
+      md.pins.push({ name, nx, ny, color });
+    }
+    closeModal("mapLabelModal");
+    renderMapPinsList();
+    drawWikiMapCanvas();
+    await persistCurrentDoc("편집자", `지도 지명 라벨 기록: '${name}'`);
+  }
+
+  async function deleteMapPin(idx) {
+    const md = ensureMapData();
+    const removed = md.pins[idx];
+    if (!removed) return;
+    md.pins.splice(idx, 1);
+    renderMapPinsList();
+    drawWikiMapCanvas();
+    await persistCurrentDoc("편집자", `지도 지명 삭제: '${removed.name}'`);
+  }
+
+  function drawWikiMapCanvas() {
+    const canvas = document.getElementById("wikiMapCanvas");
+    const placeholder = document.getElementById("mapEmptyPlaceholder");
+    if (!canvas) return;
+    const md = ensureMapData();
+
+    if (!mapImgObj) {
+      // 이미지가 아직 없어도 기본 단순화 그리드 캔버스를 열어 바로 사용 가능하게 표시
+      canvas.style.display = "block";
+      if (placeholder) placeholder.style.display = "none";
+      if (!canvas.width || !canvas.height) {
+        canvas.width = 860;
+        canvas.height = 500;
+        mapGridCols = Math.floor(canvas.width / MAP_CELL_SIZE);
+        mapGridRows = Math.floor(canvas.height / MAP_CELL_SIZE);
+        mapWalkGrid = Array.from({ length: mapGridRows }, () => new Uint8Array(mapGridCols));
+      }
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#161c24";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "rgba(255,255,255,0.07)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += MAP_CELL_SIZE * 2) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += MAP_CELL_SIZE * 2) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+      ctx.fillStyle = "rgba(255,255,255,0.45)";
+      ctx.font = "14px 'Malgun Gothic', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("지도 사진을 첨부하면 지형/벽을 분석해 단순화 지도로 바뀝니다 (현재 기본 그리드 모드)", canvas.width / 2, 28);
+    } else {
+      canvas.style.display = "block";
+      if (placeholder) placeholder.style.display = "none";
+      canvas.width = mapImgObj.width;
+      canvas.height = mapImgObj.height;
+      const ctx = canvas.getContext("2d");
+      if (mapUseSimplified && mapSimpleCanvas) {
+        ctx.drawImage(mapSimpleCanvas, 0, 0);
+      } else {
+        ctx.drawImage(mapImgObj, 0, 0);
+      }
+    }
+
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+
+    // 1) 최적 경로 그리기
+    if (mapRoutePath && mapRoutePath.length >= 2) {
+      ctx.save();
+      ctx.strokeStyle = "#36d399";
+      ctx.lineWidth = 4;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.setLineDash([8, 5]);
+      ctx.beginPath();
+      mapRoutePath.forEach((pt, idx) => {
+        const px = pt.nx * w;
+        const py = pt.ny * h;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2) 지명 라벨(텍스트 핀) 그리기
+    (md.pins || []).forEach(pin => {
+      const px = pin.nx * w;
+      const py = pin.ny * h;
+      const label = pin.name || "";
+      ctx.save();
+      ctx.font = "bold 13px 'Malgun Gothic', sans-serif";
+      const textW = ctx.measureText(label).width;
+      const boxW = textW + 16;
+      const boxH = 24;
+      const bx = Math.max(4, Math.min(w - boxW - 4, px - boxW / 2));
+      const by = Math.max(4, Math.min(h - boxH - 4, py - boxH - 8));
+
+      // 위치 점
+      ctx.fillStyle = pin.color || "#f2c265";
+      ctx.beginPath();
+      ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 이름 배경 박스
+      ctx.fillStyle = "rgba(18, 20, 24, 0.86)";
+      ctx.strokeStyle = pin.color || "#f2c265";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(bx, by, boxW, boxH, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = pin.color || "#f2c265";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, bx + boxW / 2, by + boxH / 2);
+      ctx.restore();
+    });
+
+    // 3) 플레이어 현재 위치 (출발지)
+    if (mapPlayerPos) {
+      const sx = mapPlayerPos.nx * w;
+      const sy = mapPlayerPos.ny * h;
+      ctx.save();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+      ctx.beginPath(); ctx.arc(sx, sy, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(sx, sy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.font = "bold 12px 'Malgun Gothic', sans-serif";
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 3;
+      ctx.textAlign = "center";
+      ctx.strokeText("출발(플레이어)", sx, sy - 14);
+      ctx.fillText("출발(플레이어)", sx, sy - 14);
+      ctx.restore();
+    }
+
+    // 4) 목적지 핀
+    if (mapDestPos) {
+      const dx = mapDestPos.nx * w;
+      const dy = mapDestPos.ny * h;
+      ctx.save();
+      ctx.fillStyle = "rgba(248, 113, 113, 0.25)";
+      ctx.beginPath(); ctx.arc(dx, dy, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ef4444";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.arc(dx, dy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      ctx.font = "bold 12px 'Malgun Gothic', sans-serif";
+      ctx.fillStyle = "#ffd6d6";
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 3;
+      ctx.textAlign = "center";
+      ctx.strokeText("목적지", dx, dy - 14);
+      ctx.fillText("목적지", dx, dy - 14);
+      ctx.restore();
+    }
+  }
+
+  function getNormalizedCanvasCoords(canvas, clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+    return { nx, ny };
+  }
+
+  function bindMapCanvasEvents() {
+    const canvas = document.getElementById("wikiMapCanvas");
+    if (!canvas || canvas.dataset.bound === "1") return;
+    canvas.dataset.bound = "1";
+
+    canvas.addEventListener("pointerdown", function(e) {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      mapPointerDown = true;
+      mapIsDragging = false;
+      mapDragStartPx = { x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", function(e) {
+      if (!mapPointerDown || !mapDragStartPx) return;
+      const dist = Math.hypot(e.clientX - mapDragStartPx.x, e.clientY - mapDragStartPx.y);
+      if (dist > 8) {
+        mapIsDragging = true;
+        if (mapInteractionMode === "navigate") {
+          if (!mapPlayerPos) {
+            mapPlayerPos = getNormalizedCanvasCoords(canvas, mapDragStartPx.x, mapDragStartPx.y);
+          }
+          mapDestPos = getNormalizedCanvasCoords(canvas, e.clientX, e.clientY);
+          recalculateMapRoute();
+        }
+      }
+    });
+
+    canvas.addEventListener("pointerup", function(e) {
+      if (!mapPointerDown) return;
+      mapPointerDown = false;
+      const coords = getNormalizedCanvasCoords(canvas, e.clientX, e.clientY);
+
+      if (mapInteractionMode === "label") {
+        if (!mapIsDragging) {
+          openNewMapLabelModal(coords.nx, coords.ny);
+        }
+        return;
+      }
+
+      if (mapIsDragging) {
+        mapDestPos = coords;
+        recalculateMapRoute();
+      } else {
+        // 좌클릭: 출발지가 없거나 이미 출발·목적지가 모두 찍혀 있으면 새 플레이어 위치 지정, 출발지만 있으면 목적지 지정
+        if (!mapPlayerPos || (mapPlayerPos && mapDestPos)) {
+          mapPlayerPos = coords;
+          mapDestPos = null;
+          mapRoutePath = [];
+          updateMapRouteSummary();
+          drawWikiMapCanvas();
+        } else {
+          mapDestPos = coords;
+          recalculateMapRoute();
+        }
+      }
+    });
+  }
+
+  function loadMapImageAndBuildGrid() {
+    return new Promise(resolve => {
+      const md = ensureMapData();
+      document.getElementById("mapBaseSpeedInput").value = md.baseSpeed || 5.0;
+      document.getElementById("mapSpeedBonusInput").value = md.speedBonus || 100;
+      document.getElementById("mapMetersPerCellInput").value = md.metersPerCell || 5;
+      document.getElementById("mapSprintToggleInput").checked = md.useSprint !== false;
+      mapUseSimplified = md.simplified !== false;
+      const styleBtn = document.getElementById("mapStyleToggleBtn");
+      if (styleBtn) styleBtn.textContent = `🎨 단순화 지도 보기: ${mapUseSimplified ? "ON" : "OFF"}`;
+
+      renderMapPinsList();
+      bindMapCanvasEvents();
+
+      if (!md.imageDataUrl) {
+        mapImgObj = null;
+        mapSimpleCanvas = null;
+        drawWikiMapCanvas();
+        updateMapRouteSummary();
+        resolve();
+        return;
+      }
+
+      const img = new Image();
+      img.onload = function() {
+        mapImgObj = img;
+        buildSimplifiedMapAndWalkGrid(img);
+        drawWikiMapCanvas();
+        updateMapRouteSummary();
+        resolve();
       };
-      try {
-        await WikiSync.saveDocAndRevision(docKey, emptyDoc, "편집자", `'${title}' 문서 삭제됨`, nowStr());
-      } catch (innerErr) {
-        console.warn("문서 본문 덮어쓰기 경고:", innerErr);
-      }
-
-      location.href = "index.html";
-    } catch (e) {
-      console.error("문서 삭제 오류:", e);
-      alert("문서 삭제 중 오류가 발생했습니다. 브라우저 콘솔(F12) 오류를 확인해 주세요.");
-      if (btn) {
-        btn.textContent = "🗑️ 문서 삭제";
-        btn.disabled = false;
-      }
-    }
+      img.onerror = function() {
+        mapImgObj = null;
+        drawWikiMapCanvas();
+        resolve();
+      };
+      img.src = md.imageDataUrl;
+    });
   }
 
-  function openCardSectionTitleModal() {
-    document.getElementById("cardSectionTitleInput").value = (docState && docState.cardSectionTitle) || "도감 카드";
-    document.getElementById("cardCategoriesInput").value = getDocCategories().join(", ");
-    openModal("cardSectionTitleModal");
-  }
-
-  async function saveCardSectionTitle() {
-    const val = document.getElementById("cardSectionTitleInput").value.trim();
-    if (!val) { alert("도감 이름을 입력해주세요!"); return; }
-    const nextCats = parseCategoriesInput(document.getElementById("cardCategoriesInput").value);
-    const prev = (docState && docState.cardSectionTitle) || "도감 카드";
-    docState.cardSectionTitle = val;
-    docState.categories = nextCats;
-    await persistCurrentDoc("편집자", `도감 이름/카테고리 수정: '${prev}' → '${val}'`);
-    closeModal("cardSectionTitleModal");
-  }
-
+  /* ==================== 도감 및 일반 문서 로직 ==================== */
   function setCategoryFilter(cat, btnEl) {
     currentCategory = cat;
     document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
@@ -1530,33 +2493,32 @@
     }
 
     const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
-    const showCatalog = typeMeta.hasCatalog;
-    const cardSecNum = docState.sections.length + 1;
+    const showCatalog = Boolean(typeMeta.hasCatalog);
+    const showMap = Boolean(typeMeta.hasMap);
+    const extraSecNum = docState.sections.length + 1;
 
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${docState.updatedAt}`;
     document.getElementById("docKindBadge").textContent = typeMeta.label;
-    document.getElementById("cardSectionNumLink").textContent = `${cardSecNum}.`;
+    document.getElementById("cardSectionNumLink").textContent = `${extraSecNum}.`;
     document.getElementById("cardSectionHeadingText").textContent = docState.cardSectionTitle;
+    document.getElementById("mapSectionNumLink").textContent = `${extraSecNum}.`;
 
     const catalogWrapper = document.getElementById("catalogSectionWrapper");
-    if (catalogWrapper) {
-      catalogWrapper.style.display = showCatalog ? "block" : "none";
-    }
+    if (catalogWrapper) catalogWrapper.style.display = showCatalog ? "block" : "none";
+
+    const mapWrapper = document.getElementById("mapSectionWrapper");
+    if (mapWrapper) mapWrapper.style.display = showMap ? "block" : "none";
+
     const barAddCardBtn = document.getElementById("barAddCardBtn");
-    if (barAddCardBtn) {
-      barAddCardBtn.style.display = showCatalog ? "inline-block" : "none";
-    }
+    if (barAddCardBtn) barAddCardBtn.style.display = showCatalog ? "inline-block" : "none";
+
     const moreAddCardBtn = document.getElementById("moreAddCardBtn");
-    if (moreAddCardBtn) {
-      moreAddCardBtn.style.display = showCatalog ? "flex" : "none";
-    }
+    if (moreAddCardBtn) moreAddCardBtn.style.display = showCatalog ? "flex" : "none";
 
     const delDocBtn = document.getElementById("deleteDocBtn");
-    if (delDocBtn) {
-      delDocBtn.style.display = PROTECTED_SLUGS.includes(slug) ? "none" : "flex";
-    }
+    if (delDocBtn) delDocBtn.style.display = PROTECTED_SLUGS.includes(slug) ? "none" : "flex";
 
     const toc = document.getElementById("tocList");
     const container = document.getElementById("sectionsContainer");
@@ -1598,9 +2560,16 @@
       container.appendChild(div);
     });
 
+    if (showMap) {
+      const mapTocLi = document.createElement("li");
+      mapTocLi.innerHTML = `<a href="#s-map" class="toc-num-link">${extraSecNum}.</a><a href="#s-map" class="toc-sec-link">탐색 지도 및 경로 계산기</a>`;
+      toc.appendChild(mapTocLi);
+      loadMapImageAndBuildGrid();
+    }
+
     if (showCatalog) {
       const cardsTocLi = document.createElement("li");
-      cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">${cardSecNum}.</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
+      cardsTocLi.innerHTML = `<a href="#s-cards" class="toc-num-link">${extraSecNum}.</a><a href="#s-cards" class="toc-sec-link">${escapeHtmlText(docState.cardSectionTitle)}</a>`;
       toc.appendChild(cardsTocLi);
       renderCards();
     }
@@ -1870,6 +2839,7 @@
       cardSectionTitle: "도감 카드",
       sections: [{ id: "s1", heading: "개요", body: "" }],
       items: [],
+      mapData: null,
       footnotes: []
     };
     const loaded = await WikiSync.loadDoc(docKey, fallback);
