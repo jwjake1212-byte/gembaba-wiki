@@ -287,7 +287,20 @@
   .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
   .form-row { margin-bottom: 12px; }
   .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
-  .form-row .field-hint { display: block; font-size: 11.5px; font-weight: normal; color: var(--text-muted); margin-top: 2px; }
+  .label-with-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .label-with-btn label { margin-bottom: 0; }
+  .mini-insert-btn {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    color: var(--accent-color);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mini-insert-btn:hover { border-color: var(--accent-color); background: rgba(230, 157, 53, 0.14); }
   .form-row input, .form-row textarea, .form-row select {
     width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
     border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
@@ -595,14 +608,11 @@
         <label>등급</label>
         <input type="text" id="itemTierInput" placeholder="예: 싱글/더블/트리플/쿼드 넘버스">
       </div>
-      <div class="form-row">
-        <label>부가 슬롯 / 아이템 레벨 (선택)</label>
-        <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
-      </div>
-      <div class="form-row">
-        <label>별도 아이템 레벨 줄 (선택)</label>
-        <input type="text" id="itemLevelInput" placeholder="예: 아이템 레벨 300">
-      </div>
+    </div>
+
+    <div class="form-row">
+      <label>부가 슬롯 / 아이템 레벨 (선택)</label>
+      <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
     </div>
 
     <div class="modal-subbox">
@@ -634,7 +644,7 @@
     <div class="form-grid-2">
       <div class="form-row">
         <label>기본 스탯 (줄바꿈으로 여러 줄 입력)</label>
-        <textarea id="itemStatsInput" style="min-height:65px;" placeholder="예: 무기 공격력 118&#10;물리내성 +25"></textarea>
+        <textarea id="itemStatsInput" style="min-height:65px;" placeholder="예: 무기 공격력 118"></textarea>
       </div>
       <div class="form-row">
         <label>추가 스탯 (줄바꿈으로 여러 줄 입력)</label>
@@ -648,7 +658,10 @@
     </div>
 
     <div class="form-row">
-      <label>특수 효과 / 부가 설명 (줄바꿈으로 여러 줄 입력)</label>
+      <div class="label-with-btn">
+        <label>특수 효과 / 부가 설명 (줄바꿈으로 여러 줄 입력)</label>
+        <button type="button" class="mini-insert-btn" onclick="insertBulletDot('itemEffectsInput')">+ · 점 추가</button>
+      </div>
       <textarea id="itemEffectsInput" style="min-height:70px;" placeholder="예: · 근접 피해 20% 증가&#10;· 밀쳐내기 거리 증가"></textarea>
     </div>
 
@@ -671,7 +684,14 @@
       <div class="form-grid-2">
         <div class="form-row" style="margin-bottom:0;">
           <label>부가 설명 (subnote)</label>
-          <textarea id="itemSubnoteInput" style="min-height:55px;" placeholder="예: 넘버스의 힘은 도시 밖에서만 깨어난다"></textarea>
+          <select id="subnotePresetSelect" onchange="applySubnotePreset(this)" style="margin-bottom:6px; font-size:12.5px; padding:6px 8px;">
+            <option value="">-- 자주 쓰는 부가 설명 선택해서 추가 --</option>
+            <option value="넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)">넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)</option>
+            <option value="넘버스의 힘은 도시 밖에서만 깨어난다">넘버스의 힘은 도시 밖에서만 깨어난다</option>
+            <option value="동료가 껴도 같은 힘을 낸다">동료가 껴도 같은 힘을 낸다</option>
+            <option value="동료가 끼면 능력치만 적용된다">동료가 끼면 능력치만 적용된다</option>
+          </select>
+          <textarea id="itemSubnoteInput" style="min-height:55px;" placeholder="위에서 선택하거나 직접 입력하세요."></textarea>
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <label>발동 조건 (condition)</label>
@@ -763,6 +783,34 @@
     closeNavDropdown();
     closeDocMoreMenu();
   });
+
+  function insertBulletDot(textareaId) {
+    const ta = document.getElementById(textareaId);
+    if (!ta) return;
+    const start = ta.selectionStart ?? ta.value.length;
+    const end = ta.selectionEnd ?? ta.value.length;
+    const needsNewline = start > 0 && ta.value[start - 1] !== "\n";
+    const insertStr = (needsNewline ? "\n· " : "· ");
+    ta.value = ta.value.substring(0, start) + insertStr + ta.value.substring(end);
+    const nextPos = start + insertStr.length;
+    ta.focus();
+    ta.setSelectionRange(nextPos, nextPos);
+  }
+
+  function applySubnotePreset(selectEl) {
+    const val = selectEl.value;
+    if (!val) return;
+    const ta = document.getElementById("itemSubnoteInput");
+    if (ta) {
+      const current = ta.value.trim();
+      if (!current) {
+        ta.value = val;
+      } else if (!current.includes(val)) {
+        ta.value = current + "\n" + val;
+      }
+    }
+    selectEl.value = "";
+  }
 
   const INITIAL_OVERVIEW = {
     docTitle: "던전 앤 스톤/넘버스 정보",
@@ -975,6 +1023,9 @@
 
   function openItemEditor(dataIndex) {
     const delBtn = document.getElementById("deleteItemBtn");
+    const presetSel = document.getElementById("subnotePresetSelect");
+    if (presetSel) presetSel.value = "";
+
     if (dataIndex === null || dataIndex === undefined) {
       document.getElementById("itemModalTitle").textContent = "➕ 새 넘버스 항목 추가";
       document.getElementById("editItemIndex").value = "";
@@ -983,7 +1034,6 @@
       document.getElementById("itemSlotInput").value = "반지";
       document.getElementById("itemTierInput").value = "쿼드 넘버스";
       document.getElementById("itemSubSlotInput").value = "";
-      document.getElementById("itemLevelInput").value = "";
       document.getElementById("itemIndestructibleInput").checked = true;
       document.getElementById("itemIndestructibleLineInput").value = "";
       document.getElementById("itemReqInput").value = "";
@@ -1009,7 +1059,6 @@
       document.getElementById("itemSlotInput").value = it.slot || "기타";
       document.getElementById("itemTierInput").value = it.tier || "";
       document.getElementById("itemSubSlotInput").value = it.subSlot || "";
-      document.getElementById("itemLevelInput").value = it.itemLevel || "";
       document.getElementById("itemIndestructibleInput").checked = Boolean(it.indestructible);
       document.getElementById("itemIndestructibleLineInput").value = it.indestructibleLine || "";
       document.getElementById("itemReqInput").value = it.req || "";
@@ -1055,7 +1104,6 @@
       name,
       slot: document.getElementById("itemSlotInput").value,
       subSlot: document.getElementById("itemSubSlotInput").value.trim(),
-      itemLevel: document.getElementById("itemLevelInput").value.trim(),
       tier: document.getElementById("itemTierInput").value.trim() || "넘버스",
       indestructible: document.getElementById("itemIndestructibleInput").checked,
       indestructibleLine: document.getElementById("itemIndestructibleLineInput").value.trim(),
