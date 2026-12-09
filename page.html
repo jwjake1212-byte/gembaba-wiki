@@ -282,6 +282,63 @@
     gap: 12px;
   }
 
+  /* 다중 지도(층/지역) 전환 탭 바 */
+  .map-tabs-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: 9px;
+    padding: 7px 10px;
+  }
+  .map-tab-btn {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    color: var(--text-main);
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: 0.15s;
+  }
+  .map-tab-btn:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+  }
+  .map-tab-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #141517;
+  }
+  body.light-mode .map-tab-btn.active { color: #ffffff; }
+  .map-tab-add-btn {
+    background: transparent;
+    border: 1px dashed var(--border-box);
+    color: var(--accent-color);
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .map-tab-add-btn:hover {
+    border-color: var(--accent-color);
+    border-style: solid;
+    background: rgba(230, 157, 53, 0.12);
+  }
+  .map-tab-manage-group {
+    margin-left: auto;
+    display: inline-flex;
+    gap: 5px;
+  }
+
   .sim-toolbar-top {
     display: flex;
     flex-wrap: wrap;
@@ -291,6 +348,7 @@
   }
   .sim-mode-segmented {
     display: inline-flex;
+    flex-wrap: wrap;
     background: var(--bg-card);
     border: 1px solid var(--border-box);
     border-radius: 8px;
@@ -301,7 +359,7 @@
     background: transparent;
     border: none;
     color: var(--text-muted);
-    padding: 6px 12px;
+    padding: 6px 11px;
     border-radius: 6px;
     font-size: 12.5px;
     cursor: pointer;
@@ -318,6 +376,10 @@
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
   }
   body.light-mode .map-mode-btn.active { color: #ffffff; }
+  .map-mode-btn.hidden-mode.active {
+    background: linear-gradient(135deg, #00cec9, #0984e3);
+    color: #ffffff;
+  }
 
   .sim-reset-btn {
     background: var(--bg-card);
@@ -526,7 +588,7 @@
   .sim-footer-bar {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    justify-content: space-between;
     align-items: center;
     gap: 10px;
     background: var(--bg-card);
@@ -540,6 +602,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 14px;
+    margin-left: auto;
   }
   .sim-kbd {
     background: var(--bg-body);
@@ -573,6 +636,10 @@
     transition: 0.15s;
   }
   .map-pin-tag:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .map-pin-tag.hidden-piece {
+    border-color: rgba(0, 206, 201, 0.55);
+    background: rgba(0, 206, 201, 0.08);
+  }
   .map-pin-del {
     color: #e06363;
     font-weight: bold;
@@ -776,7 +843,7 @@
     </div>
 
     <div class="edit-mode-bar">
-      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집·추가, 분류 태그, 도감 및 지도 라벨 관리를 할 수 있습니다.</span>
+      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집·추가, 분류 태그, 도감 및 지도 라벨·영역 관리를 할 수 있습니다.</span>
       <div class="edit-mode-actions">
         <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
         <button type="button" class="tool-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
@@ -807,19 +874,34 @@
       <h2 id="s-map">
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-map" id="mapSectionNumLink" class="toc-num-link">2.</a> <span id="mapSectionHeadingText">판타지 월드맵 시뮬레이터</span></span>
         <span class="sec-actions edit-only">
+          <span class="edit-link" onclick="renameMapSectionTitle()">[제목 변경]</span>
           <span class="edit-link" onclick="saveMapDataNow()">[💾 설정·지명 저장]</span>
         </span>
       </h2>
 
       <div class="map-workspace">
+        <!-- 여러 지도(층/지역) 전환 탭 & 추가 -->
+        <div class="map-tabs-bar">
+          <div id="mapTabsContainer" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></div>
+          <button type="button" class="map-tab-add-btn" onclick="addNewMapLayer()">+ 새 지도 탭 추가</button>
+          <div class="map-tab-manage-group">
+            <button type="button" class="sim-reset-btn" style="padding:4px 9px; font-size:12px;" onclick="renameActiveMapLayer()" title="현재 지도 탭 이름 변경">✎ 탭 이름</button>
+            <button type="button" class="sim-reset-btn" style="padding:4px 9px; font-size:12px; color:#e06363;" id="deleteMapLayerBtn" onclick="deleteActiveMapLayer()" title="현재 지도 탭 삭제">🗑️ 삭제</button>
+          </div>
+        </div>
+
+        <!-- 조작 모드 전환 바 -->
         <div class="sim-toolbar-top">
           <div class="sim-mode-segmented">
-            <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색 모드</button>
-            <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 핀 추가</button>
+            <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색</button>
+            <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 핀</button>
+            <button type="button" class="map-mode-btn hidden-mode" id="mapModeHiddenBtn" onclick="setMapInteractionMode('hidden')">✨ 히든 피스 핀</button>
+            <button type="button" class="map-mode-btn" id="mapModeRegionBtn" onclick="setMapInteractionMode('region')">🎨 영역 그리기 (드래그)</button>
           </div>
           <button type="button" class="sim-reset-btn" onclick="resetSimRoute()">🔄 이동·웨이포인트 초기화</button>
         </div>
 
+        <!-- 실시간 스태미나 / 재생 / 배속 HUD -->
         <div class="sim-hud-bar">
           <div class="sim-hud-status">
             <div class="sim-hud-top-row">
@@ -843,6 +925,7 @@
           </div>
         </div>
 
+        <!-- 스탯 & 이동 옵션 카드 -->
         <div class="sim-stats-grid">
           <div class="sim-stat-card">
             <div class="sim-stat-head">
@@ -891,19 +974,26 @@
           </div>
         </div>
 
+        <!-- 지도 캔버스 -->
         <div class="map-canvas-frame">
           <canvas id="simCanvas" width="900" height="600"></canvas>
         </div>
 
+        <!-- 조작 단축키 바 -->
         <div class="sim-footer-bar">
+          <span id="mapModeHintText" style="color:var(--text-muted); font-size:12px;">빈 땅을 좌클릭+드래그하면 이동 경로가 설정됩니다.</span>
           <div class="sim-shortcut-group">
-            <span><span class="sim-kbd">좌클릭+드래그</span> 출발·도착 설정</span>
+            <span><span class="sim-kbd">좌클릭+드래그</span> 출발·도착 / 영역 그리기</span>
             <span><span class="sim-kbd">Alt+클릭</span> 경유지</span>
             <span><span class="sim-kbd">Space</span> 일시정지</span>
           </div>
         </div>
 
+        <!-- 등록된 지명·히든 피스 핀 목록 -->
         <div class="map-pins-list" id="mapPinsList"></div>
+
+        <!-- 등록된 커스텀 지도 영역 목록 -->
+        <div class="map-pins-list" id="mapRegionsList"></div>
       </div>
     </div>
 
@@ -965,19 +1055,30 @@
 
 <div id="footnote-popup"></div>
 
-<!-- 지명 라벨 입력 모달 (자유 색상 피커) -->
+<!-- 지명 / 히든 피스 핀 입력 모달 -->
 <div class="wiki-modal-backdrop" id="mapLabelModal">
   <div class="wiki-modal" style="max-width:460px;">
     <div class="modal-head">
-      <h3>🏷️ 지명 핀 추가 / 수정</h3>
+      <h3 id="mapLabelModalTitle">🏷️ 핀 추가 / 수정</h3>
       <button class="modal-close" onclick="closeModal('mapLabelModal')">✕</button>
     </div>
     <input type="hidden" id="mapLabelNormX">
     <input type="hidden" id="mapLabelNormY">
     <input type="hidden" id="mapLabelEditIndex">
     <div class="form-row">
+      <label>핀 종류</label>
+      <select id="mapLabelKindInput">
+        <option value="normal">🏷️ 일반 지명 / 거점 핀</option>
+        <option value="hidden">✨ 히든 피스 핀 (◆ 광채 마커)</option>
+      </select>
+    </div>
+    <div class="form-row">
       <label>이름 *</label>
-      <input type="text" id="mapLabelTextInput" placeholder="예: 숨겨진 상자, 보스 위치" onkeydown="if(event.key==='Enter') saveMapLabelPin()">
+      <input type="text" id="mapLabelTextInput" placeholder="예: 숨겨진 상자, 석상 뒤 비밀 통로" onkeydown="if(event.key==='Enter') saveMapLabelPin()">
+    </div>
+    <div class="form-row">
+      <label>획득 조건 / 메모 (선택 · 히든 피스 힌트 등)</label>
+      <input type="text" id="mapLabelNoteInput" placeholder="예: 77번 점프 후 상자 출현">
     </div>
     <div class="form-row">
       <label>원하는 색상 선택</label>
@@ -987,7 +1088,7 @@
       </div>
       <div class="color-swatches">
         <button type="button" class="color-swatch-btn" style="background:#f1c40f;" onclick="applyPresetPinColor('#f1c40f')" title="황금색"></button>
-        <button type="button" class="color-swatch-btn" style="background:#00cec9;" onclick="applyPresetPinColor('#00cec9')" title="청록색"></button>
+        <button type="button" class="color-swatch-btn" style="background:#00cec9;" onclick="applyPresetPinColor('#00cec9')" title="청록색 (히든 추천)"></button>
         <button type="button" class="color-swatch-btn" style="background:#ff7675;" onclick="applyPresetPinColor('#ff7675')" title="산호색"></button>
         <button type="button" class="color-swatch-btn" style="background:#a29bfe;" onclick="applyPresetPinColor('#a29bfe')" title="연보라"></button>
         <button type="button" class="color-swatch-btn" style="background:#55efc4;" onclick="applyPresetPinColor('#55efc4')" title="민트"></button>
@@ -999,6 +1100,66 @@
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('mapLabelModal')">취소</button>
       <button class="btn-primary" onclick="saveMapLabelPin()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 커스텀 지도 영역 추가/수정 모달 -->
+<div class="wiki-modal-backdrop" id="mapRegionModal">
+  <div class="wiki-modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h3 id="mapRegionModalTitle">🎨 지도 영역 설정</h3>
+      <button class="modal-close" onclick="closeModal('mapRegionModal')">✕</button>
+    </div>
+    <input type="hidden" id="mapRegionEditIndex">
+    <input type="hidden" id="mapRegionX">
+    <input type="hidden" id="mapRegionY">
+    <input type="hidden" id="mapRegionW">
+    <input type="hidden" id="mapRegionH">
+    <div class="form-row">
+      <label>영역 이름 (선택 · 비워두면 도형만 표시)</label>
+      <input type="text" id="mapRegionNameInput" placeholder="예: 독안개 늪, 용암 지대, 안전 구역">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>도형 모양</label>
+        <select id="mapRegionShapeInput">
+          <option value="rect">사각형 구역</option>
+          <option value="circle">원형 구역</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>지형 이동속도 배율</label>
+        <select id="mapRegionMultInput">
+          <option value="1.0">1.0x (일반 평지)</option>
+          <option value="1.2">1.2x (가속 구역)</option>
+          <option value="0.9">0.9x (언덕/거친 지형)</option>
+          <option value="0.7">0.7x (습지/눈밭)</option>
+          <option value="0.5">0.5x (강물/늪지)</option>
+          <option value="0">이동 불가 (벽/절벽)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <label>영역 색상 선택</label>
+      <div class="color-picker-wrap">
+        <input type="color" id="mapRegionColorInput" value="#27ae60" oninput="document.getElementById('mapRegionColorHexInput').value = this.value.toUpperCase()">
+        <input type="text" id="mapRegionColorHexInput" class="color-hex-input" value="#27AE60" maxlength="7" oninput="const n=normalizeHexColor(this.value); if(n) document.getElementById('mapRegionColorInput').value=n;">
+      </div>
+      <div class="color-swatches">
+        <button type="button" class="color-swatch-btn" style="background:#27ae60;" onclick="applyPresetRegionColor('#27ae60')" title="초록"></button>
+        <button type="button" class="color-swatch-btn" style="background:#2980b9;" onclick="applyPresetRegionColor('#2980b9')" title="파랑"></button>
+        <button type="button" class="color-swatch-btn" style="background:#e67e22;" onclick="applyPresetRegionColor('#e67e22')" title="주황"></button>
+        <button type="button" class="color-swatch-btn" style="background:#8e44ad;" onclick="applyPresetRegionColor('#8e44ad')" title="보라"></button>
+        <button type="button" class="color-swatch-btn" style="background:#c0392b;" onclick="applyPresetRegionColor('#c0392b')" title="빨강"></button>
+        <button type="button" class="color-swatch-btn" style="background:#f1c40f;" onclick="applyPresetRegionColor('#f1c40f')" title="노랑"></button>
+        <button type="button" class="color-swatch-btn" style="background:#7f8c8d;" onclick="applyPresetRegionColor('#7f8c8d')" title="회색"></button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteMapRegionBtn" style="display:none; margin-right:auto;" onclick="deleteEditingMapRegion()">영역 삭제</button>
+      <button class="btn-secondary" onclick="closeModal('mapRegionModal')">취소</button>
+      <button class="btn-primary" onclick="saveMapRegion()">저장</button>
     </div>
   </div>
 </div>
@@ -1047,7 +1208,17 @@
     </div>
 
     <div class="modal-subbox" id="newDocMapConfigBox" style="display:none;">
-      <div class="modal-subbox-title">판타지 월드맵 시뮬레이터 기본 스탯 설정</div>
+      <div class="modal-subbox-title">지도 시뮬레이터 초기 설정</div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>지도 문단 제목</label>
+          <input type="text" id="newPageMapSectionTitleInput" value="판타지 월드맵 시뮬레이터" placeholder="예: 3층 탐색 지도">
+        </div>
+        <div class="form-row">
+          <label>첫 번째 지도 탭 이름</label>
+          <input type="text" id="newPageMapTabNameInput" value="3층 월드맵" placeholder="예: 3층 월드맵">
+        </div>
+      </div>
       <div class="form-grid-3">
         <div class="form-row" style="margin-bottom:0;">
           <label>기본 지구력</label>
@@ -1061,10 +1232,6 @@
           <label>기본 민첩성</label>
           <input type="number" id="newPageMapAgiInput" value="0" min="0">
         </div>
-      </div>
-      <div class="form-row" style="margin-top:10px; margin-bottom:0;">
-        <label>추가 핀 목록 (선택 · 쉼표 구분)</label>
-        <input type="text" id="newPageMapInitialLabelsInput" placeholder="예: 출발 거점, 채집터">
       </div>
     </div>
 
@@ -1934,10 +2101,11 @@
     document.getElementById("newFirstItemLoreInput").value = "";
     document.getElementById("newFirstItemEffectsInput").value = "";
     document.getElementById("newPageEditorInput").value = "";
+    document.getElementById("newPageMapSectionTitleInput").value = "판타지 월드맵 시뮬레이터";
+    document.getElementById("newPageMapTabNameInput").value = "3층 월드맵";
     document.getElementById("newPageMapEndInput").value = "0";
     document.getElementById("newPageMapEngInput").value = "0";
     document.getElementById("newPageMapAgiInput").value = "0";
-    document.getElementById("newPageMapInitialLabelsInput").value = "";
     toggleCatalogCreateFields();
     openModal("createDocModal");
   }
@@ -2008,25 +2176,28 @@
     }
 
     let mapData = null;
+    const mapSectionTitle = (document.getElementById("newPageMapSectionTitleInput").value || "").trim() || "판타지 월드맵 시뮬레이터";
     if (docType === "map") {
       const initEnd = Math.max(0, parseInt(document.getElementById("newPageMapEndInput").value, 10) || 0);
       const initEng = Math.max(0, parseInt(document.getElementById("newPageMapEngInput").value, 10) || 0);
       const initAgi = Math.max(0, parseInt(document.getElementById("newPageMapAgiInput").value, 10) || 0);
-      const extraLabels = (document.getElementById("newPageMapInitialLabelsInput").value || "")
-        .split(",").map(s => s.trim()).filter(Boolean);
-      const pins = extraLabels.map((lbl, idx) => ({
-        name: lbl,
-        nx: Math.min(0.88, 0.25 + idx * 0.15),
-        ny: 0.35 + (idx % 2) * 0.2,
-        color: "#f1c40f"
-      }));
+      const firstTabName = (document.getElementById("newPageMapTabNameInput").value || "").trim() || "3층 월드맵";
       mapData = {
         end: initEnd,
         eng: initEng,
         agi: initAgi,
         autoRun: true,
         boots: false,
-        pins
+        activeMapId: "map-default",
+        maps: [
+          {
+            id: "map-default",
+            name: firstTabName,
+            preset: "fantasy3f",
+            pins: [],
+            customRegions: []
+          }
+        ]
       };
     }
 
@@ -2047,6 +2218,7 @@
       categories,
       updatedAt: ts,
       cardSectionTitle,
+      mapSectionTitle,
       sections: [{ id: "s1", heading: firstHeading, body: firstBody }],
       items: initialItems,
       mapData,
@@ -2119,15 +2291,10 @@
     }
   }
 
-  /* ==================== 판타지 월드맵 시뮬레이터 로직 ==================== */
+  /* ==================== 판타지 월드맵 시뮬레이터 + 다중 탭 + 커스텀 영역 + 히든 피스 핀 ==================== */
   const SIM_TS = 20, SIM_MPP = 7.5, SIM_COLS = 45, SIM_ROWS = 30;
-  const simIsWall = (col, row) => {
-    if (row <= 0 || row >= SIM_ROWS - 1 || col <= 0 || col >= SIM_COLS - 1) return true;
-    if (row >= 1 && row <= 12 && col >= 29 && col <= 31) return true;
-    if (row >= 11 && row <= 12 && col >= 29 && col <= 39) return true;
-    return false;
-  };
-  const simRegions = [
+
+  const BASE_FANTASY_REGIONS = [
     { x: 440, y: 295, r: 122, bg: "rgba(255,234,167,0.45)", bd: "#f1c40f", cir: true },
     { x: 440, y: 295, r: 82, bg: "rgba(142,68,173,0.35)", bd: "#8e44ad", cir: true },
     { x: 300, y: 90, w: 550, h: 130, bg: "rgba(39,174,96,0.32)", bd: "#27ae60" },
@@ -2136,6 +2303,7 @@
     { x: 775, y: 365, w: 200, h: 210, bg: "rgba(192,57,43,0.32)", bd: "#c0392b" },
     { x: 755, y: 120, w: 235, h: 190, bg: "rgba(127,140,141,0.4)", bd: "#7f8c8d" }
   ];
+
   const simIslands = [];
   (function initSimIslands() {
     let seed = 777;
@@ -2152,30 +2320,197 @@
   let simPlayer = { x: 440, y: 295, path: [], vis: [], dest: null, wps: [], run: false };
   let simEnd = 0, simEng = 0, simAgi = 0, simMaxS = 88, simCurS = 88, simDelay = 0, simExh = false;
   let simShiftDown = false, simDrag = null, simDragWpIdx = -1, simHov = null, simLastMx = -1, simLastMy = -1;
+  let simRegionDragStart = null, simRegionDragCurr = null;
   let simLoopStarted = false, simLastTime = performance.now();
-
-  const simInWater = (x, y) => {
-    if (x < 255 || x > 775 || y < 467 || y > 577) return false;
-    return !simIslands.some(isl => Math.hypot(x - isl.x, y - isl.y) <= 5.0);
-  };
-  const simInSteelHill = (x, y) => (x >= 637 && x <= 873 && y >= 30 && y <= 210);
-  const simGetTerrainMult = (x, y) => simInWater(x, y) ? 0.5 : (simInSteelHill(x, y) ? 0.9 : 1.0);
-  const simWalkOk = (x, y) => !simIsWall(Math.floor(x / SIM_TS), Math.floor(y / SIM_TS));
 
   function ensureMapData() {
     if (!docState.mapData || typeof docState.mapData !== "object") {
-      docState.mapData = { end: 0, eng: 0, agi: 0, autoRun: true, boots: false, pins: [] };
+      docState.mapData = { end: 0, eng: 0, agi: 0, autoRun: true, boots: false };
     }
-    if (!Array.isArray(docState.mapData.pins)) docState.mapData.pins = [];
+    if (!Array.isArray(docState.mapData.maps) || !docState.mapData.maps.length) {
+      const legacyPins = Array.isArray(docState.mapData.pins) ? docState.mapData.pins : [];
+      docState.mapData.maps = [
+        {
+          id: "map-default",
+          name: "3층 월드맵",
+          preset: "fantasy3f",
+          pins: legacyPins,
+          customRegions: []
+        }
+      ];
+      docState.mapData.activeMapId = "map-default";
+    }
+    docState.mapData.maps.forEach(m => {
+      if (!Array.isArray(m.pins)) m.pins = [];
+      if (!Array.isArray(m.customRegions)) m.customRegions = [];
+    });
+    if (!docState.mapData.activeMapId || !docState.mapData.maps.some(m => m.id === docState.mapData.activeMapId)) {
+      docState.mapData.activeMapId = docState.mapData.maps[0].id;
+    }
     return docState.mapData;
+  }
+
+  function getActiveMapLayer() {
+    const md = ensureMapData();
+    return md.maps.find(m => m.id === md.activeMapId) || md.maps[0];
+  }
+
+  function hexToRgba(hex, alpha = 0.34) {
+    const clean = String(hex || "#27ae60").replace("#", "");
+    if (clean.length !== 6) return `rgba(39, 174, 96, ${alpha})`;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function isPointInCustomRegion(x, y, reg) {
+    if (reg.shape === "circle") {
+      const cx = reg.x + reg.w / 2;
+      const cy = reg.y + reg.h / 2;
+      const rx = Math.max(8, reg.w / 2);
+      const ry = Math.max(8, reg.h / 2);
+      return (((x - cx) * (x - cx)) / (rx * rx) + ((y - cy) * (y - cy)) / (ry * ry)) <= 1;
+    }
+    return x >= reg.x && x <= reg.x + reg.w && y >= reg.y && y <= reg.y + reg.h;
+  }
+
+  const simIsWall = (col, row) => {
+    if (row <= 0 || row >= SIM_ROWS - 1 || col <= 0 || col >= SIM_COLS - 1) return true;
+    const layer = getActiveMapLayer();
+    if (layer.preset === "fantasy3f") {
+      if (row >= 1 && row <= 12 && col >= 29 && col <= 31) return true;
+      if (row >= 11 && row <= 12 && col >= 29 && col <= 39) return true;
+    }
+    const cx = col * SIM_TS + 10;
+    const cy = row * SIM_TS + 10;
+    for (const reg of (layer.customRegions || [])) {
+      if (Number(reg.mult) === 0 && isPointInCustomRegion(cx, cy, reg)) return true;
+    }
+    return false;
+  };
+
+  const simInWater = (x, y) => {
+    const layer = getActiveMapLayer();
+    if (layer.preset !== "fantasy3f") return false;
+    if (x < 255 || x > 775 || y < 467 || y > 577) return false;
+    return !simIslands.some(isl => Math.hypot(x - isl.x, y - isl.y) <= 5.0);
+  };
+  const simInSteelHill = (x, y) => {
+    const layer = getActiveMapLayer();
+    if (layer.preset !== "fantasy3f") return false;
+    return (x >= 637 && x <= 873 && y >= 30 && y <= 210);
+  };
+  const simGetTerrainMult = (x, y) => {
+    const layer = getActiveMapLayer();
+    for (let i = (layer.customRegions || []).length - 1; i >= 0; i--) {
+      const reg = layer.customRegions[i];
+      const m = Number(reg.mult);
+      if (m > 0 && isPointInCustomRegion(x, y, reg)) return m;
+    }
+    if (simInWater(x, y)) return 0.5;
+    if (simInSteelHill(x, y)) return 0.9;
+    return 1.0;
+  };
+  const simWalkOk = (x, y) => !simIsWall(Math.floor(x / SIM_TS), Math.floor(y / SIM_TS));
+
+  /* ==================== 지도 문단 제목 & 지도 탭 관리 ==================== */
+  async function renameMapSectionTitle() {
+    const current = docState.mapSectionTitle || "판타지 월드맵 시뮬레이터";
+    const next = prompt("지도 섹션의 새 제목을 입력하세요:", current);
+    if (!next || !next.trim()) return;
+    docState.mapSectionTitle = next.trim();
+    await persistCurrentDoc("편집자", `지도 섹션 제목 변경: '${docState.mapSectionTitle}'`);
+  }
+
+  function renderMapTabsBar() {
+    const container = document.getElementById("mapTabsContainer");
+    const delBtn = document.getElementById("deleteMapLayerBtn");
+    if (!container) return;
+    const md = ensureMapData();
+    container.innerHTML = md.maps.map(m => {
+      const activeCls = m.id === md.activeMapId ? "active" : "";
+      return `<button type="button" class="map-tab-btn ${activeCls}" onclick="switchMapLayer('${m.id}')">🗺️ ${escapeHtmlText(m.name)}</button>`;
+    }).join("");
+    if (delBtn) {
+      delBtn.style.display = md.maps.length > 1 ? "inline-block" : "none";
+    }
+  }
+
+  async function switchMapLayer(mapId) {
+    const md = ensureMapData();
+    if (md.activeMapId === mapId) return;
+    md.activeMapId = mapId;
+    resetSimRoute();
+    simPlayer.x = 440;
+    simPlayer.y = 295;
+    renderMapTabsBar();
+    renderMapPinsList();
+    renderMapRegionsList();
+  }
+
+  async function addNewMapLayer() {
+    const name = prompt("새로 추가할 지도(층/지역) 이름을 입력하세요 (예: 4층 천공의 탑, 5층 대마경):", "4층 새 지도");
+    if (!name || !name.trim()) return;
+    const usePreset = confirm("기본 월드맵 지형을 복사해서 시작할까요?\n[확인] 기본 지형 복사 · [취소] 빈 도화지로 시작");
+    const md = ensureMapData();
+    const newId = "map-" + Date.now().toString(36);
+    md.maps.push({
+      id: newId,
+      name: name.trim(),
+      preset: usePreset ? "fantasy3f" : "blank",
+      pins: [],
+      customRegions: []
+    });
+    md.activeMapId = newId;
+    resetSimRoute();
+    simPlayer.x = 440;
+    simPlayer.y = 295;
+    await persistCurrentDoc("편집자", `새 지도 탭 추가: '${name.trim()}'`);
+  }
+
+  async function renameActiveMapLayer() {
+    const layer = getActiveMapLayer();
+    const next = prompt("현재 지도 탭의 새 이름을 입력하세요:", layer.name);
+    if (!next || !next.trim()) return;
+    const prev = layer.name;
+    layer.name = next.trim();
+    await persistCurrentDoc("편집자", `지도 탭 이름 변경: '${prev}' → '${layer.name}'`);
+  }
+
+  async function deleteActiveMapLayer() {
+    const md = ensureMapData();
+    if (md.maps.length <= 1) {
+      alert("최소 1개의 지도는 남아 있어야 합니다.");
+      return;
+    }
+    const layer = getActiveMapLayer();
+    if (!confirm(`'${layer.name}' 지도 탭과 내부 핀·영역을 삭제할까요?`)) return;
+    md.maps = md.maps.filter(m => m.id !== layer.id);
+    md.activeMapId = md.maps[0].id;
+    resetSimRoute();
+    await persistCurrentDoc("편집자", `지도 탭 삭제: '${layer.name}'`);
   }
 
   function setMapInteractionMode(mode) {
     mapInteractionMode = mode;
     const navBtn = document.getElementById("mapModeNavigateBtn");
     const lblBtn = document.getElementById("mapModeLabelBtn");
+    const hidBtn = document.getElementById("mapModeHiddenBtn");
+    const regBtn = document.getElementById("mapModeRegionBtn");
+    const hintEl = document.getElementById("mapModeHintText");
+
     if (navBtn) navBtn.classList.toggle("active", mode === "navigate");
     if (lblBtn) lblBtn.classList.toggle("active", mode === "label");
+    if (hidBtn) hidBtn.classList.toggle("active", mode === "hidden");
+    if (regBtn) regBtn.classList.toggle("active", mode === "region");
+
+    if (hintEl) {
+      if (mode === "label") hintEl.textContent = "지도 위 원하는 위치를 클릭하면 일반 지명 핀을 등록합니다.";
+      else if (mode === "hidden") hintEl.textContent = "✨ 히든 피스가 숨겨진 위치를 클릭하면 다이아몬드 광채 핀을 등록합니다.";
+      else if (mode === "region") hintEl.textContent = "🎨 지도 위를 드래그하면 원하는 크기와 색상의 지형 영역을 추가합니다.";
+      else hintEl.textContent = "빈 땅을 좌클릭+드래그하면 이동 경로가 설정됩니다.";
+    }
   }
 
   function resetSimRoute() {
@@ -2337,9 +2672,7 @@
   function syncColorPickerFromHex(rawHex) {
     const normalized = normalizeHexColor(rawHex);
     const picker = document.getElementById("mapLabelColorInput");
-    if (normalized && picker) {
-      picker.value = normalized;
-    }
+    if (normalized && picker) picker.value = normalized;
   }
 
   function applyPresetPinColor(hexVal) {
@@ -2349,40 +2682,60 @@
     if (hexInput) hexInput.value = hexVal.toUpperCase();
   }
 
+  function applyPresetRegionColor(hexVal) {
+    const picker = document.getElementById("mapRegionColorInput");
+    const hexInput = document.getElementById("mapRegionColorHexInput");
+    if (picker) picker.value = hexVal;
+    if (hexInput) hexInput.value = hexVal.toUpperCase();
+  }
+
+  /* ==================== 지명 & 히든 피스 핀 관리 ==================== */
   function renderMapPinsList() {
     const listEl = document.getElementById("mapPinsList");
     if (!listEl) return;
-    const md = ensureMapData();
-    if (!md.pins.length) {
+    const layer = getActiveMapLayer();
+    if (!layer.pins.length) {
       listEl.innerHTML = "";
       return;
     }
-    listEl.innerHTML = md.pins.map((pin, idx) => `
-      <span class="map-pin-tag" onclick="openEditMapLabelModal(${idx})" title="클릭해서 수정">
-        <span style="color:${pin.color || '#f1c40f'};">●</span> ${escapeHtmlText(pin.name)}
-        <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapPin(${idx});" title="삭제">✕</span>
-      </span>
-    `).join("");
+    listEl.innerHTML = layer.pins.map((pin, idx) => {
+      const isHidden = pin.kind === "hidden";
+      const prefix = isHidden ? "✨ [히든]" : "●";
+      const noteTxt = pin.note ? ` (${pin.note})` : "";
+      return `
+        <span class="map-pin-tag ${isHidden ? "hidden-piece" : ""}" onclick="openEditMapLabelModal(${idx})" title="클릭해서 수정">
+          <span style="color:${pin.color || (isHidden ? '#00cec9' : '#f1c40f')};">${prefix}</span> ${escapeHtmlText(pin.name)}${escapeHtmlText(noteTxt)}
+          <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapPin(${idx});" title="삭제">✕</span>
+        </span>
+      `;
+    }).join("");
   }
 
-  function openNewMapLabelModal(nx, ny) {
+  function openNewMapLabelModal(nx, ny, defaultKind = "normal") {
+    document.getElementById("mapLabelModalTitle").textContent = defaultKind === "hidden" ? "✨ 히든 피스 핀 추가" : "🏷️ 지명 핀 추가";
     document.getElementById("mapLabelNormX").value = String(nx);
     document.getElementById("mapLabelNormY").value = String(ny);
     document.getElementById("mapLabelEditIndex").value = "";
+    document.getElementById("mapLabelKindInput").value = defaultKind;
     document.getElementById("mapLabelTextInput").value = "";
-    applyPresetPinColor("#f1c40f");
+    document.getElementById("mapLabelNoteInput").value = "";
+    applyPresetPinColor(defaultKind === "hidden" ? "#00cec9" : "#f1c40f");
     openModal("mapLabelModal");
     setTimeout(() => document.getElementById("mapLabelTextInput").focus(), 50);
   }
 
   function openEditMapLabelModal(idx) {
-    const md = ensureMapData();
-    const pin = md.pins[idx];
+    const layer = getActiveMapLayer();
+    const pin = layer.pins[idx];
     if (!pin) return;
+    const kind = pin.kind || "normal";
+    document.getElementById("mapLabelModalTitle").textContent = kind === "hidden" ? "✨ 히든 피스 핀 수정" : "🏷️ 지명 핀 수정";
     document.getElementById("mapLabelNormX").value = String(pin.nx);
     document.getElementById("mapLabelNormY").value = String(pin.ny);
     document.getElementById("mapLabelEditIndex").value = String(idx);
+    document.getElementById("mapLabelKindInput").value = kind;
     document.getElementById("mapLabelTextInput").value = pin.name || "";
+    document.getElementById("mapLabelNoteInput").value = pin.note || "";
     applyPresetPinColor(pin.color || "#f1c40f");
     openModal("mapLabelModal");
   }
@@ -2392,29 +2745,130 @@
     if (!name) { alert("이름을 입력해주세요!"); return; }
     const nx = parseFloat(document.getElementById("mapLabelNormX").value) || 0.5;
     const ny = parseFloat(document.getElementById("mapLabelNormY").value) || 0.5;
+    const kind = document.getElementById("mapLabelKindInput").value || "normal";
+    const note = document.getElementById("mapLabelNoteInput").value.trim();
     const hexTyped = normalizeHexColor(document.getElementById("mapLabelColorHexInput").value);
     const color = hexTyped || document.getElementById("mapLabelColorInput").value || "#f1c40f";
     const editIdxStr = document.getElementById("mapLabelEditIndex").value;
 
-    const md = ensureMapData();
+    const layer = getActiveMapLayer();
     if (editIdxStr !== "") {
       const idx = parseInt(editIdxStr, 10);
-      if (md.pins[idx]) { md.pins[idx].name = name; md.pins[idx].color = color; }
+      if (layer.pins[idx]) {
+        layer.pins[idx] = { name, nx, ny, kind, note, color };
+      }
     } else {
-      md.pins.push({ name, nx, ny, color });
+      layer.pins.push({ name, nx, ny, kind, note, color });
     }
     closeModal("mapLabelModal");
     renderMapPinsList();
-    await persistCurrentDoc("편집자", `지도 핀 기록: '${name}'`);
+    await persistCurrentDoc("편집자", `[${layer.name}] ${kind === "hidden" ? "히든 피스" : "지명"} 핀 저장: '${name}'`);
   }
 
   async function deleteMapPin(idx) {
-    const md = ensureMapData();
-    const removed = md.pins[idx];
+    const layer = getActiveMapLayer();
+    const removed = layer.pins[idx];
     if (!removed) return;
-    md.pins.splice(idx, 1);
+    layer.pins.splice(idx, 1);
     renderMapPinsList();
-    await persistCurrentDoc("편집자", `지도 핀 삭제: '${removed.name}'`);
+    await persistCurrentDoc("편집자", `[${layer.name}] 핀 삭제: '${removed.name}'`);
+  }
+
+  /* ==================== 커스텀 지도 영역 그리기·수정·삭제 ==================== */
+  function renderMapRegionsList() {
+    const listEl = document.getElementById("mapRegionsList");
+    if (!listEl) return;
+    const layer = getActiveMapLayer();
+    if (!layer.customRegions.length) {
+      listEl.innerHTML = "";
+      return;
+    }
+    listEl.innerHTML = layer.customRegions.map((reg, idx) => {
+      const label = reg.name || `영역 #${idx + 1}`;
+      const multTxt = Number(reg.mult) === 0 ? "이동불가" : `${reg.mult}x`;
+      return `
+        <span class="map-pin-tag" onclick="openEditMapRegionModal(${idx})" title="클릭해서 영역 수정">
+          <span style="color:${reg.color || '#27ae60'};">■</span> ${escapeHtmlText(label)} (${multTxt})
+          <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapRegion(${idx});" title="삭제">✕</span>
+        </span>
+      `;
+    }).join("");
+  }
+
+  function openNewMapRegionModal(x, y, w, h) {
+    document.getElementById("mapRegionModalTitle").textContent = "🎨 새 지도 영역 추가";
+    document.getElementById("mapRegionEditIndex").value = "";
+    document.getElementById("mapRegionX").value = String(Math.round(x));
+    document.getElementById("mapRegionY").value = String(Math.round(y));
+    document.getElementById("mapRegionW").value = String(Math.max(20, Math.round(w)));
+    document.getElementById("mapRegionH").value = String(Math.max(20, Math.round(h)));
+    document.getElementById("mapRegionNameInput").value = "";
+    document.getElementById("mapRegionShapeInput").value = "rect";
+    document.getElementById("mapRegionMultInput").value = "1.0";
+    applyPresetRegionColor("#27ae60");
+    document.getElementById("deleteMapRegionBtn").style.display = "none";
+    openModal("mapRegionModal");
+    setTimeout(() => document.getElementById("mapRegionNameInput").focus(), 50);
+  }
+
+  function openEditMapRegionModal(idx) {
+    const layer = getActiveMapLayer();
+    const reg = layer.customRegions[idx];
+    if (!reg) return;
+    document.getElementById("mapRegionModalTitle").textContent = "🎨 지도 영역 수정";
+    document.getElementById("mapRegionEditIndex").value = String(idx);
+    document.getElementById("mapRegionX").value = String(reg.x);
+    document.getElementById("mapRegionY").value = String(reg.y);
+    document.getElementById("mapRegionW").value = String(reg.w);
+    document.getElementById("mapRegionH").value = String(reg.h);
+    document.getElementById("mapRegionNameInput").value = reg.name || "";
+    document.getElementById("mapRegionShapeInput").value = reg.shape || "rect";
+    document.getElementById("mapRegionMultInput").value = String(reg.mult ?? "1.0");
+    applyPresetRegionColor(reg.color || "#27ae60");
+    document.getElementById("deleteMapRegionBtn").style.display = "inline-block";
+    openModal("mapRegionModal");
+  }
+
+  async function saveMapRegion() {
+    const editIdxStr = document.getElementById("mapRegionEditIndex").value;
+    const x = parseFloat(document.getElementById("mapRegionX").value) || 100;
+    const y = parseFloat(document.getElementById("mapRegionY").value) || 100;
+    const w = Math.max(20, parseFloat(document.getElementById("mapRegionW").value) || 80);
+    const h = Math.max(20, parseFloat(document.getElementById("mapRegionH").value) || 80);
+    const name = document.getElementById("mapRegionNameInput").value.trim();
+    const shape = document.getElementById("mapRegionShapeInput").value || "rect";
+    const mult = parseFloat(document.getElementById("mapRegionMultInput").value);
+    const hexTyped = normalizeHexColor(document.getElementById("mapRegionColorHexInput").value);
+    const color = hexTyped || document.getElementById("mapRegionColorInput").value || "#27ae60";
+
+    const layer = getActiveMapLayer();
+    const regObj = { x, y, w, h, name, shape, mult: isNaN(mult) ? 1.0 : mult, color };
+    if (editIdxStr !== "") {
+      layer.customRegions[parseInt(editIdxStr, 10)] = regObj;
+    } else {
+      layer.customRegions.push(regObj);
+    }
+    closeModal("mapRegionModal");
+    renderMapRegionsList();
+    simRebuildRoute();
+    await persistCurrentDoc("편집자", `[${layer.name}] 지도 영역 저장: '${name || "구역"}'`);
+  }
+
+  async function deleteEditingMapRegion() {
+    const editIdxStr = document.getElementById("mapRegionEditIndex").value;
+    if (editIdxStr === "") return;
+    closeModal("mapRegionModal");
+    await deleteMapRegion(parseInt(editIdxStr, 10));
+  }
+
+  async function deleteMapRegion(idx) {
+    const layer = getActiveMapLayer();
+    const removed = layer.customRegions[idx];
+    if (!removed) return;
+    layer.customRegions.splice(idx, 1);
+    renderMapRegionsList();
+    simRebuildRoute();
+    await persistCurrentDoc("편집자", `[${layer.name}] 지도 영역 삭제`);
   }
 
   async function saveMapDataNow() {
@@ -2424,8 +2878,8 @@
     md.agi = Math.max(0, parseInt(document.getElementById("sim-agi").value, 10) || 0);
     md.autoRun = Boolean(document.getElementById("sim-auto-run").checked);
     md.boots = Boolean(document.getElementById("sim-boots").checked);
-    await persistCurrentDoc("편집자", "판타지 월드맵 시뮬레이터 스탯 및 핀 저장");
-    alert("시뮬레이터 스탯 설정과 핀이 저장되었습니다.");
+    await persistCurrentDoc("편집자", "월드맵 시뮬레이터 스탯·핀·영역 저장");
+    alert("시뮬레이터 스탯과 지명·히든 피스·영역이 저장되었습니다.");
   }
 
   function simLoop(now) {
@@ -2502,7 +2956,8 @@
         : (simExh ? "linear-gradient(90deg, #c0392b, #e74c3c)" : (simPlayer.run ? "linear-gradient(90deg, #e67e22, #f39c12)" : "linear-gradient(90deg, #27ae60, #2ecc71)"));
       txtEl.innerText = Math.ceil(simCurS) + " / " + simMaxS;
       const ms = (curSpd * SIM_MPP).toFixed(2);
-      const wt = simInWater(simPlayer.x, simPlayer.y) ? " [🌊강물 0.5x]" : (simInSteelHill(simPlayer.x, simPlayer.y) ? " [⛰️언덕 0.9x]" : "");
+      const tMult = simGetTerrainMult(simPlayer.x, simPlayer.y);
+      const wt = tMult !== 1.0 ? ` [지형 ${tMult}x]` : "";
       if (simDrag) { stEl.innerText = "경로 설정 중..."; stEl.style.color = "#74b9ff"; }
       else if (simPaused) { stEl.innerText = "⏸ 일시정지 (" + ms + "m/s)" + wt; stEl.style.color = "#f39c12"; }
       else if (simExh) { stEl.innerText = "탈진! (" + (simDelay > 0 ? simDelay.toFixed(1) + "초 대기" : "회복 중") + ")" + wt; stEl.style.color = "#e74c3c"; }
@@ -2517,27 +2972,81 @@
       for (let col = 0; col < SIM_COLS; col++) ctx.strokeRect(col * SIM_TS, r * SIM_TS, SIM_TS, SIM_TS);
     }
 
-    simRegions.forEach(reg => {
-      ctx.fillStyle = reg.bg;
-      ctx.strokeStyle = reg.bd;
-      ctx.lineWidth = 2;
+    const layer = getActiveMapLayer();
+
+    // 기본 3층 프리셋 지형 렌더링 (글자 없음)
+    if (layer.preset === "fantasy3f") {
+      BASE_FANTASY_REGIONS.forEach(reg => {
+        ctx.fillStyle = reg.bg;
+        ctx.strokeStyle = reg.bd;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        reg.cir ? ctx.arc(reg.x, reg.y, reg.r, 0, Math.PI * 2) : ctx.roundRect(reg.x - reg.w / 2, reg.y - reg.h / 2, reg.w, reg.h, 15);
+        ctx.fill();
+        ctx.stroke();
+        if (reg.riv) {
+          simIslands.forEach(isl => {
+            ctx.beginPath(); ctx.arc(isl.x, isl.y, 4, 0, Math.PI * 2); ctx.fillStyle = "#ffeaa7"; ctx.fill();
+            ctx.beginPath(); ctx.arc(isl.x, isl.y, 2.5, 0, Math.PI * 2); ctx.fillStyle = "#55efc4"; ctx.fill();
+          });
+        }
+      });
+    }
+
+    // 유저가 직접 추가한 커스텀 영역 렌더링
+    (layer.customRegions || []).forEach(reg => {
+      ctx.save();
+      ctx.fillStyle = hexToRgba(reg.color || "#27ae60", Number(reg.mult) === 0 ? 0.55 : 0.34);
+      ctx.strokeStyle = reg.color || "#27ae60";
+      ctx.lineWidth = 2.2;
+      if (Number(reg.mult) === 0) ctx.setLineDash([6, 4]);
       ctx.beginPath();
-      reg.cir ? ctx.arc(reg.x, reg.y, reg.r, 0, Math.PI * 2) : ctx.roundRect(reg.x - reg.w / 2, reg.y - reg.h / 2, reg.w, reg.h, 15);
+      if (reg.shape === "circle") {
+        ctx.ellipse(reg.x + reg.w / 2, reg.y + reg.h / 2, reg.w / 2, reg.h / 2, 0, 0, Math.PI * 2);
+      } else {
+        ctx.roundRect(reg.x, reg.y, reg.w, reg.h, 12);
+      }
       ctx.fill();
       ctx.stroke();
-      if (reg.riv) {
-        simIslands.forEach(isl => {
-          ctx.beginPath(); ctx.arc(isl.x, isl.y, 4, 0, Math.PI * 2); ctx.fillStyle = "#ffeaa7"; ctx.fill();
-          ctx.beginPath(); ctx.arc(isl.x, isl.y, 2.5, 0, Math.PI * 2); ctx.fillStyle = "#55efc4"; ctx.fill();
-        });
+      if (reg.name) {
+        ctx.fillStyle = "#1e272e";
+        ctx.font = 'bold 13px "Malgun Gothic"';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(reg.name, reg.x + reg.w / 2, reg.y + reg.h / 2);
       }
+      ctx.restore();
     });
 
+    // 드래그 중인 영역 미리보기
+    if (simRegionDragStart && simRegionDragCurr) {
+      const rx = Math.min(simRegionDragStart.x, simRegionDragCurr.x);
+      const ry = Math.min(simRegionDragStart.y, simRegionDragCurr.y);
+      const rw = Math.abs(simRegionDragCurr.x - simRegionDragStart.x);
+      const rh = Math.abs(simRegionDragCurr.y - simRegionDragStart.y);
+      ctx.save();
+      ctx.fillStyle = "rgba(230, 157, 53, 0.25)";
+      ctx.strokeStyle = "#e69d35";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, rw, rh, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 외벽 및 기본 산악 장애물 렌더링
     for (let r = 0; r < SIM_ROWS; r++) {
       for (let col = 0; col < SIM_COLS; col++) {
-        if (simIsWall(col, r)) {
+        const isBorder = (r === 0 || r === SIM_ROWS - 1 || col === 0 || col === SIM_COLS - 1);
+        const isBaseMountain = (layer.preset === "fantasy3f") && (
+          (r >= 1 && r <= 12 && col >= 29 && col <= 31) ||
+          (r >= 11 && r <= 12 && col >= 29 && col <= 39)
+        );
+        if (isBorder || isBaseMountain) {
           let x = col * SIM_TS, y = r * SIM_TS;
-          if (r === 0 || r === SIM_ROWS - 1 || col === 0 || col === SIM_COLS - 1) {
+          if (isBorder) {
             ctx.fillStyle = "#2f3640";
             ctx.fillRect(x, y, SIM_TS, SIM_TS);
           } else {
@@ -2550,30 +3059,58 @@
       }
     }
 
-    const md = ensureMapData();
-    (md.pins || []).forEach(pin => {
+    // 일반 지명 핀 & 히든 피스 핀 렌더링
+    const pulse = 0.5 + 0.5 * Math.sin(now / 260);
+    (layer.pins || []).forEach(pin => {
       const px = pin.nx * c.width;
       const py = pin.ny * c.height;
-      ctx.save();
-      ctx.fillStyle = pin.color || "#f1c40f";
-      ctx.strokeStyle = "#1e272e";
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      const isHidden = pin.kind === "hidden";
+      const pinColor = pin.color || (isHidden ? "#00cec9" : "#f1c40f");
 
+      ctx.save();
+      if (isHidden) {
+        // 히든 피스 외곽 맥동 오라 + 다이아몬드(◆) 마커
+        ctx.beginPath();
+        ctx.arc(px, py, 9 + pulse * 4, 0, Math.PI * 2);
+        ctx.fillStyle = hexToRgba(pinColor, 0.28);
+        ctx.fill();
+
+        ctx.fillStyle = pinColor;
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(px, py - 8);
+        ctx.lineTo(px + 7, py);
+        ctx.lineTo(px, py + 8);
+        ctx.lineTo(px - 7, py);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = pinColor;
+        ctx.strokeStyle = "#1e272e";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const displayLabel = isHidden ? `✨ ${pin.name}` : pin.name;
       ctx.font = 'bold 12px "Malgun Gothic"';
-      const tw = ctx.measureText(pin.name).width;
+      const tw = ctx.measureText(displayLabel).width;
       const bw = tw + 14, bh = 22;
       const bx = Math.max(4, Math.min(c.width - bw - 4, px - bw / 2));
-      const by = Math.max(4, py - bh - 7);
-      ctx.fillStyle = "rgba(30, 39, 46, 0.86)";
+      const by = Math.max(4, py - bh - (isHidden ? 11 : 7));
+      ctx.fillStyle = isHidden ? "rgba(15, 28, 36, 0.92)" : "rgba(30, 39, 46, 0.86)";
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill();
-      ctx.strokeStyle = pin.color || "#f1c40f";
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = pinColor;
+      ctx.lineWidth = isHidden ? 1.6 : 1.2;
       ctx.stroke();
-      ctx.fillStyle = pin.color || "#f1c40f";
+      ctx.fillStyle = pinColor;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(pin.name, bx + bw / 2, by + bh / 2);
+      ctx.fillText(displayLabel, bx + bw / 2, by + bh / 2);
       ctx.restore();
     });
 
@@ -2701,7 +3238,9 @@
     simBoots = Boolean(md.boots);
 
     updateSimStats();
+    renderMapTabsBar();
     renderMapPinsList();
+    renderMapRegionsList();
 
     if (c.dataset.bound !== "1") {
       c.dataset.bound = "1";
@@ -2737,7 +3276,16 @@
         const { x: mx, y: my } = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
 
         if (mapInteractionMode === "label") {
-          openNewMapLabelModal(mx / c.width, my / c.height);
+          openNewMapLabelModal(mx / c.width, my / c.height, "normal");
+          return;
+        }
+        if (mapInteractionMode === "hidden") {
+          openNewMapLabelModal(mx / c.width, my / c.height, "hidden");
+          return;
+        }
+        if (mapInteractionMode === "region") {
+          simRegionDragStart = { x: mx, y: my };
+          simRegionDragCurr = { x: mx, y: my };
           return;
         }
 
@@ -2791,8 +3339,13 @@
         simLastMx = mx;
         simLastMy = my;
 
-        if (mapInteractionMode === "label") {
+        if (mapInteractionMode === "label" || mapInteractionMode === "hidden") {
           c.style.cursor = "copy";
+          return;
+        }
+        if (mapInteractionMode === "region") {
+          c.style.cursor = "crosshair";
+          if (simRegionDragStart) simRegionDragCurr = { x: mx, y: my };
           return;
         }
 
@@ -2834,7 +3387,20 @@
         }
       };
 
-      window.addEventListener("mouseup", () => { if (simDrag) simDrag = null; });
+      window.addEventListener("mouseup", () => {
+        if (simDrag) simDrag = null;
+        if (simRegionDragStart && simRegionDragCurr) {
+          const rx = Math.min(simRegionDragStart.x, simRegionDragCurr.x);
+          const ry = Math.min(simRegionDragStart.y, simRegionDragCurr.y);
+          const rw = Math.abs(simRegionDragCurr.x - simRegionDragStart.x);
+          const rh = Math.abs(simRegionDragCurr.y - simRegionDragStart.y);
+          simRegionDragStart = null;
+          simRegionDragCurr = null;
+          if (rw >= 15 && rh >= 15) {
+            openNewMapRegionModal(rx, ry, rw, rh);
+          }
+        }
+      });
       c.onmouseleave = () => { simHov = null; simLastMx = -1; simLastMy = -1; };
     }
 
@@ -2992,6 +3558,7 @@
     if (!Array.isArray(docState.items)) docState.items = [];
     if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
     if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
+    if (!docState.mapSectionTitle) docState.mapSectionTitle = "판타지 월드맵 시뮬레이터";
     if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
 
     const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
@@ -3006,6 +3573,7 @@
     document.getElementById("cardSectionNumLink").textContent = `${extraSecNum}.`;
     document.getElementById("cardSectionHeadingText").textContent = docState.cardSectionTitle;
     document.getElementById("mapSectionNumLink").textContent = `${extraSecNum}.`;
+    document.getElementById("mapSectionHeadingText").textContent = docState.mapSectionTitle;
 
     const catalogWrapper = document.getElementById("catalogSectionWrapper");
     if (catalogWrapper) catalogWrapper.style.display = showCatalog ? "block" : "none";
@@ -3064,7 +3632,7 @@
 
     if (showMap) {
       const mapTocLi = document.createElement("li");
-      mapTocLi.innerHTML = `<a href="#s-map" class="toc-num-link">${extraSecNum}.</a><a href="#s-map" class="toc-sec-link">판타지 월드맵 시뮬레이터</a>`;
+      mapTocLi.innerHTML = `<a href="#s-map" class="toc-num-link">${extraSecNum}.</a><a href="#s-map" class="toc-sec-link">${escapeHtmlText(docState.mapSectionTitle)}</a>`;
       toc.appendChild(mapTocLi);
       initFantasyWorldMapSimulator();
     }
@@ -3342,6 +3910,7 @@
     if (!Array.isArray(docState.items)) docState.items = [];
     if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
     if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
+    if (!docState.mapSectionTitle) docState.mapSectionTitle = "판타지 월드맵 시뮬레이터";
     await persistCurrentDoc("복원", `'${found.time}' 버전으로 되돌림`);
     closeModal("historyModal");
   }
@@ -3353,6 +3922,7 @@
       categories: [...DEFAULT_CATEGORIES],
       updatedAt: nowStr(),
       cardSectionTitle: "도감 카드",
+      mapSectionTitle: "판타지 월드맵 시뮬레이터",
       sections: [{ id: "s1", heading: "개요", body: "" }],
       items: [],
       mapData: null,
@@ -3366,6 +3936,7 @@
     if (!Array.isArray(docState.items)) docState.items = [];
     if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
     if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
+    if (!docState.mapSectionTitle) docState.mapSectionTitle = "판타지 월드맵 시뮬레이터";
 
     historyList = await WikiSync.loadRevisions(docKey);
     const idxList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
