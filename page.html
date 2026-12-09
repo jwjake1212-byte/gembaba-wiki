@@ -120,7 +120,6 @@
   .edit-only { display: none !important; }
   body.edit-mode .edit-only { display: inline-flex !important; }
 
-  /* 분류 박스 및 분류 태그 추가·삭제 스타일 */
   .category-box {
     border: 1px solid var(--border-box); border-radius: var(--radius-sm);
     padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6;
@@ -581,7 +580,6 @@
     cursor: pointer;
   }
 
-  /* 커스텀 컬러 피커 컨트롤 */
   .color-picker-wrap {
     display: flex;
     align-items: center;
@@ -638,6 +636,20 @@
   .helper-tip { font-size: 12.5px; color: var(--text-muted); background: var(--hover-bg); padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; }
   .form-row { margin-bottom: 14px; }
   .form-row label { display: block; font-size: 13.5px; font-weight: bold; margin-bottom: 5px; color: var(--text-title); }
+  .label-with-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .label-with-btn label { margin-bottom: 0; }
+  .mini-insert-btn {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    color: var(--accent-color);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mini-insert-btn:hover { border-color: var(--accent-color); background: rgba(230, 157, 53, 0.14); }
   .form-row input, .form-row textarea, .form-row select { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 10px 12px; color: var(--text-main); font-size: 14px; line-height: 1.6; }
   .form-row textarea { min-height: 110px; resize: vertical; }
   .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -1121,7 +1133,10 @@
         <textarea id="newFirstItemLoreInput" style="min-height:55px;" placeholder="항목 설명을 입력하세요."></textarea>
       </div>
       <div class="form-row" style="margin-bottom:0;">
-        <label>특수 효과 (줄바꿈으로 여러 줄 입력)</label>
+        <div class="label-with-btn">
+          <label>특수 효과 (줄바꿈으로 여러 줄 입력)</label>
+          <button type="button" class="mini-insert-btn" onclick="insertBulletDot('newFirstItemEffectsInput')">+ · 점 추가</button>
+        </div>
         <textarea id="newFirstItemEffectsInput" style="min-height:55px;" placeholder="· 효과 설명을 입력하세요."></textarea>
       </div>
     </div>
@@ -1198,14 +1213,11 @@
         <label>등급/태그</label>
         <input type="text" id="itemTierInput" placeholder="예: 일반 / 트리플 넘버스">
       </div>
-      <div class="form-row">
-        <label>부가 슬롯 / 레벨 (선택)</label>
-        <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
-      </div>
-      <div class="form-row">
-        <label>별도 레벨 줄 (선택)</label>
-        <input type="text" id="itemLevelInput" placeholder="예: 아이템 레벨 300">
-      </div>
+    </div>
+
+    <div class="form-row">
+      <label>부가 슬롯 / 레벨 (선택)</label>
+      <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
     </div>
 
     <div class="modal-subbox">
@@ -1237,7 +1249,7 @@
     <div class="form-grid-2">
       <div class="form-row">
         <label>핵심 수치/스탯 (줄바꿈으로 여러 줄 입력)</label>
-        <textarea id="itemStatsInput" style="min-height:60px;" placeholder="예: 무기 공격력 118&#10;마력 회복 +5"></textarea>
+        <textarea id="itemStatsInput" style="min-height:60px;" placeholder="예: 무기 공격력 118"></textarea>
       </div>
       <div class="form-row">
         <label>추가 스탯 (줄바꿈으로 여러 줄 입력)</label>
@@ -1251,7 +1263,10 @@
     </div>
 
     <div class="form-row">
-      <label>특수 효과 / 참고 사항 (줄바꿈으로 여러 줄 입력)</label>
+      <div class="label-with-btn">
+        <label>특수 효과 / 참고 사항 (줄바꿈으로 여러 줄 입력)</label>
+        <button type="button" class="mini-insert-btn" onclick="insertBulletDot('itemEffectsInput')">+ · 점 추가</button>
+      </div>
       <textarea id="itemEffectsInput" style="min-height:65px;" placeholder="· 효과 설명을 입력하세요."></textarea>
     </div>
 
@@ -1274,7 +1289,14 @@
       <div class="form-grid-2">
         <div class="form-row" style="margin-bottom:0;">
           <label>부가 설명 (subnote)</label>
-          <textarea id="itemSubnoteInput" style="min-height:55px;" placeholder="예: 넘버스의 힘은 도시 밖에서만 깨어난다"></textarea>
+          <select id="subnotePresetSelect" onchange="applySubnotePreset(this)" style="margin-bottom:6px; font-size:12.5px; padding:6px 8px;">
+            <option value="">-- 자주 쓰는 부가 설명 선택해서 추가 --</option>
+            <option value="넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)">넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)</option>
+            <option value="넘버스의 힘은 도시 밖에서만 깨어난다">넘버스의 힘은 도시 밖에서만 깨어난다</option>
+            <option value="동료가 껴도 같은 힘을 낸다">동료가 껴도 같은 힘을 낸다</option>
+            <option value="동료가 끼면 능력치만 적용된다">동료가 끼면 능력치만 적용된다</option>
+          </select>
+          <textarea id="itemSubnoteInput" style="min-height:55px;" placeholder="위에서 선택하거나 직접 입력하세요."></textarea>
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <label>발동 조건 (condition)</label>
@@ -1458,6 +1480,34 @@
     closeNavDropdown();
     closeDocMoreMenu();
   });
+
+  function insertBulletDot(textareaId) {
+    const ta = document.getElementById(textareaId);
+    if (!ta) return;
+    const start = ta.selectionStart ?? ta.value.length;
+    const end = ta.selectionEnd ?? ta.value.length;
+    const needsNewline = start > 0 && ta.value[start - 1] !== "\n";
+    const insertStr = (needsNewline ? "\n· " : "· ");
+    ta.value = ta.value.substring(0, start) + insertStr + ta.value.substring(end);
+    const nextPos = start + insertStr.length;
+    ta.focus();
+    ta.setSelectionRange(nextPos, nextPos);
+  }
+
+  function applySubnotePreset(selectEl) {
+    const val = selectEl.value;
+    if (!val) return;
+    const ta = document.getElementById("itemSubnoteInput");
+    if (ta) {
+      const current = ta.value.trim();
+      if (!current) {
+        ta.value = val;
+      } else if (!current.includes(val)) {
+        ta.value = current + "\n" + val;
+      }
+    }
+    selectEl.value = "";
+  }
 
   function makeMainArticleRefHtml(url, label) {
     const safeUrl = url.replace(/"/g, "&quot;");
@@ -3131,6 +3181,9 @@
     renderCategoryUI();
     const cats = getDocCategories();
     const delBtn = document.getElementById("deleteItemBtn");
+    const presetSel = document.getElementById("subnotePresetSelect");
+    if (presetSel) presetSel.value = "";
+
     if (dataIndex === null || dataIndex === undefined) {
       document.getElementById("itemModalTitle").textContent = "➕ 새 도감 항목 추가";
       document.getElementById("editItemIndex").value = "";
@@ -3139,7 +3192,6 @@
       document.getElementById("itemCategoryInput").value = cats[0] || "기타";
       document.getElementById("itemTierInput").value = "일반";
       document.getElementById("itemSubSlotInput").value = "";
-      document.getElementById("itemLevelInput").value = "";
       document.getElementById("itemIndestructibleInput").checked = false;
       document.getElementById("itemIndestructibleLineInput").value = "";
       document.getElementById("itemReqInput").value = "";
@@ -3166,7 +3218,6 @@
       document.getElementById("itemCategoryInput").value = cats.includes(it.category) ? it.category : (cats[0] || "기타");
       document.getElementById("itemTierInput").value = it.tier || "일반";
       document.getElementById("itemSubSlotInput").value = it.subSlot || "";
-      document.getElementById("itemLevelInput").value = it.itemLevel || "";
       document.getElementById("itemIndestructibleInput").checked = Boolean(it.indestructible);
       document.getElementById("itemIndestructibleLineInput").value = it.indestructibleLine || "";
       document.getElementById("itemReqInput").value = it.req || "";
@@ -3197,6 +3248,7 @@
     if (!Array.isArray(docState.items)) docState.items = [];
     const cats = getDocCategories();
     const idxStr = document.getElementById("editItemIndex").value;
+    const prevItem = idxStr !== "" ? (docState.items[parseInt(idxStr, 10)] || {}) : {};
     const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
     const extraStatsLines = document.getElementById("itemExtraStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
     const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
@@ -3214,7 +3266,6 @@
       category: document.getElementById("itemCategoryInput").value || cats[0] || "기타",
       tier: document.getElementById("itemTierInput").value.trim() || "일반",
       subSlot: document.getElementById("itemSubSlotInput").value.trim(),
-      itemLevel: document.getElementById("itemLevelInput").value.trim(),
       indestructible: document.getElementById("itemIndestructibleInput").checked,
       indestructibleLine: document.getElementById("itemIndestructibleLineInput").value.trim(),
       req: document.getElementById("itemReqInput").value.trim(),
@@ -3234,8 +3285,8 @@
     let defaultSummary = "";
     if (idxStr !== "") {
       const idx = parseInt(idxStr, 10);
-      const prev = docState.items[idx] || {};
-      if (prev.createdAt) payload.createdAt = prev.createdAt;
+      if (prevItem.itemLevel) payload.itemLevel = prevItem.itemLevel;
+      if (prevItem.createdAt) payload.createdAt = prevItem.createdAt;
       docState.items[idx] = payload;
       defaultSummary = `'${name}' 항목 수정`;
     } else {
