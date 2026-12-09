@@ -32,7 +32,7 @@
     --card-title: #00665c; --card-stat: #0157a3;
     --card-text: #222629; --card-muted: #5c666b;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+- { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
   html, body { overflow-x: hidden; width: 100%; }
   body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; word-break: keep-all; overflow-wrap: break-word; }
 
@@ -255,6 +255,33 @@
     color: #141517;
   }
   body.light-mode .map-mode-btn.active { color: #fff; }
+  .map-mode-btn.is-3d {
+    background: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+
+  .map-legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border-radius: 3px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
 
   .map-speed-panel {
     display: flex;
@@ -276,7 +303,7 @@
     font-weight: 600;
   }
   .map-speed-panel input[type="number"] {
-    width: 72px;
+    width: 68px;
     background: var(--bg-body);
     border: 1px solid var(--border-box);
     border-radius: 4px;
@@ -289,20 +316,20 @@
   .map-canvas-frame {
     position: relative;
     width: 100%;
-    background: #0d0f12;
+    background: #0b0e14;
     border: 1.5px solid var(--border-box);
     border-radius: var(--radius-sm);
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 320px;
+    min-height: 360px;
     user-select: none;
     touch-action: none;
   }
   #wikiMapCanvas {
     display: block;
-    max-width: 100%;
+    width: 100%;
     height: auto;
     cursor: crosshair;
   }
@@ -528,7 +555,7 @@
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-map" id="mapSectionNumLink" class="toc-num-link">2.</a> <span id="mapSectionHeadingText">탐색 지도 및 경로 계산기</span></span>
         <span class="sec-actions edit-only">
           <label class="edit-link" style="cursor:pointer;">
-            [📷 원본 사진 불러오기]
+            [📷 고화질 원본 사진 첨부]
             <input type="file" id="mapImageUploadInput" accept="image/*" style="display:none;" onchange="handleMapImageUpload(event)">
           </label>
           <span class="edit-link" onclick="saveMapDataNow()">[💾 지도 저장]</span>
@@ -539,30 +566,42 @@
         <div class="map-controls-bar">
           <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색 (좌클릭: 출발 / 드래그: 목적지)</button>
           <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 이름 적기 (클릭해서 라벨 추가)</button>
-          <button type="button" class="map-mode-btn" id="mapStyleToggleBtn" onclick="toggleSimplifiedMapStyle()">🎨 단순화 도형 지도: ON</button>
-          <button type="button" class="map-mode-btn" onclick="clearMapRoute()">🔄 출발·목적지 초기화</button>
+          <button type="button" class="map-mode-btn" id="mapView3dToggleBtn" onclick="toggleMap3dView()">🧊 탑뷰 3D 보기: OFF</button>
+          <button type="button" class="map-mode-btn" id="mapStyleToggleBtn" onclick="toggleSimplifiedMapStyle()">🎨 위키 도형 지도: ON</button>
+          <button type="button" class="map-mode-btn" id="mapClearRouteBtn" onclick="clearMapRoute()">🔄 경로 초기화</button>
           <label class="map-mode-btn" style="cursor:pointer;">
-            📷 사진 덧대기/변경
+            📷 사진 첨부/변경
             <input type="file" accept="image/*" style="display:none;" onchange="handleMapImageUpload(event)">
           </label>
         </div>
 
+        <div class="map-legend-bar">
+          <span><i class="legend-dot" style="background:#2563eb;"></i><strong>파란색 절벽:</strong> 이동 불가 (최적 루트 자동 우회)</span>
+          <span><i class="legend-dot" style="background:#44403c; border:1px solid #78716c;"></i><strong>칠흑의 강어귀(검정/갈색):</strong> 이동속도 0.6배</span>
+          <span><i class="legend-dot" style="background:#a855f7;"></i><strong>보라색 비탈:</strong> 가파른 절벽 (하강 가능 · 이속 저하 없음)</span>
+          <span><i class="legend-dot" style="background:#e2e8f0;"></i><strong>검은색 외곽선:</strong> 구역 영역 경계</span>
+        </div>
+
         <div class="map-speed-panel">
-          <label>
-            🚶 기본 이동속도:
+          <label title="기본 이동속도 (m/s)">
+            🚶 기본 이속:
             <input type="number" id="mapBaseSpeedInput" value="5.0" min="0.5" max="100" step="0.5" oninput="recalculateMapRoute()"> m/s
           </label>
-          <label>
-            ⚡ 이속 보정(%):
-            <input type="number" id="mapSpeedBonusInput" value="100" min="10" max="500" step="5" oninput="recalculateMapRoute()"> %
+          <label title="민첩성 1당 기본 이동속도 100%에서 +0.012% 증가">
+            🍃 민첩성:
+            <input type="number" id="mapAgilityInput" value="0" min="0" max="5000" step="1" oninput="recalculateMapRoute()">
+          </label>
+          <label title="기력 0 = 스테미나 88, 1당 +4 / 회복속도 +0.02 (기력 6 기준 92까지 2.8초)">
+            🔋 기력:
+            <input type="number" id="mapStaminaStatInput" value="6" min="0" max="500" step="1" oninput="recalculateMapRoute()">
           </label>
           <label>
-            📏 격자(1칸) 거리:
+            📏 격자(1칸):
             <input type="number" id="mapMetersPerCellInput" value="5" min="1" max="200" step="1" oninput="recalculateMapRoute()"> m
           </label>
-          <label title="7초 동안 1.6배 속도로 달리고, 3초 동안 기본 속도로 쉬는 사이클을 반복합니다.">
+          <label title="1.6배속 달리기(초당 스테미나 10 소모) 후, 달리기를 멈추고 1초 경과 시 스테미나 회복">
             <input type="checkbox" id="mapSprintToggleInput" checked onchange="recalculateMapRoute()">
-            🏃 달리기 적용 (7초 1.6배속 달리기 + 3초 휴식)
+            🏃 달리기 적용 (1.6배속 · 초당 기력 10 소모 · 1초 후 회복)
           </label>
         </div>
 
@@ -687,24 +726,24 @@
     <div class="form-grid-2">
       <div class="form-row">
         <label>1. 새 문서 제목 *</label>
-        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/탐색 구역 지도">
+        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/3층 지도">
       </div>
       <div class="form-row">
         <label>2. 문서 종류</label>
         <select id="newPageDocTypeInput" onchange="toggleCatalogCreateFields()">
           <option value="catalog">도감 (카드 목록 + 검색/분류)</option>
-          <option value="map">지도 문서 (코드로 그린 단순화 지도 + 지명 + 최적 루트/시간)</option>
+          <option value="map">지도 문서 (고화질 곡선 지도 + 3D 탑뷰 + 기력/민첩 경로 계산)</option>
           <option value="guide">설명 문서 (문단 중심)</option>
         </select>
       </div>
     </div>
 
     <div class="modal-subbox" id="newDocMapConfigBox" style="display:none;">
-      <div class="modal-subbox-title">단순화 지도 구도 및 이동속도 설정</div>
+      <div class="modal-subbox-title">지도 구도 및 기본 스탯 설정</div>
       <div class="form-row">
-        <label>참고 지도 사진 첨부 (선택 — 코드로 그린 단순화 도형 지도가 기본 적용됩니다)</label>
+        <label>고화질 지도 사진 첨부 (선택 — 기본으로 3층 곡선 구역 지도가 적용됩니다)</label>
         <input type="file" id="newPageMapFileInput" accept="image/*" onchange="handleNewDocMapFile(event)">
-        <div id="newPageMapFileStatus" style="font-size:12px; color:var(--text-muted); margin-top:4px;">기본으로 코드로 그린 단순화 구역 지도가 준비됩니다.</div>
+        <div id="newPageMapFileStatus" style="font-size:12px; color:var(--text-muted); margin-top:4px;">기본으로 3층 곡선 구역 지도(절벽/비탈/강어귀 포함)가 준비됩니다.</div>
       </div>
       <div class="form-grid-3">
         <div class="form-row" style="margin-bottom:0;">
@@ -1080,25 +1119,16 @@
     guide: { label: "설명 문서", defaultHeading: "개요", hasCatalog: false, hasMap: false }
   };
 
-  /* 첨부 지도 구도 기반 기본 단순화 구역 및 지명 핀 */
-  const DEFAULT_SIMPLE_ZONES = [
-    { name: "녹빛 꼬리 습지", nx: 0.30, ny: 0.03, nw: 0.29, nh: 0.34, fill: "rgba(132, 204, 22, 0.34)", stroke: "#84cc16" },
-    { name: "강철 언덕", nx: 0.62, ny: 0.14, nw: 0.21, nh: 0.24, fill: "rgba(148, 163, 184, 0.30)", stroke: "#94a3b8" },
-    { name: "황혼의 비탈길", nx: 0.13, ny: 0.26, nw: 0.16, nh: 0.60, fill: "rgba(249, 115, 22, 0.35)", stroke: "#f97316" },
-    { name: "마녀의 숲", nx: 0.29, ny: 0.37, nw: 0.33, nh: 0.37, fill: "rgba(168, 85, 247, 0.18)", stroke: "#c084fc" },
-    { name: "오크 군락지", nx: 0.62, ny: 0.38, nw: 0.27, nh: 0.34, fill: "rgba(34, 197, 94, 0.30)", stroke: "#22c55e" },
-    { name: "칠흑의 강어귀", nx: 0.22, ny: 0.74, nw: 0.65, nh: 0.20, fill: "rgba(51, 65, 85, 0.55)", stroke: "#64748b" }
-  ];
-
+  /* 3층 지도 구도 기반 지명 핀 */
   const DEFAULT_MAP_PINS = [
-    { name: "녹빛 꼬리 습지", nx: 0.44, ny: 0.18, color: "#a3e635" },
-    { name: "강철 언덕", nx: 0.72, ny: 0.25, color: "#cbd5e1" },
-    { name: "황혼의 비탈길", nx: 0.20, ny: 0.52, color: "#fb923c" },
-    { name: "마녀의 숲", nx: 0.42, ny: 0.56, color: "#e879f9" },
-    { name: "탑", nx: 0.52, ny: 0.51, color: "#f2c265" },
-    { name: "오크 군락지", nx: 0.75, ny: 0.53, color: "#4ade80" },
-    { name: "석상", nx: 0.68, ny: 0.63, color: "#67c5cc" },
-    { name: "칠흑의 강어귀", nx: 0.52, ny: 0.84, color: "#94a3b8" }
+    { name: "녹빛 꼬리 습지", nx: 0.45, ny: 0.16, color: "#a3e635" },
+    { name: "강철 언덕", nx: 0.74, ny: 0.24, color: "#cbd5e1" },
+    { name: "황혼의 비탈길", nx: 0.21, ny: 0.48, color: "#fb923c" },
+    { name: "마녀의 숲", nx: 0.43, ny: 0.56, color: "#e879f9" },
+    { name: "탑", nx: 0.51, ny: 0.51, color: "#f2c265" },
+    { name: "오크 군락지", nx: 0.77, ny: 0.50, color: "#4ade80" },
+    { name: "석상", nx: 0.69, ny: 0.62, color: "#67c5cc" },
+    { name: "칠흑의 강어귀", nx: 0.53, ny: 0.82, color: "#a8a29e" }
   ];
 
   function toggleEditMode(forceState) {
@@ -1192,15 +1222,18 @@
   let popup = null;
   let hideTimer = null;
 
-  /* 지도 상태 변수 */
+  /* 고해상도 지도 & 3D 탑뷰 & 지형 A* 상태 변수 */
+  const MAP_LOGICAL_W = 1720;
+  const MAP_LOGICAL_H = 1040;
+  const MAP_CELL_SIZE = 10;
   let newDocMapDataUrl = "";
   let mapInteractionMode = "navigate";
   let mapUseSimplified = true;
+  let mapIs3dView = false;
   let mapImgObj = null;
-  let mapWalkGrid = null;
+  let mapCostGrid = null;
   let mapGridCols = 0;
   let mapGridRows = 0;
-  const MAP_CELL_SIZE = 10;
   let mapPlayerPos = null;
   let mapDestPos = null;
   let mapRoutePath = [];
@@ -1281,7 +1314,7 @@
     }
   }
 
-  function compressImageFileToDataUrl(file, maxDim = 960, quality = 0.78) {
+  function compressImageFileToDataUrl(file, maxDim = 1600, quality = 0.88) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = function(ev) {
@@ -1302,6 +1335,8 @@
           c.width = w;
           c.height = h;
           const ctx = c.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, w, h);
           resolve(c.toDataURL("image/jpeg", quality));
         };
@@ -1318,13 +1353,13 @@
     const statusEl = document.getElementById("newPageMapFileStatus");
     if (!file) {
       newDocMapDataUrl = "";
-      if (statusEl) statusEl.textContent = "기본으로 코드로 그린 단순화 구역 지도가 준비됩니다.";
+      if (statusEl) statusEl.textContent = "기본으로 고해상도 3층 곡선 구역 지도가 준비됩니다.";
       return;
     }
-    if (statusEl) statusEl.textContent = "참고 사진 불러오는 중...";
+    if (statusEl) statusEl.textContent = "고해상도 이미지 불러오는 중...";
     try {
-      newDocMapDataUrl = await compressImageFileToDataUrl(file, 960, 0.78);
-      if (statusEl) statusEl.textContent = `✓ '${file.name}' 준비 완료 (원본/단순화 도형 전환 가능)`;
+      newDocMapDataUrl = await compressImageFileToDataUrl(file, 1600, 0.88);
+      if (statusEl) statusEl.textContent = `✓ '${file.name}' 고화질 준비 완료`;
     } catch (err) {
       newDocMapDataUrl = "";
       if (statusEl) statusEl.textContent = "이미지 처리에 실패했습니다.";
@@ -1599,7 +1634,7 @@
     const mapFileInput = document.getElementById("newPageMapFileInput");
     if (mapFileInput) mapFileInput.value = "";
     const mapFileStatus = document.getElementById("newPageMapFileStatus");
-    if (mapFileStatus) mapFileStatus.textContent = "기본으로 코드로 그린 단순화 구역 지도가 준비됩니다.";
+    if (mapFileStatus) mapFileStatus.textContent = "기본으로 3층 곡선 구역 지도(절벽/비탈/강어귀 포함)가 준비됩니다.";
     document.getElementById("newPageMapBaseSpeedInput").value = "5.0";
     document.getElementById("newPageMapMetersCellInput").value = "5";
     document.getElementById("newPageMapInitialLabelsInput").value = "";
@@ -1689,11 +1724,12 @@
       mapData = {
         imageDataUrl: newDocMapDataUrl || "",
         baseSpeed: baseSpd,
-        speedBonus: 100,
+        agility: 0,
+        staminaStat: 6,
         metersPerCell: metersCell,
         useSprint: true,
         simplified: true,
-        zones: DEFAULT_SIMPLE_ZONES.map(z => Object.assign({}, z)),
+        is3d: false,
         pins
       };
     }
@@ -1731,22 +1767,79 @@
     }
   }
 
-  /* ==================== 지도 문서 전용 로직 ==================== */
+  /* ==================== 문서 삭제 버그 완전 수정 ==================== */
+  async function deleteCurrentDocument() {
+    if (PROTECTED_SLUGS.includes(slug)) {
+      alert("기본 문서는 삭제할 수 없습니다.");
+      return;
+    }
+    const title = (docState && docState.title) ? docState.title : slug;
+    if (!confirm(`'${title}' 문서를 완전히 삭제하시겠습니까?`)) return;
+
+    const btn = document.getElementById("deleteDocBtn");
+    if (btn) {
+      btn.textContent = "삭제 중...";
+      btn.disabled = true;
+    }
+
+    try {
+      const currentList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
+      const nextList = Array.isArray(currentList) ? currentList.filter(it => it.slug !== slug) : [];
+      await WikiSync.saveDocAndRevision(INDEX_LIST_KEY, nextList, "편집자", `'${title}' 문서 삭제`, nowStr());
+
+      if (typeof SUPABASE_URL !== "undefined" && typeof SUPABASE_ANON_KEY !== "undefined") {
+        const delHeaders = {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+        };
+        await fetch(`${SUPABASE_URL}/rest/v1/wiki_revisions?doc_key=eq.${encodeURIComponent(docKey)}`, {
+          method: "DELETE",
+          headers: delHeaders
+        }).catch(() => {});
+
+        await fetch(`${SUPABASE_URL}/rest/v1/wiki_docs?doc_key=eq.${encodeURIComponent(docKey)}`, {
+          method: "DELETE",
+          headers: delHeaders
+        }).catch(() => {});
+      }
+
+      try {
+        localStorage.removeItem(docKey);
+        localStorage.removeItem(`wiki_doc_${docKey}`);
+        localStorage.removeItem(`wiki_rev_${docKey}`);
+      } catch (storageErr) {}
+
+      alert(`'${title}' 문서가 삭제되었습니다.`);
+      location.href = "index.html";
+    } catch (e) {
+      console.error("문서 삭제 오류:", e);
+      alert("문서 삭제 중 오류가 발생했습니다. 다시 시도해 주세요.");
+      if (btn) {
+        btn.textContent = "🗑️ 문서 삭제";
+        btn.disabled = false;
+      }
+    }
+  }
+
+  /* ==================== 지도 문서 전용 로직 (곡선 지형 + A* + 스탯 공식 + 탑뷰 3D) ==================== */
   function ensureMapData() {
     if (!docState.mapData || typeof docState.mapData !== "object") {
       docState.mapData = {
         imageDataUrl: "",
         baseSpeed: 5.0,
-        speedBonus: 100,
+        agility: 0,
+        staminaStat: 6,
         metersPerCell: 5,
         useSprint: true,
         simplified: true,
-        zones: DEFAULT_SIMPLE_ZONES.map(z => Object.assign({}, z)),
+        is3d: false,
         pins: DEFAULT_MAP_PINS.map(p => Object.assign({}, p))
       };
     }
     if (!Array.isArray(docState.mapData.pins)) docState.mapData.pins = DEFAULT_MAP_PINS.map(p => Object.assign({}, p));
-    if (!Array.isArray(docState.mapData.zones)) docState.mapData.zones = DEFAULT_SIMPLE_ZONES.map(z => Object.assign({}, z));
+    if (typeof docState.mapData.agility !== "number") docState.mapData.agility = 0;
+    if (typeof docState.mapData.staminaStat !== "number") docState.mapData.staminaStat = 6;
     return docState.mapData;
   }
 
@@ -1763,7 +1856,19 @@
     mapUseSimplified = !mapUseSimplified;
     md.simplified = mapUseSimplified;
     const btn = document.getElementById("mapStyleToggleBtn");
-    if (btn) btn.textContent = `🎨 단순화 도형 지도: ${mapUseSimplified ? "ON" : "OFF"}`;
+    if (btn) btn.textContent = `🎨 위키 도형 지도: ${mapUseSimplified ? "ON" : "OFF"}`;
+    drawWikiMapCanvas();
+  }
+
+  function toggleMap3dView() {
+    const md = ensureMapData();
+    mapIs3dView = !mapIs3dView;
+    md.is3d = mapIs3dView;
+    const btn = document.getElementById("mapView3dToggleBtn");
+    if (btn) {
+      btn.textContent = `🧊 탑뷰 3D 보기: ${mapIs3dView ? "ON" : "OFF"}`;
+      btn.classList.toggle("is-3d", mapIs3dView);
+    }
     drawWikiMapCanvas();
   }
 
@@ -1779,12 +1884,12 @@
     const file = e.target.files && e.target.files[0];
     if (!file) return;
     try {
-      const dataUrl = await compressImageFileToDataUrl(file, 960, 0.78);
+      const dataUrl = await compressImageFileToDataUrl(file, 1600, 0.88);
       const md = ensureMapData();
       md.imageDataUrl = dataUrl;
       clearMapRoute();
       await loadMapImageAndBuildGrid();
-      await persistCurrentDoc("편집자", "참고 지도 이미지 첨부");
+      await persistCurrentDoc("편집자", "고화질 참고 지도 이미지 첨부");
     } catch (err) {
       alert("지도 이미지를 불러오지 못했습니다.");
     }
@@ -1793,33 +1898,79 @@
   async function saveMapDataNow() {
     const md = ensureMapData();
     md.baseSpeed = parseFloat(document.getElementById("mapBaseSpeedInput").value) || 5.0;
-    md.speedBonus = parseFloat(document.getElementById("mapSpeedBonusInput").value) || 100;
+    md.agility = parseFloat(document.getElementById("mapAgilityInput").value) || 0;
+    md.staminaStat = parseFloat(document.getElementById("mapStaminaStatInput").value) || 0;
     md.metersPerCell = parseFloat(document.getElementById("mapMetersPerCellInput").value) || 5;
     md.useSprint = Boolean(document.getElementById("mapSprintToggleInput").checked);
-    await persistCurrentDoc("편집자", "지도 지명 및 설정 저장");
+    await persistCurrentDoc("편집자", "지도 지명 및 스탯 설정 저장");
     alert("지도 설정과 지명 라벨이 저장되었습니다.");
   }
 
-  function buildWalkGridForCanvas(w, h) {
-    mapGridCols = Math.max(12, Math.floor(w / MAP_CELL_SIZE));
-    mapGridRows = Math.max(12, Math.floor(h / MAP_CELL_SIZE));
-    mapWalkGrid = Array.from({ length: mapGridRows }, () => new Uint8Array(mapGridCols));
+  /* 곡선 폴리곤 경로 정의 */
+  function traceOuterBoundaryPath(ctx, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.34, h * 0.06);
+    ctx.bezierCurveTo(w * 0.43, h * 0.02, w * 0.54, h * 0.02, w * 0.61, h * 0.14);
+    ctx.lineTo(w * 0.63, h * 0.37);
+    ctx.bezierCurveTo(w * 0.72, h * 0.36, w * 0.82, h * 0.35, w * 0.86, h * 0.38);
+    ctx.bezierCurveTo(w * 0.90, h * 0.52, w * 0.90, h * 0.72, w * 0.87, h * 0.88);
+    ctx.bezierCurveTo(w * 0.72, h * 0.94, w * 0.42, h * 0.93, w * 0.25, h * 0.86);
+    ctx.bezierCurveTo(w * 0.16, h * 0.74, w * 0.13, h * 0.50, w * 0.14, h * 0.28);
+    ctx.bezierCurveTo(w * 0.22, h * 0.24, w * 0.31, h * 0.25, w * 0.34, h * 0.06);
+    ctx.closePath();
+  }
 
-    // 원본 사진이 있고 단순화 모드가 꺼져 있을 때만 어두운 벽 픽셀 판별
-    if (!mapUseSimplified && mapImgObj) {
-      const off = document.createElement("canvas");
-      off.width = w;
-      off.height = h;
-      const ctx = off.getContext("2d");
-      ctx.drawImage(mapImgObj, 0, 0, w, h);
-      const data = ctx.getImageData(0, 0, w, h).data;
-      for (let r = 0; r < mapGridRows; r++) {
-        for (let c = 0; c < mapGridCols; c++) {
-          const sx = Math.min(w - 1, Math.floor((c + 0.5) * MAP_CELL_SIZE));
-          const sy = Math.min(h - 1, Math.floor((r + 0.5) * MAP_CELL_SIZE));
-          const idx = (sy * w + sx) * 4;
-          const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-          mapWalkGrid[r][c] = lum < 52 ? 1 : 0;
+  function traceDarkRiverEstuaryPath(ctx, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.25, h * 0.71);
+    ctx.bezierCurveTo(w * 0.35, h * 0.67, w * 0.55, h * 0.73, w * 0.85, h * 0.71);
+    ctx.bezierCurveTo(w * 0.89, h * 0.78, w * 0.89, h * 0.88, w * 0.86, h * 0.91);
+    ctx.bezierCurveTo(w * 0.66, h * 0.94, w * 0.36, h * 0.93, w * 0.24, h * 0.87);
+    ctx.bezierCurveTo(w * 0.21, h * 0.81, w * 0.22, h * 0.75, w * 0.25, h * 0.71);
+    ctx.closePath();
+  }
+
+  function traceBlueCliffBarrierPath(ctx, w, h) {
+    ctx.beginPath();
+    ctx.moveTo(w * 0.625, h * 0.14);
+    ctx.bezierCurveTo(w * 0.628, h * 0.24, w * 0.632, h * 0.32, w * 0.635, h * 0.375);
+    ctx.bezierCurveTo(w * 0.69, h * 0.378, w * 0.74, h * 0.375, w * 0.785, h * 0.372);
+  }
+
+  /* 통행 가능/감속 비용 그리드 생성 */
+  function buildWalkGridForCanvas(w, h) {
+    mapGridCols = Math.max(20, Math.floor(w / MAP_CELL_SIZE));
+    mapGridRows = Math.max(20, Math.floor(h / MAP_CELL_SIZE));
+    mapCostGrid = Array.from({ length: mapGridRows }, () => new Float32Array(mapGridCols).fill(1.0));
+
+    const off = document.createElement("canvas");
+    off.width = mapGridCols;
+    off.height = mapGridRows;
+    const ctx = off.getContext("2d");
+
+    ctx.clearRect(0, 0, mapGridCols, mapGridRows);
+    traceDarkRiverEstuaryPath(ctx, mapGridCols, mapGridRows);
+    ctx.fillStyle = "#ff0000";
+    ctx.fill();
+    const swampData = ctx.getImageData(0, 0, mapGridCols, mapGridRows).data;
+
+    ctx.clearRect(0, 0, mapGridCols, mapGridRows);
+    traceBlueCliffBarrierPath(ctx, mapGridCols, mapGridRows);
+    ctx.strokeStyle = "#0000ff";
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    const cliffData = ctx.getImageData(0, 0, mapGridCols, mapGridRows).data;
+
+    for (let r = 0; r < mapGridRows; r++) {
+      for (let c = 0; c < mapGridCols; c++) {
+        const idx = (r * mapGridCols + c) * 4;
+        if (cliffData[idx + 3] > 60) {
+          mapCostGrid[r][c] = 0;
+        } else if (swampData[idx + 3] > 60) {
+          mapCostGrid[r][c] = 1 / 0.6;
+        } else {
+          mapCostGrid[r][c] = 1.0;
         }
       }
     }
@@ -1828,13 +1979,13 @@
   function findNearestWalkableCell(col, row) {
     col = Math.max(0, Math.min(mapGridCols - 1, col));
     row = Math.max(0, Math.min(mapGridRows - 1, row));
-    if (!mapWalkGrid || mapWalkGrid[row][col] === 0) return { col, row };
-    for (let rad = 1; rad <= 8; rad++) {
+    if (!mapCostGrid || mapCostGrid[row][col] > 0) return { col, row };
+    for (let rad = 1; rad <= 12; rad++) {
       for (let dr = -rad; dr <= rad; dr++) {
         for (let dc = -rad; dc <= rad; dc++) {
           const nr = row + dr;
           const nc = col + dc;
-          if (nr >= 0 && nr < mapGridRows && nc >= 0 && nc < mapGridCols && mapWalkGrid[nr][nc] === 0) {
+          if (nr >= 0 && nr < mapGridRows && nc >= 0 && nc < mapGridCols && mapCostGrid[nr][nc] > 0) {
             return { col: nc, row: nr };
           }
         }
@@ -1843,8 +1994,9 @@
     return { col, row };
   }
 
+  /* 가중치 기반 A* 최적 루트 탐색 */
   function computeOptimalAStarPath(startNorm, endNorm) {
-    if (!mapGridCols || !mapGridRows || !mapWalkGrid) {
+    if (!mapGridCols || !mapGridRows || !mapCostGrid) {
       return [startNorm, endNorm];
     }
     const sRawCol = Math.floor(startNorm.nx * mapGridCols);
@@ -1877,7 +2029,7 @@
     ];
 
     let iterations = 0;
-    const maxIter = total * 2;
+    const maxIter = total * 4;
 
     while (open.length > 0 && iterations++ < maxIter) {
       let bestPos = 0;
@@ -1886,21 +2038,24 @@
       }
       const current = open[bestPos];
       if (current === goalIdx) {
-        const path = [];
+        const rawPath = [];
         let curr = current;
         while (curr !== -1) {
           const r = Math.floor(curr / mapGridCols);
           const c = curr % mapGridCols;
-          path.push({
+          rawPath.push({
             nx: (c + 0.5) / mapGridCols,
-            ny: (r + 0.5) / mapGridRows
+            ny: (r + 0.5) / mapGridRows,
+            speedFactor: 1 / (mapCostGrid[r][c] || 1)
           });
           curr = cameFrom[curr];
         }
-        path.reverse();
-        path[0] = startNorm;
-        path[path.length - 1] = endNorm;
-        return path;
+        rawPath.reverse();
+        rawPath[0].nx = startNorm.nx;
+        rawPath[0].ny = startNorm.ny;
+        rawPath[rawPath.length - 1].nx = endNorm.nx;
+        rawPath[rawPath.length - 1].ny = endNorm.ny;
+        return rawPath;
       }
 
       open.splice(bestPos, 1);
@@ -1909,14 +2064,18 @@
       const cr = Math.floor(current / mapGridCols);
       const cc = current % mapGridCols;
 
-      for (const [dc, dr, cost] of dirs) {
+      for (const [dc, dr, stepDist] of dirs) {
         const nc = cc + dc;
         const nr = cr + dr;
         if (nc < 0 || nc >= mapGridCols || nr < 0 || nr >= mapGridRows) continue;
-        const nIdx = nr * mapGridCols + nc;
-        if (closed[nIdx] || mapWalkGrid[nr][nc] === 1) continue;
+        const cellCost = mapCostGrid[nr][nc];
+        if (cellCost <= 0) continue;
+        if (dc !== 0 && dr !== 0 && (mapCostGrid[cr][nc] <= 0 || mapCostGrid[nr][cc] <= 0)) continue;
 
-        const tentativeG = gScore[current] + cost;
+        const nIdx = nr * mapGridCols + nc;
+        if (closed[nIdx]) continue;
+
+        const tentativeG = gScore[current] + stepDist * cellCost;
         if (tentativeG < gScore[nIdx]) {
           cameFrom[nIdx] = current;
           gScore[nIdx] = tentativeG;
@@ -1929,33 +2088,114 @@
     return [startNorm, endNorm];
   }
 
-  function calculateTravelTimeWithSprint(totalDistanceMeters, baseSpeedMps, useSprint) {
-    if (totalDistanceMeters <= 0 || baseSpeedMps <= 0) {
-      return { totalSec: 0, normalSec: 0, sprintCycles: 0 };
+  /* ==================== 민첩성 + 기력(지구력) 정밀 시뮬레이터 ==================== */
+  function getStaminaStats(staminaStat) {
+    const s = Math.max(0, Number(staminaStat) || 0);
+    const maxStamina = 88 + 4 * s; // 지구력 0 -> 88, 1당 +4
+    const baseRegenAt6 = 92 / 2.8;
+    const regenPerSec = baseRegenAt6 * Math.max(0.1, 1 + 0.02 * (s - 6));
+    return { maxStamina, regenPerSec };
+  }
+
+  function simulateRouteMovement(path, metersPerCell, baseSpeedMps, agility, staminaStat, useSprint) {
+    if (!path || path.length < 2 || baseSpeedMps <= 0) {
+      return { totalSec: 0, normalSec: 0, totalMeters: 0, effectiveBaseSpeed: baseSpeedMps, maxStamina: 88, regenPerSec: 32.86, sprintCount: 0, swampMeters: 0 };
     }
-    const normalSec = totalDistanceMeters / baseSpeedMps;
+
+    const agilityMult = 1 + 0.00012 * Math.max(0, agility || 0);
+    const effectiveBaseSpeed = baseSpeedMps * agilityMult;
+    const { maxStamina, regenPerSec } = getStaminaStats(staminaStat);
+
+    const cols = mapGridCols || 172;
+    const rows = mapGridRows || 104;
+
+    const segments = [];
+    let totalMeters = 0;
+    let swampMeters = 0;
+    let normalSec = 0;
+
+    for (let i = 1; i < path.length; i++) {
+      const dx = (path[i].nx - path[i - 1].nx) * cols;
+      const dy = (path[i].ny - path[i - 1].ny) * rows;
+      const dist = Math.hypot(dx, dy) * metersPerCell;
+      if (dist <= 0) continue;
+      const terrainMult = path[i].speedFactor || 1.0;
+      segments.push({ dist, terrainMult });
+      totalMeters += dist;
+      if (terrainMult < 0.99) swampMeters += dist;
+      normalSec += dist / (effectiveBaseSpeed * terrainMult);
+    }
+
     if (!useSprint) {
-      return { totalSec: normalSec, normalSec, sprintCycles: 0 };
+      return {
+        totalSec: normalSec,
+        normalSec,
+        totalMeters,
+        swampMeters,
+        effectiveBaseSpeed,
+        maxStamina,
+        regenPerSec,
+        sprintCount: 0
+      };
     }
 
-    // 달리기 7초 동안 1.6배속 + 휴식 3초 동안 기본(1.0배속) 반복
-    const sprintSpeed = baseSpeedMps * 1.6;
-    const sprintDist = sprintSpeed * 7.0;
-    const restDist = baseSpeedMps * 3.0;
-    const cycleDist = sprintDist + restDist;
+    const dt = 0.05;
+    let segIdx = 0;
+    let segRem = segments[0].dist;
+    let currentStamina = maxStamina;
+    let isSprinting = true;
+    let regenDelayTimer = 0;
+    let elapsedSec = 0;
+    let sprintCount = 1;
 
-    const fullCycles = Math.floor(totalDistanceMeters / cycleDist);
-    let remDist = totalDistanceMeters - fullCycles * cycleDist;
-    let timeSec = fullCycles * 10.0;
+    while (segIdx < segments.length && elapsedSec < 36000) {
+      const seg = segments[segIdx];
+      let speedMult = seg.terrainMult;
 
-    if (remDist <= sprintDist) {
-      timeSec += remDist / sprintSpeed;
-    } else {
-      remDist -= sprintDist;
-      timeSec += 7.0 + (remDist / baseSpeedMps);
+      if (isSprinting) {
+        speedMult *= 1.6;
+        currentStamina -= 10 * dt;
+        if (currentStamina <= 0) {
+          currentStamina = 0;
+          isSprinting = false;
+          regenDelayTimer = 1.0;
+        }
+      } else {
+        if (regenDelayTimer > 0) {
+          regenDelayTimer = Math.max(0, regenDelayTimer - dt);
+        } else {
+          currentStamina = Math.min(maxStamina, currentStamina + regenPerSec * dt);
+          if (currentStamina >= maxStamina) {
+            isSprinting = true;
+            sprintCount++;
+          }
+        }
+      }
+
+      const stepMove = effectiveBaseSpeed * speedMult * dt;
+      if (stepMove >= segRem) {
+        const ratio = segRem / stepMove;
+        elapsedSec += dt * ratio;
+        segIdx++;
+        if (segIdx < segments.length) {
+          segRem = segments[segIdx].dist;
+        }
+      } else {
+        segRem -= stepMove;
+        elapsedSec += dt;
+      }
     }
 
-    return { totalSec: timeSec, normalSec, sprintCycles: fullCycles + (remDist > 0 ? 1 : 0) };
+    return {
+      totalSec: elapsedSec,
+      normalSec,
+      totalMeters,
+      swampMeters,
+      effectiveBaseSpeed,
+      maxStamina,
+      regenPerSec,
+      sprintCount
+    };
   }
 
   function formatDurationKo(sec) {
@@ -1969,7 +2209,8 @@
   function recalculateMapRoute() {
     const md = ensureMapData();
     md.baseSpeed = parseFloat(document.getElementById("mapBaseSpeedInput").value) || 5.0;
-    md.speedBonus = parseFloat(document.getElementById("mapSpeedBonusInput").value) || 100;
+    md.agility = parseFloat(document.getElementById("mapAgilityInput").value) || 0;
+    md.staminaStat = parseFloat(document.getElementById("mapStaminaStatInput").value) || 0;
     md.metersPerCell = parseFloat(document.getElementById("mapMetersPerCellInput").value) || 5;
     md.useSprint = Boolean(document.getElementById("mapSprintToggleInput").checked);
 
@@ -1986,36 +2227,41 @@
     const box = document.getElementById("mapRouteSummary");
     if (!box) return;
     const md = ensureMapData();
+    const { maxStamina, regenPerSec } = getStaminaStats(md.staminaStat || 0);
+    const agiPct = ((md.agility || 0) * 0.012).toFixed(3);
 
     if (!mapPlayerPos) {
-      box.innerHTML = `<strong>안내:</strong> 지도 위를 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 위치 클릭)하면 목적지까지의 최적 루트와 예상 시간이 계산됩니다.`;
+      box.innerHTML = `
+        <strong>안내:</strong> 지도 위를 <strong>좌클릭</strong>하면 플레이어 위치(출발지)가 찍히고, <strong>드래그</strong>(또는 다른 위치 클릭)하면 파란 절벽을 피해 최적 루트와 예상 이동 시간을 계산합니다.<br>
+        <span style="font-size:12.5px; color:var(--text-muted);">현재 스탯 반영: 민첩성 <strong>${md.agility || 0}</strong> (이속 +${agiPct}%) · 기력 <strong>${md.staminaStat || 0}</strong> (최대 스테미나 <strong>${maxStamina}</strong> · 1초 지연 후 초당 <strong>${regenPerSec.toFixed(2)}</strong> 회복)</span>
+      `;
       return;
     }
     if (!mapDestPos || mapRoutePath.length < 2) {
-      box.innerHTML = `<strong>📍 출발지 지정 완료:</strong> 이제 지도를 <strong>드래그</strong>하거나 원하는 <strong>목적지를 클릭</strong>하면 최적 경로와 예상 시간을 계산합니다.`;
+      box.innerHTML = `<strong>📍 출발지 지정 완료:</strong> 이제 지도를 <strong>드래그</strong>하거나 원하는 <strong>목적지를 클릭</strong>하면 파란 절벽을 우회하는 최적 경로와 예상 시간을 계산합니다.`;
       return;
     }
 
-    let gridUnits = 0;
-    const cols = mapGridCols || 86;
-    const rows = mapGridRows || 54;
-    for (let i = 1; i < mapRoutePath.length; i++) {
-      const dx = (mapRoutePath[i].nx - mapRoutePath[i - 1].nx) * cols;
-      const dy = (mapRoutePath[i].ny - mapRoutePath[i - 1].ny) * rows;
-      gridUnits += Math.hypot(dx, dy);
-    }
+    const sim = simulateRouteMovement(
+      mapRoutePath,
+      md.metersPerCell || 5,
+      md.baseSpeed || 5.0,
+      md.agility || 0,
+      md.staminaStat || 0,
+      md.useSprint
+    );
 
-    const totalMeters = gridUnits * (md.metersPerCell || 5);
-    const effectiveBaseSpeed = (md.baseSpeed || 5.0) * ((md.speedBonus || 100) / 100);
-    const timing = calculateTravelTimeWithSprint(totalMeters, effectiveBaseSpeed, md.useSprint);
+    const swampNote = sim.swampMeters > 0
+      ? ` · 칠흑의 강어귀 감속 구간 <strong>${sim.swampMeters.toFixed(1)}m</strong> (0.6배속) 포함`
+      : "";
 
     box.innerHTML = `
-      <div><strong>🧭 최적 경로 탐색 완료</strong> (${md.useSprint ? "달리기 7초 1.6배속 + 휴식 3초 사이클 적용" : "일반 이동 기준"})</div>
+      <div><strong>🧭 최적 경로 탐색 완료</strong> (${md.useSprint ? `최대 스테미나 ${sim.maxStamina} · 1.6배속 달리기/1초 지연 후 초당 ${sim.regenPerSec.toFixed(2)} 회복` : "일반 이동 기준"}${swampNote})</div>
       <div class="map-stats-grid">
-        <div class="map-stat-chip"><span class="k">예상 소요 시간</span><span class="v">${formatDurationKo(timing.totalSec)}</span></div>
-        <div class="map-stat-chip"><span class="k">총 이동 거리</span><span class="v">${totalMeters.toFixed(1)} m</span></div>
-        <div class="map-stat-chip"><span class="k">적용 기본/달리기 속도</span><span class="v">${effectiveBaseSpeed.toFixed(1)} / ${(effectiveBaseSpeed * 1.6).toFixed(1)} m/s</span></div>
-        <div class="map-stat-chip"><span class="k">달리기 7초 구간 / 일반 시간</span><span class="v">${md.useSprint ? `${timing.sprintCycles}회 (${formatDurationKo(timing.normalSec)})` : "미사용"}</span></div>
+        <div class="map-stat-chip"><span class="k">예상 소요 시간</span><span class="v">${formatDurationKo(sim.totalSec)}</span></div>
+        <div class="map-stat-chip"><span class="k">총 이동 거리</span><span class="v">${sim.totalMeters.toFixed(1)} m</span></div>
+        <div class="map-stat-chip"><span class="k">평지 기본 / 달리기 속도</span><span class="v">${sim.effectiveBaseSpeed.toFixed(2)} / ${(sim.effectiveBaseSpeed * 1.6).toFixed(2)} m/s</span></div>
+        <div class="map-stat-chip"><span class="k">일반 보행 시 시간</span><span class="v">${formatDurationKo(sim.normalSec)}</span></div>
       </div>
     `;
   }
@@ -2092,79 +2338,230 @@
     await persistCurrentDoc("편집자", `지도 지명 삭제: '${removed.name}'`);
   }
 
-  function drawSimpleVectorMapBase(ctx, w, h, zones) {
-    // 깔끔한 단순화 위키 지도 배경 및 외곽선/구역 도형 직접 그리기
-    ctx.fillStyle = "#151a21";
+  /* ==================== 고화질 곡선 위키 지도 & 탑뷰 3D 렌더링 ==================== */
+  function drawCurvedWikiMapScene(ctx, w, h, is3d) {
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, "#121720");
+    bgGrad.addColorStop(1, "#0b0e14");
+    ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    // 연한 그리드
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
     ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += MAP_CELL_SIZE * 2) {
+    for (let x = 0; x < w; x += 20) {
       ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
     }
-    for (let y = 0; y < h; y += MAP_CELL_SIZE * 2) {
+    for (let y = 0; y < h; y += 20) {
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
     }
 
-    // 전체 외곽선 폴리곤 (첨부 구도 형태)
-    ctx.save();
-    ctx.strokeStyle = "#cbd5e1";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(w * 0.30, h * 0.03);
-    ctx.lineTo(w * 0.59, h * 0.03);
-    ctx.lineTo(w * 0.59, h * 0.14);
-    ctx.lineTo(w * 0.83, h * 0.14);
-    ctx.lineTo(w * 0.83, h * 0.38);
-    ctx.quadraticCurveTo(w * 0.90, h * 0.38, w * 0.89, h * 0.72);
-    ctx.quadraticCurveTo(w * 0.88, h * 0.94, w * 0.52, h * 0.94);
-    ctx.quadraticCurveTo(w * 0.22, h * 0.94, w * 0.22, h * 0.82);
-    ctx.lineTo(w * 0.13, h * 0.82);
-    ctx.lineTo(w * 0.13, h * 0.26);
-    ctx.lineTo(w * 0.30, h * 0.26);
-    ctx.closePath();
-    ctx.stroke();
-    ctx.restore();
-
-    // 각 구역 블록
-    (zones || []).forEach(z => {
-      const rx = z.nx * w;
-      const ry = z.ny * h;
-      const rw = z.nw * w;
-      const rh = z.nh * h;
+    if (is3d) {
       ctx.save();
-      ctx.fillStyle = z.fill;
-      ctx.strokeStyle = z.stroke;
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(rx, ry, rw, rh, 8);
+      ctx.translate(0, 22);
+      traceOuterBoundaryPath(ctx, w, h);
+      ctx.fillStyle = "#06080c";
       ctx.fill();
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 4;
       ctx.stroke();
       ctx.restore();
+    }
+
+    ctx.save();
+    traceOuterBoundaryPath(ctx, w, h);
+    ctx.fillStyle = "#1c2430";
+    ctx.fill();
+    ctx.clip();
+
+    // 녹빛 꼬리 습지
+    ctx.beginPath();
+    ctx.moveTo(w * 0.33, h * 0.04);
+    ctx.bezierCurveTo(w * 0.45, h * 0.01, w * 0.56, h * 0.03, w * 0.62, h * 0.14);
+    ctx.bezierCurveTo(w * 0.62, h * 0.25, w * 0.60, h * 0.34, w * 0.56, h * 0.36);
+    ctx.bezierCurveTo(w * 0.46, h * 0.38, w * 0.36, h * 0.36, w * 0.31, h * 0.32);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(132, 204, 22, 0.28)";
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(74, 222, 128, 0.45)";
+    const swampDots = [
+      [0.38, 0.12], [0.45, 0.10], [0.51, 0.13], [0.41, 0.20], [0.48, 0.19],
+      [0.54, 0.22], [0.37, 0.27], [0.44, 0.28], [0.52, 0.30]
+    ];
+    swampDots.forEach(([dx, dy]) => {
+      ctx.beginPath();
+      ctx.arc(w * dx, h * dy, 9, 0, Math.PI * 2);
+      ctx.fill();
     });
 
-    // 중앙 마녀의 숲 원형 구역 및 탑
-    const cx = w * 0.455;
-    const cy = h * 0.555;
-    const rad = Math.min(w, h) * 0.185;
-    ctx.save();
-    ctx.fillStyle = "rgba(30, 41, 59, 0.72)";
-    ctx.strokeStyle = "#c084fc";
+    // 강철 언덕
+    ctx.beginPath();
+    ctx.moveTo(w * 0.63, h * 0.14);
+    ctx.lineTo(w * 0.84, h * 0.14);
+    ctx.lineTo(w * 0.84, h * 0.37);
+    ctx.lineTo(w * 0.635, h * 0.375);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(148, 163, 184, 0.24)";
+    ctx.fill();
+
+    // 황혼의 비탈길
+    ctx.beginPath();
+    ctx.moveTo(w * 0.14, h * 0.28);
+    ctx.bezierCurveTo(w * 0.21, h * 0.24, w * 0.28, h * 0.25, w * 0.31, h * 0.28);
+    ctx.bezierCurveTo(w * 0.32, h * 0.45, w * 0.31, h * 0.60, w * 0.26, h * 0.72);
+    ctx.lineTo(w * 0.24, h * 0.86);
+    ctx.bezierCurveTo(w * 0.16, h * 0.75, w * 0.13, h * 0.50, w * 0.14, h * 0.28);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(249, 115, 22, 0.32)";
+    ctx.fill();
+
+    // 보라색 가파른 비탈 (감속 없음)
+    ctx.strokeStyle = "#a855f7";
+    ctx.lineWidth = is3d ? 5 : 4;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      const offset = i * 0.024;
+      ctx.beginPath();
+      ctx.moveTo(w * (0.16 + offset), h * 0.28);
+      ctx.bezierCurveTo(
+        w * (0.15 + offset), h * 0.46,
+        w * (0.18 + offset), h * 0.62,
+        w * (0.21 + offset * 0.8), h * (0.76 - i * 0.015)
+      );
+      ctx.stroke();
+    }
+
+    // 오크 군락지
+    ctx.beginPath();
+    ctx.moveTo(w * 0.63, h * 0.38);
+    ctx.bezierCurveTo(w * 0.73, h * 0.36, w * 0.83, h * 0.36, w * 0.87, h * 0.40);
+    ctx.bezierCurveTo(w * 0.90, h * 0.52, w * 0.89, h * 0.65, w * 0.85, h * 0.71);
+    ctx.lineTo(w * 0.63, h * 0.71);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(34, 197, 94, 0.26)";
+    ctx.fill();
+
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.61, h * 0.53);
+    ctx.bezierCurveTo(w * 0.70, h * 0.55, w * 0.79, h * 0.51, w * 0.88, h * 0.53);
+    ctx.stroke();
+
+    const orcNodes = [
+      [0.67, 0.43], [0.73, 0.43], [0.80, 0.45],
+      [0.67, 0.64], [0.76, 0.64], [0.83, 0.64]
+    ];
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.75)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(w * 0.67, h * 0.43); ctx.lineTo(w * 0.73, h * 0.43); ctx.lineTo(w * 0.80, h * 0.45);
+    ctx.moveTo(w * 0.73, h * 0.43); ctx.lineTo(w * 0.73, h * 0.64);
+    ctx.moveTo(w * 0.67, h * 0.64); ctx.lineTo(w * 0.83, h * 0.64);
+    ctx.stroke();
+
+    orcNodes.forEach(([nx, ny]) => {
+      ctx.fillStyle = "#f8fafc";
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(w * nx, h * ny, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // 칠흑의 강어귀 (이동속도 0.6배)
+    traceDarkRiverEstuaryPath(ctx, w, h);
+    ctx.fillStyle = "#2b2825";
+    ctx.fill();
+    ctx.strokeStyle = "#57534e";
     ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = "rgba(101, 163, 13, 0.35)";
+    for (let gx = 0.28; gx <= 0.83; gx += 0.045) {
+      for (let gy = 0.75; gy <= 0.88; gy += 0.045) {
+        ctx.beginPath();
+        ctx.roundRect(w * gx, h * gy, 14, 6, 3);
+        ctx.fill();
+      }
+    }
+
+    // 마녀의 숲 원형 구역
+    const cx = w * 0.455;
+    const cy = h * 0.545;
+    const rad = Math.min(w, h) * 0.175;
+    ctx.fillStyle = "rgba(30, 36, 48, 0.85)";
+    ctx.strokeStyle = "#c084fc";
+    ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(cx, cy, rad, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // 탑 원형 마커
-    ctx.fillStyle = "#f2c265";
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.arc(w * 0.52, h * 0.51, 8, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.restore();
+
+    // 영역 경계선
+    ctx.save();
+    traceOuterBoundaryPath(ctx, w, h);
+    ctx.strokeStyle = "#090b0f";
+    ctx.lineWidth = 7;
     ctx.stroke();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    // 파란색 절벽 (통행 불가)
+    ctx.save();
+    if (is3d) {
+      ctx.translate(0, 14);
+      traceBlueCliffBarrierPath(ctx, w, h);
+      ctx.strokeStyle = "#1e3a8a";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    traceBlueCliffBarrierPath(ctx, w, h);
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 11;
+    ctx.lineCap = "round";
+    ctx.stroke();
+    ctx.strokeStyle = "#93c5fd";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // 탑 아이콘
+    const tx = w * 0.51;
+    const ty = h * 0.51;
+    ctx.save();
+    if (is3d) {
+      ctx.fillStyle = "#92400e";
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, 16, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#d97706";
+      ctx.fillRect(tx - 13, ty - 26, 26, 26);
+      ctx.fillStyle = "#fbbf24";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(tx, ty - 26, 14, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "#f2c265";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(tx, ty, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
     ctx.restore();
   }
 
@@ -2173,33 +2570,56 @@
     if (!canvas) return;
     const md = ensureMapData();
 
-    if (mapImgObj) {
-      canvas.width = mapImgObj.width;
-      canvas.height = mapImgObj.height;
-    } else {
-      canvas.width = 860;
-      canvas.height = 520;
-    }
-    buildWalkGridForCanvas(canvas.width, canvas.height);
-
-    const ctx = canvas.getContext("2d");
+    canvas.width = MAP_LOGICAL_W;
+    canvas.height = MAP_LOGICAL_H;
     const w = canvas.width;
     const h = canvas.height;
 
+    buildWalkGridForCanvas(w, h);
+
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    if (mapIs3dView) {
+      ctx.fillStyle = "#090c10";
+      ctx.fillRect(0, 0, w, h);
+      ctx.translate(w * 0.5, h * 0.51);
+      ctx.scale(0.92, 0.82);
+      ctx.translate(-w * 0.5, -h * 0.5);
+    }
+
     if (mapUseSimplified || !mapImgObj) {
-      drawSimpleVectorMapBase(ctx, w, h, md.zones);
+      drawCurvedWikiMapScene(ctx, w, h, mapIs3dView);
     } else {
       ctx.drawImage(mapImgObj, 0, 0, w, h);
     }
 
-    // 1) 최적 경로 그리기
     if (mapRoutePath && mapRoutePath.length >= 2) {
       ctx.save();
-      ctx.strokeStyle = "#36d399";
-      ctx.lineWidth = 4;
+      if (mapIs3dView) {
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.55)";
+        ctx.lineWidth = 10;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        mapRoutePath.forEach((pt, idx) => {
+          const px = pt.nx * w;
+          const py = pt.ny * h + 6;
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 7;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.setLineDash([8, 5]);
+      ctx.setLineDash([14, 9]);
       ctx.beginPath();
       mapRoutePath.forEach((pt, idx) => {
         const px = pt.nx * w;
@@ -2211,29 +2631,28 @@
       ctx.restore();
     }
 
-    // 2) 지명 라벨(텍스트 핀) 그리기
     (md.pins || []).forEach(pin => {
       const px = pin.nx * w;
       const py = pin.ny * h;
       const label = pin.name || "";
       ctx.save();
-      ctx.font = "bold 12.5px 'Malgun Gothic', sans-serif";
+      ctx.font = "bold 22px 'Malgun Gothic', sans-serif";
       const textW = ctx.measureText(label).width;
-      const boxW = textW + 14;
-      const boxH = 22;
-      const bx = Math.max(4, Math.min(w - boxW - 4, px - boxW / 2));
-      const by = Math.max(4, Math.min(h - boxH - 4, py - boxH - 7));
+      const boxW = textW + 24;
+      const boxH = 38;
+      const bx = Math.max(8, Math.min(w - boxW - 8, px - boxW / 2));
+      const by = Math.max(8, Math.min(h - boxH - 8, py - boxH - 12));
 
       ctx.fillStyle = pin.color || "#f2c265";
       ctx.beginPath();
-      ctx.arc(px, py, 4, 0, Math.PI * 2);
+      ctx.arc(px, py, 7, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "rgba(15, 18, 23, 0.88)";
+      ctx.fillStyle = "rgba(12, 15, 20, 0.90)";
       ctx.strokeStyle = pin.color || "#f2c265";
-      ctx.lineWidth = 1.3;
+      ctx.lineWidth = 2.2;
       ctx.beginPath();
-      ctx.roundRect(bx, by, boxW, boxH, 5);
+      ctx.roundRect(bx, by, boxW, boxH, 8);
       ctx.fill();
       ctx.stroke();
 
@@ -2244,56 +2663,87 @@
       ctx.restore();
     });
 
-    // 3) 플레이어 현재 위치 (출발지)
     if (mapPlayerPos) {
       const sx = mapPlayerPos.nx * w;
       const sy = mapPlayerPos.ny * h;
       ctx.save();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
-      ctx.beginPath(); ctx.arc(sx, sy, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+      ctx.beginPath(); ctx.arc(sx, sy, 26, 0, Math.PI * 2); ctx.fill();
+
+      if (mapIs3dView) {
+        ctx.fillStyle = "#0284c7";
+        ctx.beginPath();
+        ctx.moveTo(sx - 12, sy);
+        ctx.lineTo(sx + 12, sy);
+        ctx.lineTo(sx + 6, sy - 28);
+        ctx.lineTo(sx - 6, sy - 28);
+        ctx.closePath();
+        ctx.fill();
+      }
+
       ctx.fillStyle = "#38bdf8";
       ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(sx, sy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(sx, mapIs3dView ? sy - 30 : sy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.font = "bold 12px 'Malgun Gothic', sans-serif";
+      ctx.font = "bold 20px 'Malgun Gothic', sans-serif";
       ctx.fillStyle = "#ffffff";
       ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 5;
       ctx.textAlign = "center";
-      ctx.strokeText("출발(플레이어)", sx, sy - 14);
-      ctx.fillText("출발(플레이어)", sx, sy - 14);
+      const labelY = mapIs3dView ? sy - 50 : sy - 22;
+      ctx.strokeText("출발(플레이어)", sx, labelY);
+      ctx.fillText("출발(플레이어)", sx, labelY);
       ctx.restore();
     }
 
-    // 4) 목적지 핀
     if (mapDestPos) {
       const dx = mapDestPos.nx * w;
       const dy = mapDestPos.ny * h;
       ctx.save();
-      ctx.fillStyle = "rgba(248, 113, 113, 0.25)";
-      ctx.beginPath(); ctx.arc(dx, dy, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(248, 113, 113, 0.28)";
+      ctx.beginPath(); ctx.arc(dx, dy, 26, 0, Math.PI * 2); ctx.fill();
+
+      if (mapIs3dView) {
+        ctx.strokeStyle = "#fca5a5";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(dx, dy);
+        ctx.lineTo(dx, dy - 34);
+        ctx.stroke();
+      }
+
       ctx.fillStyle = "#ef4444";
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2.2;
-      ctx.beginPath(); ctx.arc(dx, dy, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(dx, mapIs3dView ? dy - 34 : dy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-      ctx.font = "bold 12px 'Malgun Gothic', sans-serif";
+      ctx.font = "bold 20px 'Malgun Gothic', sans-serif";
       ctx.fillStyle = "#ffd6d6";
       ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 5;
       ctx.textAlign = "center";
-      ctx.strokeText("목적지", dx, dy - 14);
-      ctx.fillText("목적지", dx, dy - 14);
+      const dLabelY = mapIs3dView ? dy - 54 : dy - 22;
+      ctx.strokeText("목적지", dx, dLabelY);
+      ctx.fillText("목적지", dx, dLabelY);
       ctx.restore();
     }
+
+    ctx.restore();
   }
 
   function getNormalizedCanvasCoords(canvas, clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-    return { nx, ny };
+    let nx = (clientX - rect.left) / rect.width;
+    let ny = (clientY - rect.top) / rect.height;
+    if (mapIs3dView) {
+      nx = 0.5 + (nx - 0.5) / 0.92;
+      ny = 0.5 + (ny - 0.51) / 0.82;
+    }
+    return {
+      nx: Math.max(0, Math.min(1, nx)),
+      ny: Math.max(0, Math.min(1, ny))
+    };
   }
 
   function bindMapCanvasEvents() {
@@ -2358,12 +2808,20 @@
     return new Promise(resolve => {
       const md = ensureMapData();
       document.getElementById("mapBaseSpeedInput").value = md.baseSpeed || 5.0;
-      document.getElementById("mapSpeedBonusInput").value = md.speedBonus || 100;
+      document.getElementById("mapAgilityInput").value = md.agility || 0;
+      document.getElementById("mapStaminaStatInput").value = md.staminaStat !== undefined ? md.staminaStat : 6;
       document.getElementById("mapMetersPerCellInput").value = md.metersPerCell || 5;
       document.getElementById("mapSprintToggleInput").checked = md.useSprint !== false;
       mapUseSimplified = md.simplified !== false;
+      mapIs3dView = Boolean(md.is3d);
+
       const styleBtn = document.getElementById("mapStyleToggleBtn");
-      if (styleBtn) styleBtn.textContent = `🎨 단순화 도형 지도: ${mapUseSimplified ? "ON" : "OFF"}`;
+      if (styleBtn) styleBtn.textContent = `🎨 위키 도형 지도: ${mapUseSimplified ? "ON" : "OFF"}`;
+      const btn3d = document.getElementById("mapView3dToggleBtn");
+      if (btn3d) {
+        btn3d.textContent = `🧊 탑뷰 3D 보기: ${mapIs3dView ? "ON" : "OFF"}`;
+        btn3d.classList.toggle("is-3d", mapIs3dView);
+      }
 
       renderMapPinsList();
       bindMapCanvasEvents();
