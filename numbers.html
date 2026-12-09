@@ -145,8 +145,14 @@
     padding: 12px 14px;
     margin-bottom: 16px;
   }
+  .filter-top-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .filter-search {
-    width: 100%;
+    flex: 1;
+    min-width: 200px;
     background: var(--bg-card);
     border: 1px solid var(--border-box);
     border-radius: var(--radius-sm);
@@ -156,6 +162,18 @@
     outline: none;
   }
   .filter-search:focus { border-color: var(--accent-color); }
+  .sort-select {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .sort-select:focus { border-color: var(--accent-color); }
   .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill-btn {
     background: var(--bg-card);
@@ -205,6 +223,19 @@
   .ingame-card::after { top: 5px; right: 6px; }
 
   .card-title { font-size: 18.5px; font-weight: 800; color: var(--card-title); letter-spacing: -0.3px; margin-bottom: 2px; line-height: 1.35; }
+  .new-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff5252, #ff1744);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 6px rgba(255, 23, 68, 0.45);
+  }
   .card-slot { font-size: 13px; color: var(--card-muted); margin-bottom: 8px; line-height: 1.4; }
   .card-item-level { font-size: 13.5px; font-weight: 700; color: var(--card-stat); margin-bottom: 4px; line-height: 1.4; }
   .card-meta-line { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(181, 148, 91, 0.25); line-height: 1.4; }
@@ -271,6 +302,8 @@
   .modal-subbox-title { font-size: 13px; font-weight: bold; color: var(--accent-color); margin-bottom: 8px; }
   .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-title); margin-bottom: 8px; }
   .checkbox-row input[type="checkbox"] { width: auto; }
+  .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
+  .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
   .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
   body.light-mode .btn-primary { color: #fff; }
@@ -418,7 +451,17 @@
     </h2>
 
     <div class="filter-toolbar">
-      <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 24, 187), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+      <div class="filter-top-row">
+        <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 24, 187), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+        <select id="numberSortSelect" class="sort-select" onchange="renderNumbers()">
+          <option value="no-asc">넘버스 번호 낮은순 (1 → 9999)</option>
+          <option value="no-desc">넘버스 번호 높은순 (9999 → 1)</option>
+          <option value="tier-desc">등급 높은순 (시크릿·싱글 → 쿼드)</option>
+          <option value="tier-asc">등급 낮은순 (쿼드 → 싱글·시크릿)</option>
+          <option value="newest">최신 추가순 (NEW 우선)</option>
+          <option value="name-asc">이름순 (가나다)</option>
+        </select>
+      </div>
       <div class="filter-pills" id="slotFilterPills">
         <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
         <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
@@ -1042,6 +1085,7 @@
       numbersData[idx] = Object.assign({}, prevItem, payload);
       defaultSummary = `'${name}' 항목 수정`;
     } else {
+      payload.createdAt = Date.now();
       numbersData.push(payload);
       defaultSummary = `'${name}' 항목 추가`;
     }
@@ -1134,14 +1178,52 @@
       return matchSlot && matchQuery;
     });
 
+    const getNumbersTierRank = (tierStr) => {
+      const t = String(tierStr || "");
+      if (t.includes("시크릿")) return 6;
+      if (t.includes("싱글")) return 5;
+      if (t.includes("더블")) return 4;
+      if (t.includes("트리플")) return 3;
+      if (t.includes("쿼드")) return 2;
+      return 1;
+    };
+
+    const sortMode = (document.getElementById('numberSortSelect') || {}).value || 'no-asc';
     filtered.sort((a, b) => {
       const numA = parseInt(a.item.no, 10);
       const numB = parseInt(b.item.no, 10);
+
+      if (sortMode === 'no-desc') {
+        if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, 'ko');
+        if (isNaN(numA)) return 1;
+        if (isNaN(numB)) return -1;
+        return numB - numA;
+      }
+      if (sortMode === 'tier-desc') {
+        const diff = getNumbersTierRank(b.item.tier) - getNumbersTierRank(a.item.tier);
+        if (diff !== 0) return diff;
+      }
+      if (sortMode === 'tier-asc') {
+        const diff = getNumbersTierRank(a.item.tier) - getNumbersTierRank(b.item.tier);
+        if (diff !== 0) return diff;
+      }
+      if (sortMode === 'newest') {
+        const timeDiff = (b.item.createdAt || 0) - (a.item.createdAt || 0);
+        if (timeDiff !== 0) return timeDiff;
+        return b.idx - a.idx;
+      }
+      if (sortMode === 'name-asc') {
+        return a.item.name.localeCompare(b.item.name, 'ko');
+      }
+
       if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, 'ko');
       if (isNaN(numA)) return -1;
       if (isNaN(numB)) return 1;
       return numA - numB;
     });
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
 
     countEl.textContent = `검색 결과: 총 ${filtered.length}개의 넘버스 아이템`;
     grid.innerHTML = "";
@@ -1150,7 +1232,9 @@
       const card = document.createElement('div');
       card.className = 'ingame-card';
 
-      const titleDisplay = item.no ? `No. ${item.no} ${item.name}` : item.name;
+      const isNew = item.createdAt && (nowMs - Number(item.createdAt) <= DAY_MS);
+      const newBadgeHtml = isNew ? `<span class="new-badge">NEW</span>` : '';
+      const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
       const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
       const slotDisplay = item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot;
       const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : '';
