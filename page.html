@@ -4802,7 +4802,6 @@
         ${effectsHtml}
         ${subnoteHtml}
         ${conditionHtml}
-        ${attrHtml}
         <div class="card-source">
           <div><span class="card-source-label">비고:</span>${item.source || "정보 없음"}</div>
           ${linkHtml}
@@ -4818,7 +4817,6 @@
           <div class="card-title">${item.name}${newBadgeHtml}</div>
           ${view.sub ? `<div class="essence-sub">${view.sub}</div>` : ""}
           ${view.body}
-          ${attrHtml}
           <div class="card-source">
             ${item.source ? `<div><span class="card-source-label">비고:</span>${item.source}</div>` : ""}
             ${linkHtml}
@@ -4851,27 +4849,42 @@
     });
   }
 
-  /* 분류 이름이 색깔이면 그 색 동그라미를 붙임 (예: 빨강, 파랑색, 무지개) */
-  const COLOR_DOT_MAP = [
-    [/^빨강|^빨간|^적색/, "#ff5252"], [/^파랑|^파란|^청색/, "#4aa8ff"], [/^군청/, "#6b7cff"],
-    [/^하양|^흰|^하얀|^백색/, "#ffffff"], [/^노랑|^노란|^황색/, "#ffd93d"], [/^초록|^녹색/, "#4cd964"],
-    [/^보라/, "#b06bff"], [/^주황/, "#ff9f43"], [/^검정|^검은|^흑색/, "#b8322a"], [/^회색/, "#95a5a6"]
-  ];
+  /* 분류 이름이 '정확히' 색깔 이름일 때만 색을 입힘 (예: 빨강, 파란색, 무지개, 흑색 정수)
+     '백색신전'처럼 색 이름으로 시작하는 다른 이름에는 색을 넣지 않음 */
+  const COLOR_NAME_MAP = {
+    "#ff5252": ["빨강", "빨간색", "적색"],
+    "#4aa8ff": ["파랑", "파란색", "청색"],
+    "#6b7cff": ["군청", "군청색"],
+    "#ffffff": ["하양", "하얀색", "흰색", "백색"],
+    "#ffd93d": ["노랑", "노란색", "황색"],
+    "#4cd964": ["초록", "초록색", "녹색"],
+    "#b06bff": ["보라", "보라색"],
+    "#ff9f43": ["주황", "주황색"],
+    "#b8322a": ["검정", "검은색", "검정색", "흑색"],
+    "#95a5a6": ["회색"],
+    "rainbow": ["무지개", "무지개색"]
+  };
+  function colorOfName(name) {
+    const key = String(name || "").trim().replace(/\s*정수$/, "");
+    for (const [color, names] of Object.entries(COLOR_NAME_MAP)) {
+      if (names.includes(key)) return color;
+    }
+    return null;
+  }
   function colorDotHtml(name) {
-    const v = String(name || "").trim();
-    if (/^무지개/.test(v)) return `<span class="color-dot rainbow"></span>`;
-    const hit = COLOR_DOT_MAP.find(([re]) => re.test(v));
-    return hit ? `<span class="color-dot" style="background:${hit[1]}"></span>` : "";
+    const c = colorOfName(name);
+    if (!c) return "";
+    return c === "rainbow" ? `<span class="color-dot rainbow"></span>` : `<span class="color-dot" style="background:${c}"></span>`;
   }
   // 색깔 분류면 동그라미 + 같은 색 글자, 아니면 그냥 글자
   function valueLabelHtml(v) {
     const name = String(v || "").trim();
     const esc = escapeHtmlText(name);
-    if (/^무지개/.test(name)) return `${colorDotHtml(name)}<span class="color-name rainbow">${esc}</span>`;
-    const hit = COLOR_DOT_MAP.find(([re]) => re.test(name));
-    if (!hit) return esc;
-    const whiteCls = hit[1] === "#ffffff" ? " is-white" : "";
-    return `${colorDotHtml(name)}<span class="color-name${whiteCls}" style="color:${hit[1]}">${esc}</span>`;
+    const c = colorOfName(name);
+    if (!c) return esc;
+    if (c === "rainbow") return `${colorDotHtml(name)}<span class="color-name rainbow">${esc}</span>`;
+    const whiteCls = c === "#ffffff" ? " is-white" : "";
+    return `${colorDotHtml(name)}<span class="color-name${whiteCls}" style="color:${c}">${esc}</span>`;
   }
 
   const getItemGroupValue = (item, g) => String((item.attrs && item.attrs[g.id]) || "").trim();
