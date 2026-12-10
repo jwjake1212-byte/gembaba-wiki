@@ -4860,7 +4860,7 @@
   const COLOR_NAME_MAP = {
     "#ff5252": ["빨강", "빨간색", "적색"],
     "#4aa8ff": ["파랑", "파란색", "청색"],
-    "#6b7cff": ["군청", "군청색"],
+    "#4f5fe0": ["군청", "군청색"],
     "#ffffff": ["하양", "하얀색", "흰색", "백색"],
     "#ffd93d": ["노랑", "노란색", "황색"],
     "#4cd964": ["초록", "초록색", "녹색"],
@@ -5288,7 +5288,7 @@
   // 분류 이름에 '정수'가 있거나, 문서 제목에 '정수'가 있으면 정수 항목으로 취급
   const hasEssenceWord = str => String(str || "").includes("정수");
   const isEssenceCategory = () => Boolean(docState && hasEssenceWord(docState.title)); // 문서 제목에 '정수'가 있으면 정수 도감
-  const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#6b7cff", "백색": "#ffffff", "흑색": "#b8322a", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
+  const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#4f5fe0", "백색": "#ffffff", "흑색": "#b8322a", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
   // 예전에 '하양'으로 저장한 정수는 '백색'으로 취급
   const normalizeEssenceColor = c => (c === "하양" ? "백색" : (c || ""));
 
