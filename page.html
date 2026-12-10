@@ -219,6 +219,9 @@
 
   /* ==================== 메인 카테고리 · 분류 (직접 만들기) ==================== */
   .pill-btn.none-pill { font-style: italic; opacity: 0.85; }
+  /* 색깔 분류 앞 동그라미 (빨강·파랑·무지개 등) */
+  .color-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
+  .color-dot.rainbow { background: conic-gradient(#ff5b5b, #ffb13d, #ffe44d, #4ddc6c, #4db8ff, #6c7bff, #c06bff, #ff5b5b); }
   .filter-group-row { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-box); }
   .filter-group-row:last-child { border-bottom: none; padding-bottom: 0; }
   .filter-group-label { flex-shrink: 0; width: 64px; padding-top: 5px; font-size: 12.5px; font-weight: 800; color: var(--text-title); }
@@ -4830,6 +4833,20 @@
     });
   }
 
+  /* 분류 이름이 색깔이면 그 색 동그라미를 붙임 (예: 빨강, 파랑색, 무지개) */
+  const COLOR_DOT_MAP = [
+    [/^빨강|^빨간|^적색/, "#ff5252"], [/^파랑|^파란|^청색/, "#4aa8ff"], [/^군청/, "#6b7cff"],
+    [/^하양|^흰|^하얀|^백색/, "#ffffff"], [/^노랑|^노란|^황색/, "#ffd93d"], [/^초록|^녹색/, "#4cd964"],
+    [/^보라/, "#b06bff"], [/^주황/, "#ff9f43"], [/^검정|^검은|^흑색/, "#2d3436"], [/^회색/, "#95a5a6"]
+  ];
+  function colorDotHtml(name) {
+    const v = String(name || "").trim();
+    if (/^무지개/.test(v)) return `<span class="color-dot rainbow"></span>`;
+    const hit = COLOR_DOT_MAP.find(([re]) => re.test(v));
+    return hit ? `<span class="color-dot" style="background:${hit[1]}"></span>` : "";
+  }
+  const valueLabelHtml = v => colorDotHtml(v) + escapeHtmlText(v);
+
   const getItemGroupValue = (item, g) => String((item.attrs && item.attrs[g.id]) || "").trim();
   const findGroup = gid => (docState.filterGroups || []).find(g => g.id === gid);
 
@@ -4853,7 +4870,7 @@
       let sel = activeFilters[g.id];
       if (sel && !vals.includes(sel)) { delete activeFilters[g.id]; sel = undefined; }
       const pill = (val, label, active) =>
-        `<button type="button" class="pill-btn${active ? " active" : ""}${val === NONE_TOKEN ? " none-pill" : ""}" data-gid="${escapeHtmlText(g.id)}" data-val="${escapeHtmlText(val)}">${escapeHtmlText(label)}</button>`;
+        `<button type="button" class="pill-btn${active ? " active" : ""}${val === NONE_TOKEN ? " none-pill" : ""}" data-gid="${escapeHtmlText(g.id)}" data-val="${escapeHtmlText(val)}">${val ? valueLabelHtml(label) : escapeHtmlText(label)}</button>`;
       return `
         <div class="filter-group-row">
           <div class="filter-group-label">${escapeHtmlText(g.label)}</div>
@@ -4885,7 +4902,7 @@
       const saved = String((attrs || {})[g.id] || "").trim();
       const cur = g.values.includes(saved) ? saved : "";
       const pills = g.values.map(v =>
-        `<button type="button" class="pill-btn${cur === v ? " active" : ""}" data-val="${escapeHtmlText(v)}">${escapeHtmlText(v)}</button>`
+        `<button type="button" class="pill-btn${cur === v ? " active" : ""}" data-val="${escapeHtmlText(v)}">${valueLabelHtml(v)}</button>`
       ).join("") || `<span class="filter-summary">'⚙ 카테고리 편집'에서 이 카테고리의 분류를 먼저 추가하세요.</span>`;
       return `
         <div class="form-row attr-row" style="margin-bottom:10px;">
