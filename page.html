@@ -980,6 +980,15 @@
     background: rgba(24, 27, 36, 0.97); border: 2px solid #c9a45c; color: #f1efe8;
   }
   .essence-card .card-title { color: #ffe08a; margin-bottom: 2px; }
+  .essence-card { padding-bottom: 20px; }
+  .essence-gem { position: absolute; bottom: 5px; font-size: 9px; line-height: 1; color: var(--card-gem); }
+  .essence-gem.l { left: 6px; } .essence-gem.r { right: 6px; }
+  .essence-bottom { margin-top: auto; padding-top: 10px; }
+  .essence-foot { font-size: 14px; color: #a9adb8; line-height: 1.55; }
+  .essence-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .essence-tag { font-size: 11.5px; color: #d8c08a; border: 1px solid rgba(201, 164, 92, 0.45); background: rgba(201, 164, 92, 0.08); border-radius: 10px; padding: 1px 8px; }
+  .essence-card .card-source { margin-top: 10px; }
+  .essence-card .card-source.no-info { border-top: none; padding-top: 0; margin-top: 0; }
   .essence-rank-line { font-size: 14px; font-weight: 700; color: #a9adb8; margin-bottom: 10px; }
   .essence-sub { font-size: 13px; color: #a9adb8; margin-bottom: 10px; }
   .essence-color { font-weight: 800; font-size: 14.5px; margin-bottom: 4px; }
@@ -1619,6 +1628,10 @@
           <option>노랑</option><option>초록</option><option>무지개색</option>
         </select>
       </div>
+      <div class="form-row">
+        <label>카드 맨 아래 문구 (선택)</label>
+        <input type="text" class="ess-foot" placeholder="예: 우클릭 지우기 · 5,000,000 스톤 (돌려받지 못한다)">
+      </div>
       <div class="ess-skills"></div>
       <div class="essence-add-btns">
         <button type="button" class="tool-btn" onclick="addEssenceSkill('essNewFields', 'P')">+ 패시브 (P)</button>
@@ -1771,6 +1784,10 @@
           <option>빨강</option><option>파랑</option><option>군청색</option><option>백색</option><option>흑색</option>
           <option>노랑</option><option>초록</option><option>무지개색</option>
         </select>
+      </div>
+      <div class="form-row">
+        <label>카드 맨 아래 문구 (선택)</label>
+        <input type="text" class="ess-foot" placeholder="예: 우클릭 지우기 · 5,000,000 스톤 (돌려받지 못한다)">
       </div>
       <div class="ess-skills"></div>
       <div class="essence-add-btns">
@@ -4682,7 +4699,7 @@
         item.lore || "", activeText, (item.effects || []).join(" "),
         item.subnote || "", item.condition || "", item.source || "", item.linkUrl || "",
         Object.values(item.attrs || {}).join(" "),
-        item.essence ? `${essenceColorOf(item)} ${effectiveTier(item)} ${(item.essence.skills || []).map(k => `${k.name} ${k.desc}`).join(" ")}` : ""
+        item.essence ? `${essenceColorOf(item)} ${effectiveTier(item)} ${item.essence.foot || ""} ${(item.essence.skills || []).map(k => `${k.name} ${k.desc}`).join(" ")}` : ""
       ].join(" ").toLowerCase();
       return matchCat && (!query || searchable.includes(query));
     });
@@ -4827,12 +4844,18 @@
       `;
       if (item.essence && isEssenceCategory(displayCat)) {
         const view = essenceCardHtml(item);
+        const skipIds = [findColorGroup(), findGradeGroup()].filter(Boolean).map(g => g.id);
+        const essenceTags = attrGroups.filter(g => !skipIds.includes(g.id)).map(g => getItemGroupValue(item, g));
         card.classList.add("essence-card");
         card.innerHTML = `
           <div class="card-title">${item.name}${newBadgeHtml}</div>
           ${view.rank ? `<div class="essence-rank-line">${escapeHtmlText(view.rank)}</div>` : ""}
           ${view.body}
-          <div class="card-source">
+          <div class="essence-bottom">
+            ${item.essence.foot ? `<div class="essence-foot">${escapeHtmlText(item.essence.foot)}</div>` : ""}
+            ${essenceTags.length ? `<div class="essence-tags">${essenceTags.map(t => `<span class="essence-tag">${escapeHtmlText(t)}</span>`).join("")}</div>` : ""}
+          </div>
+          <div class="card-source${item.source || linkHtml ? "" : " no-info"}">
             ${item.source ? `<div><span class="card-source-label">비고:</span>${item.source}</div>` : ""}
             ${linkHtml}
             <div class="card-actions edit-only">
@@ -4840,6 +4863,7 @@
             ${moveBtnsHtml(idx)}
             </div>
           </div>
+          <span class="essence-gem l">◆</span><span class="essence-gem r">◆</span>
         `;
       }
       grid.appendChild(card);
@@ -5392,6 +5416,7 @@
     const colorVal = normalizeEssenceColor(data.color);
     if (colorVal && ![...colorSel.options].some(o => o.value === colorVal)) colorSel.add(new Option(colorVal, colorVal));
     colorSel.value = colorVal;
+    box.querySelector(".ess-foot").value = data.foot || "";
     box.querySelector(".ess-skills").innerHTML = "";
     let skills = data.skills;
     if (!essence) {
@@ -5408,7 +5433,7 @@
     const skills = [...box.querySelectorAll(".essence-skill-row")]
       .map(row => ({ type: row.dataset.type, name: val(row, "name"), desc: val(row, "desc"), cool: val(row, "cool"), cost: val(row, "cost") }))
       .filter(sk => sk.name || sk.desc || sk.cool || sk.cost);
-    return { color: box.querySelector(".ess-color").value, skills };
+    return { color: box.querySelector(".ess-color").value, foot: box.querySelector(".ess-foot").value.trim(), skills };
   }
 
   function setFieldText(inputId, label, placeholder) {
