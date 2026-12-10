@@ -1244,7 +1244,8 @@
         <div class="filter-top-row">
           <input type="text" id="cardSearchInput" class="filter-search" placeholder="번호, 이름, 분류, 스탯, 효과, 비고·링크 검색..." oninput="renderCards()">
           <select id="cardSortSelect" class="sort-select" onchange="renderCards()">
-            <option value="default">등록순 (기본)</option>
+            <option value="floor" selected>층순 (기본)</option>
+            <option value="default">등록순</option>
             <option value="tier-asc">등급 낮은순 (일반 → 상위)</option>
             <option value="tier-desc">등급 높은순 (상위 → 일반)</option>
             <option value="no-asc">번호 낮은순 (1 → 999)</option>
@@ -4701,8 +4702,19 @@
       return 25;
     };
 
-    const sortMode = (document.getElementById("cardSortSelect") || {}).value || "default";
+    const sortMode = (document.getElementById("cardSortSelect") || {}).value || "floor";
+    // 층순: 이름에 '층'이 들어간 카테고리를 찾아, 카테고리 편집에서 정한 분류 순서(1층 → 2층 → …)대로 정렬
+    const floorGroup = (docState.filterGroups || []).find(g => String(g.label).includes("층"));
+    const floorRank = item => {
+      if (!floorGroup) return 0;
+      const i = floorGroup.values.indexOf(getItemGroupValue(item, floorGroup));
+      return i < 0 ? Number.MAX_SAFE_INTEGER : i; // 층이 없는 항목은 맨 뒤
+    };
     filtered.sort((a, b) => {
+      if (sortMode === "floor") {
+        const diff = floorRank(a.item) - floorRank(b.item);
+        return diff !== 0 ? diff : a.idx - b.idx; // 같은 층이면 등록순
+      }
       const numA = parseInt(a.item.no, 10);
       const numB = parseInt(b.item.no, 10);
 
