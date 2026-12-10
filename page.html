@@ -900,6 +900,35 @@
     .floating-nav button { width: 40px; height: 40px; border-bottom: none; }
     body.map-fullscreen-open .floating-nav { display: none; }
   }
+
+  /* ==================== 정수 항목 ==================== */
+  .essence-fields { display: none; }
+  .essence-mode .essence-fields { display: block; }
+  .essence-mode .essence-hide { display: none; }
+  .essence-skill-row { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px; background: var(--bg-card); }
+  .essence-skill-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .essence-skill-head strong { color: var(--accent-color); flex-shrink: 0; }
+  .essence-skill-head input { flex: 1; min-width: 0; }
+  .essence-skill-row input, .essence-skill-row textarea { width: 100%; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 14px; }
+  .essence-skill-row textarea { min-height: 60px; resize: vertical; }
+  .essence-skill-cost { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .essence-add-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 850px) { .essence-skill-row input, .essence-skill-row textarea { font-size: 16px; } }
+
+  .ingame-card.essence-card {
+    background: rgba(24, 27, 36, 0.97); border: 2px solid #c9a45c; color: #f1efe8;
+  }
+  .essence-card .card-title { color: #ffe08a; padding-bottom: 8px; border-bottom: 1px solid rgba(201, 164, 92, 0.5); margin-bottom: 8px; }
+  .essence-sub { font-size: 13px; color: #a9adb8; margin-bottom: 10px; }
+  .essence-color { font-weight: 800; font-size: 14.5px; margin-bottom: 4px; }
+  .essence-color.rainbow span { background: linear-gradient(90deg, #ff5b5b, #ffb13d, #ffe44d, #4ddc6c, #4db8ff, #6c7bff, #c06bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .essence-card .card-stats li { color: #6fd8ff; font-size: 14.5px; }
+  .essence-skill { font-size: 14px; line-height: 1.6; margin-bottom: 6px; white-space: pre-line; }
+  .essence-skill b { color: #ffd36b; margin-right: 6px; }
+  .essence-skill small { color: #a9adb8; font-size: 12.5px; margin-left: 4px; }
+  .essence-card .card-lore, .essence-card .card-effects li { color: #e4e1d8; }
+  .essence-card .card-source { color: #a9adb8; }
+  .essence-card .card-source-label, .essence-card .card-mini-btn { color: #ffd36b; }
 </style>
 </head>
 <body>
@@ -1412,7 +1441,7 @@
         </div>
         <div class="form-row" style="margin-bottom:0;">
           <label>도감 카테고리 (쉼표로 구분)</label>
-          <input type="text" id="newPageCategoriesInput" value="정수, 등장인물, 종족, 지역, 장비, 기타" placeholder="예: 정수, 몬스터, 아이템">
+          <input type="text" id="newPageCategoriesInput" oninput="syncNewDocEssenceMode()" value="정수, 등장인물, 종족, 지역, 장비, 기타" placeholder="예: 정수, 몬스터, 아이템">
         </div>
       </div>
     </div>
@@ -1436,7 +1465,7 @@
     <div class="modal-subbox" id="newDocFirstItemBox">
       <div class="modal-subbox-title">첫 도감 항목 바로 추가 (선택)</div>
       <div class="form-grid-3">
-        <div class="form-row">
+        <div class="form-row essence-hide">
           <label>번호/코드</label>
           <input type="text" id="newFirstItemNoInput" placeholder="예: 01">
         </div>
@@ -1452,7 +1481,7 @@
       <div class="form-grid-2">
         <div class="form-row">
           <label>분류 이름 (위 카테고리에 자동 포함)</label>
-          <input type="text" id="newFirstItemCategoryInput" placeholder="예: 정수">
+          <input type="text" id="newFirstItemCategoryInput" placeholder="예: 정수" oninput="syncNewDocEssenceMode()">
         </div>
         <div class="form-row">
           <label>비고 / 출처</label>
@@ -1463,6 +1492,29 @@
         <label>스탯 (줄바꿈으로 여러 줄 입력)</label>
         <textarea id="newFirstItemStatsInput" style="min-height:55px;" placeholder="예: 마력 회복 +5"></textarea>
       </div>
+      <div class="essence-fields modal-subbox" id="essNewFields">
+      <div class="modal-subbox-title">🧪 정수 정보</div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>색깔</label>
+          <select class="ess-color">
+            <option value="">선택 안 함</option>
+            <option>빨강</option><option>파랑</option><option>군청색</option><option>하양</option>
+            <option>노랑</option><option>초록</option><option>무지개색</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>부제 (선택)</label>
+          <input type="text" class="ess-sub" placeholder="예: 오크 히어로의 정수">
+        </div>
+      </div>
+      <div class="ess-skills"></div>
+      <div class="essence-add-btns">
+        <button type="button" class="tool-btn" onclick="addEssenceSkill('essNewFields', 'P')">+ 패시브 (P)</button>
+        <button type="button" class="tool-btn" onclick="addEssenceSkill('essNewFields', 'A')">+ 액티브 (A)</button>
+      </div>
+    </div>
+
       <div class="form-row">
         <label>설명</label>
         <textarea id="newFirstItemLoreInput" style="min-height:55px;" placeholder="항목 설명을 입력하세요."></textarea>
@@ -1532,7 +1584,7 @@
     </div>
     <input type="hidden" id="editItemIndex">
     <div class="form-grid-2">
-      <div class="form-row">
+      <div class="form-row essence-hide">
         <label>번호/코드 (선택)</label>
         <input type="text" id="itemNoInput" placeholder="예: 01, 24">
       </div>
@@ -1542,7 +1594,7 @@
       </div>
       <div class="form-row">
         <label>분류</label>
-        <select id="itemCategoryInput"></select>
+        <select id="itemCategoryInput" onchange="syncItemEssenceMode()"></select>
       </div>
       <div class="form-row">
         <label>등급/태그</label>
@@ -1550,12 +1602,12 @@
       </div>
     </div>
 
-    <div class="form-row">
+    <div class="form-row essence-hide">
       <label>부가 슬롯 / 레벨 (선택)</label>
       <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
     </div>
 
-    <div class="modal-subbox">
+    <div class="modal-subbox essence-hide">
       <div class="modal-subbox-title">휘두르기 속도 · 밀쳐내기 · 착용 제한 · 파괴불가</div>
       <div class="checkbox-row">
         <input type="checkbox" id="itemIndestructibleInput">
@@ -1586,9 +1638,32 @@
         <label>핵심 수치/스탯 (줄바꿈으로 여러 줄 입력)</label>
         <textarea id="itemStatsInput" style="min-height:60px;" placeholder="예: 무기 공격력 118"></textarea>
       </div>
-      <div class="form-row">
+      <div class="form-row essence-hide">
         <label>추가 스탯 (줄바꿈으로 여러 줄 입력)</label>
         <textarea id="itemExtraStatsInput" style="min-height:60px;" placeholder="예: 근력 +25&#10;민첩성 +30"></textarea>
+      </div>
+    </div>
+
+    <div class="essence-fields modal-subbox" id="essItemFields">
+      <div class="modal-subbox-title">🧪 정수 정보</div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>색깔</label>
+          <select class="ess-color">
+            <option value="">선택 안 함</option>
+            <option>빨강</option><option>파랑</option><option>군청색</option><option>하양</option>
+            <option>노랑</option><option>초록</option><option>무지개색</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>부제 (선택)</label>
+          <input type="text" class="ess-sub" placeholder="예: 오크 히어로의 정수">
+        </div>
+      </div>
+      <div class="ess-skills"></div>
+      <div class="essence-add-btns">
+        <button type="button" class="tool-btn" onclick="addEssenceSkill('essItemFields', 'P')">+ 패시브 (P)</button>
+        <button type="button" class="tool-btn" onclick="addEssenceSkill('essItemFields', 'A')">+ 액티브 (A)</button>
       </div>
     </div>
 
@@ -1605,7 +1680,7 @@
       <textarea id="itemEffectsInput" style="min-height:65px;" placeholder="· 효과 설명을 입력하세요."></textarea>
     </div>
 
-    <div class="modal-subbox">
+    <div class="modal-subbox essence-hide">
       <div class="modal-subbox-title">액티브 스킬 · 부가 설명 · 발동 조건</div>
       <div class="form-grid-3">
         <div class="form-row">
@@ -2281,6 +2356,8 @@
     document.getElementById("newPageMapEngInput").value = "0";
     document.getElementById("newPageMapAgiInput").value = "0";
     toggleCatalogCreateFields();
+    fillEssenceFields("essNewFields");
+    syncNewDocEssenceMode();
     openModal("createDocModal");
   }
 
@@ -2334,6 +2411,15 @@
       categories.push(firstItemCatInput);
     }
 
+    const essenceFirst = docType === "catalog" && isNewDocEssence();
+    if (essenceFirst && !firstItemName) {
+      const e = readEssenceFields("essNewFields");
+      if (e.color || e.sub || e.skills.length || document.getElementById("newFirstItemStatsInput").value.trim()) {
+        alert("정수 이름을 입력해주세요!");
+        return;
+      }
+    }
+
     const initialItems = [];
     if (docType === "catalog" && firstItemName) {
       initialItems.push({
@@ -2347,6 +2433,12 @@
         source: (document.getElementById("newFirstItemSourceInput").value || "").trim(),
         createdAt: Date.now()
       });
+      if (essenceFirst) {
+        const first = initialItems[0];
+        first.no = "";
+        first.tier = (document.getElementById("newFirstItemTierInput").value || "").trim();
+        first.essence = readEssenceFields("essNewFields");
+      }
     }
 
     let mapData = null;
@@ -4357,14 +4449,15 @@
         item.tier || "", item.indestructibleLine || "", item.warning || "", item.req || "",
         item.weaponTags || "", (item.stats || []).join(" "), (item.extraStats || []).join(" "),
         item.lore || "", activeText, (item.effects || []).join(" "),
-        item.subnote || "", item.condition || "", item.source || "", item.linkUrl || ""
+        item.subnote || "", item.condition || "", item.source || "", item.linkUrl || "",
+        item.essence ? `${item.essence.color} ${item.essence.sub} ${(item.essence.skills || []).map(k => `${k.name} ${k.desc}`).join(" ")}` : ""
       ].join(" ").toLowerCase();
       return matchCat && (!query || searchable.includes(query));
     });
 
     const getCatalogTierRank = (tierStr) => {
       const t = String(tierStr || "");
-      const gradeMatch = t.match(/(\d+)\s*등급/);
+      const gradeMatch = t.match(/(\d+)\s*등급/) || t.match(/^\s*(?:Rank\s*)?(\d+)\s*$/i);
       if (gradeMatch) return parseInt(gradeMatch[1], 10);
       if (t.includes("신화") || t.includes("초월") || t.includes("시크릿")) return 70;
       if (t.includes("전설") || t.includes("유일") || t.includes("싱글")) return 60;
@@ -4467,6 +4560,22 @@
           </div>
         </div>
       `;
+      if (item.essence && isEssenceCategory(displayCat)) {
+        const view = essenceCardHtml(item);
+        card.classList.add("essence-card");
+        card.innerHTML = `
+          <div class="card-title">${item.name}${newBadgeHtml}</div>
+          ${view.sub ? `<div class="essence-sub">${view.sub}</div>` : ""}
+          ${view.body}
+          <div class="card-source">
+            ${item.source ? `<div><span class="card-source-label">비고:</span>${item.source}</div>` : ""}
+            ${linkHtml}
+            <div class="card-actions edit-only">
+              <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
+            </div>
+          </div>
+        `;
+      }
       grid.appendChild(card);
     });
   }
@@ -4663,6 +4772,118 @@
     await persistCurrentDoc(editor, `'${target.heading}' 문단 삭제`);
   }
 
+  /* ==================== 정수 항목 ==================== */
+  const isEssenceCategory = cat => String(cat || "").includes("정수");
+  const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#6b7cff", "하양": "#ffffff", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
+
+  function addEssenceSkill(boxId, type, data = {}) {
+    const row = document.createElement("div");
+    row.className = "essence-skill-row";
+    row.dataset.type = type;
+    row.innerHTML = `
+      <div class="essence-skill-head">
+        <strong>(${type})</strong>
+        <input type="text" class="sk-name" placeholder="${type === "P" ? "패시브 이름 (예: 영웅의 길)" : "액티브 이름 (예: 열광의 함성)"}">
+        <button type="button" class="tool-btn" onclick="this.closest('.essence-skill-row').remove()" title="삭제">✕</button>
+      </div>
+      <textarea class="sk-desc" placeholder="효과 설명"></textarea>
+      ${type === "A" ? `<div class="essence-skill-cost"><input type="text" class="sk-cool" placeholder="쿨타임 (예: 45초)"><input type="text" class="sk-cost" placeholder="영혼력 (예: 28)"></div>` : ""}
+    `;
+    ["name", "desc", "cool", "cost"].forEach(k => {
+      const el = row.querySelector(".sk-" + k);
+      if (el) el.value = data[k] || "";
+    });
+    document.querySelector(`#${boxId} .ess-skills`).appendChild(row);
+  }
+
+  function fillEssenceFields(boxId, essence, legacyActive) {
+    const box = document.getElementById(boxId);
+    const data = essence || {};
+    box.querySelector(".ess-color").value = data.color || "";
+    box.querySelector(".ess-sub").value = data.sub || "";
+    box.querySelector(".ess-skills").innerHTML = "";
+    let skills = data.skills;
+    if (!essence) {
+      skills = [{ type: "P" }, { type: "A" }];
+      // 예전 방식으로 입력한 액티브는 그대로 옮겨옴
+      if (legacyActive) skills[1] = { type: "A", name: String(legacyActive.name || "").replace(/^\(A\)\s*/, ""), desc: legacyActive.desc, cool: legacyActive.cool };
+    }
+    (skills || []).forEach(sk => addEssenceSkill(boxId, sk.type, sk));
+  }
+
+  function readEssenceFields(boxId) {
+    const box = document.getElementById(boxId);
+    const val = (row, k) => { const el = row.querySelector(".sk-" + k); return el ? el.value.trim() : ""; };
+    const skills = [...box.querySelectorAll(".essence-skill-row")]
+      .map(row => ({ type: row.dataset.type, name: val(row, "name"), desc: val(row, "desc"), cool: val(row, "cool"), cost: val(row, "cost") }))
+      .filter(sk => sk.name || sk.desc || sk.cool || sk.cost);
+    return { color: box.querySelector(".ess-color").value, sub: box.querySelector(".ess-sub").value.trim(), skills };
+  }
+
+  function setFieldText(inputId, label, placeholder) {
+    const el = document.getElementById(inputId);
+    const lb = el.closest(".form-row").querySelector("label");
+    if (!el.dataset.origLabel) {
+      el.dataset.origLabel = lb.textContent;
+      el.dataset.origPh = el.placeholder;
+    }
+    lb.textContent = label || el.dataset.origLabel;
+    el.placeholder = placeholder || el.dataset.origPh;
+  }
+
+  function applyEssenceMode(container, on, ids) {
+    container.classList.toggle("essence-mode", on);
+    setFieldText(ids.name, on ? "정수 이름 *" : "", on ? "예: 오크 히어로의 정수가 담긴 시험관" : "");
+    setFieldText(ids.tier, on ? "등급" : "", on ? "예: 5" : "");
+    setFieldText(ids.stats, on ? "스탯 (한 줄에 하나씩)" : "", on ? "예: 근력 +70\n물리내성 +20" : "");
+    const tier = document.getElementById(ids.tier);
+    if (on && tier.value === "일반") tier.value = "";
+  }
+
+  function syncItemEssenceMode() {
+    applyEssenceMode(
+      document.querySelector("#itemModal .wiki-modal"),
+      isEssenceCategory(document.getElementById("itemCategoryInput").value),
+      { name: "itemNameInput", tier: "itemTierInput", stats: "itemStatsInput" }
+    );
+  }
+
+  function isNewDocEssence() {
+    const cat = document.getElementById("newFirstItemCategoryInput").value.trim()
+      || parseCategoriesInput(document.getElementById("newPageCategoriesInput").value)[0];
+    return isEssenceCategory(cat);
+  }
+
+  function syncNewDocEssenceMode() {
+    applyEssenceMode(
+      document.getElementById("newDocFirstItemBox"),
+      isNewDocEssence(),
+      { name: "newFirstItemNameInput", tier: "newFirstItemTierInput", stats: "newFirstItemStatsInput" }
+    );
+  }
+
+  function essenceCardHtml(item) {
+    const e = item.essence;
+    const esc = escapeHtmlText;
+    const tier = String(item.tier || "").trim();
+    const rank = /^\d+$/.test(tier) ? `Rank ${tier}` : tier;
+    const sub = [e.sub, rank].filter(Boolean).map(esc).join(" · ");
+    let colorHtml = "";
+    if (e.color in ESSENCE_COLORS) {
+      const rainbow = e.color === "무지개색";
+      colorHtml = `<div class="essence-color ${rainbow ? "rainbow" : ""}" style="color:${ESSENCE_COLORS[e.color] || "#fff"}"><span>● ${e.color === "무지개색" ? "무지개" : e.color} 정수</span></div>`;
+    }
+    const stats = (item.stats || []).length ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
+    const skills = (e.skills || []).map(sk => {
+      const cost = [sk.cool && `쿨 ${sk.cool.replace(/^\(?\s*쿨(타임)?\s*|\)$/g, "")}`, sk.cost && `영혼력 ${sk.cost}`].filter(Boolean).join(" · ");
+      return `<div class="essence-skill"><b>(${sk.type === "A" ? "A" : "P"}) ${esc(sk.name || "")}</b>${esc(sk.desc || "")}${cost ? `<small>(${esc(cost)})</small>` : ""}</div>`;
+    }).join("");
+    const effects = (item.effects || []).length ? `<ul class="card-effects">${item.effects.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
+    const extra = [["card-warning", item.warning], ["card-req", item.req], ["card-subnote", item.subnote], ["card-condition", item.condition]]
+      .map(([cls, v]) => v ? `<div class="${cls}">${v}</div>` : "").join("");
+    return { sub, body: `${colorHtml}${stats}${skills}${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}${effects}${extra}` };
+  }
+
   function openItemEditor(dataIndex) {
     if (!Array.isArray(docState.items)) docState.items = [];
     renderCategoryUI();
@@ -4676,7 +4897,7 @@
       document.getElementById("editItemIndex").value = "";
       document.getElementById("itemNoInput").value = "";
       document.getElementById("itemNameInput").value = "";
-      document.getElementById("itemCategoryInput").value = cats[0] || "기타";
+      document.getElementById("itemCategoryInput").value = cats.includes(currentCategory) ? currentCategory : (cats[0] || "기타");
       document.getElementById("itemTierInput").value = "일반";
       document.getElementById("itemSubSlotInput").value = "";
       document.getElementById("itemIndestructibleInput").checked = false;
@@ -4724,6 +4945,13 @@
       document.getElementById("itemLinkUrlInput").value = it.linkUrl || "";
       delBtn.style.display = "inline-block";
     }
+    const target = (dataIndex === null || dataIndex === undefined) ? {} : docState.items[dataIndex];
+    fillEssenceFields("essItemFields", target.essence, target.active);
+    if (!target.essence && (target.extraStats || []).length && isEssenceCategory(target.category)) {
+      document.getElementById("itemStatsInput").value = [...(target.stats || []), ...target.extraStats].join("\n");
+    }
+    if (target.essence) document.getElementById("itemTierInput").value = target.tier || "";
+    syncItemEssenceMode();
     document.getElementById("itemEditorInput").value = "";
     document.getElementById("itemSummaryInput").value = "";
     openModal("itemModal");
@@ -4768,6 +4996,18 @@
       source: document.getElementById("itemSourceInput").value.trim(),
       linkUrl: document.getElementById("itemLinkUrlInput").value.trim()
     };
+
+    if (isEssenceCategory(payload.category)) {
+      // 화면에 없는 칸은 기존 값 유지
+      ["no", "subSlot", "indestructible", "indestructibleLine", "req", "warning", "weaponTags", "subnote", "condition"]
+        .forEach(k => { payload[k] = prevItem[k] || (k === "indestructible" ? false : ""); });
+      payload.tier = document.getElementById("itemTierInput").value.trim();
+      payload.extraStats = [];
+      payload.active = null;
+      payload.essence = readEssenceFields("essItemFields");
+    } else if (prevItem.essence) {
+      payload.essence = prevItem.essence;
+    }
 
     let defaultSummary = "";
     if (idxStr !== "") {
