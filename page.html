@@ -240,6 +240,8 @@
   .filter-summary { font-size: 12.5px; color: var(--text-muted); }
   .filter-tools-btns { display: flex; gap: 6px; flex-wrap: wrap; }
   .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .tool-btn.on { background: var(--accent-color); border-color: var(--accent-color); color: #141517; font-weight: 700; }
+  body.light-mode .tool-btn.on { color: #fff; }
   .fg-manage-row { display: flex; align-items: center; gap: 8px; }
   .fg-manage-row .fg-name { font-weight: 700; color: var(--text-title); font-size: 14px; }
   .fg-manage-row .fg-meta { font-size: 11.5px; color: var(--text-muted); }
@@ -1263,6 +1265,7 @@
         <div class="filter-tools-row">
           <span class="filter-summary" id="activeFilterSummary">필터 미적용</span>
           <div class="filter-tools-btns">
+            <button type="button" class="tool-btn" id="multiSelectBtn" onclick="toggleMultiSelect()" title="켜면 분류를 누를 때마다 여러 개가 함께 선택됩니다 (컴퓨터는 Shift+클릭)">☐ 여러 개 선택</button>
             <button type="button" class="tool-btn" onclick="resetAllFilters()">↺ 필터 초기화</button>
             <button type="button" class="tool-btn edit-only" onclick="openFilterGroupModal()">⚙ 카테고리 편집</button>
           </div>
@@ -4675,9 +4678,8 @@
       // 모든 카테고리의 선택값을 동시에 만족해야 표시
       const matchCat = (docState.filterGroups || []).every(g => {
         const sel = activeFilters[g.id];
-        if (!sel) return true;
-        const v = getItemGroupValue(item, g);
-        return v === sel;
+        if (!sel || !sel.length) return true;
+        return sel.includes(getItemGroupValue(item, g)); // 같은 카테고리 안에서는 "또는"
       });
       const activeText = item.active ? `${item.active.name || ""} ${item.active.desc || ""} ${item.active.cool || ""}` : "";
       const searchable = [
@@ -4748,6 +4750,20 @@
       return a.idx - b.idx;
     });
 
+    // 층순일 때 편집 모드에서 같은 층 안 순서를 바꾸는 ◀ ▶ 버튼
+    const floorPos = {};
+    if (sortMode === "floor" && floorGroup) {
+      const byFloor = {};
+      items.forEach((it, i) => { (byFloor[floorRank(it)] = byFloor[floorRank(it)] || []).push(i); });
+      Object.values(byFloor).forEach(list => list.forEach((i, k) => { floorPos[i] = { first: k === 0, last: k === list.length - 1 }; }));
+    }
+    const moveBtnsHtml = idx => {
+      const fp = floorPos[idx];
+      if (!fp || (fp.first && fp.last)) return "";
+      return `<button class="card-mini-btn" onclick="moveItemInFloor(${idx}, -1)" ${fp.first ? "disabled style=\"opacity:.35;cursor:default\"" : ""} title="같은 층 안에서 앞으로">◀ 앞으로</button>`
+        + `<button class="card-mini-btn" onclick="moveItemInFloor(${idx}, 1)" ${fp.last ? "disabled style=\"opacity:.35;cursor:default\"" : ""} title="같은 층 안에서 뒤로">뒤로 ▶</button>`;
+    };
+
     const DAY_MS = 24 * 60 * 60 * 1000;
     const nowMs = Date.now();
 
@@ -4812,6 +4828,7 @@
           ${linkHtml}
           <div class="card-actions edit-only">
             <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
+            ${moveBtnsHtml(idx)}
           </div>
         </div>
       `;
@@ -4828,6 +4845,7 @@
             ${linkHtml}
             <div class="card-actions edit-only">
               <button class="card-mini-btn" onclick="openItemEditor(${idx})">✎ 이 항목 수정</button>
+            ${moveBtnsHtml(idx)}
             </div>
           </div>
         `;
@@ -4893,13 +4911,44 @@
     return `${colorDotHtml(name)}<span class="color-name${whiteCls}" style="color:${c}">${esc}</span>`;
   }
 
+  /* 층순: 같은 층 안에서 항목 순서 바꾸기 (항목 목록에서 같은 층의 앞/뒤 항목과 자리 바꿈) */
+  async function moveItemInFloor(idx, dir) {
+    const items = docState.items || [];
+    const fg = (docState.filterGroups || []).find(g => String(g.label).includes("층"));
+    if (!fg || !items[idx]) return;
+    const floorOf = it => getItemGroupValue(it, fg);
+    const myFloor = floorOf(items[idx]);
+    const same = items.map((it, i) => i).filter(i => floorOf(items[i]) === myFloor || (!fg.values.includes(floorOf(items[i])) && !fg.values.includes(myFloor)));
+    const pos = same.indexOf(idx);
+    const other = same[pos + dir];
+    if (other === undefined) return;
+    [items[idx], items[other]] = [items[other], items[idx]];
+    await persistCurrentDoc("편집자", `'${items[other].name}' 위치 변경 (${myFloor || "층 없음"} 안에서)`);
+  }
+
   const getItemGroupValue = (item, g) => String((item.attrs && item.attrs[g.id]) || "").trim();
   const findGroup = gid => (docState.filterGroups || []).find(g => g.id === gid);
 
-  function setFilterValue(gid, val) {
-    if (!val || activeFilters[gid] === val) delete activeFilters[gid];
-    else activeFilters[gid] = val;
+  // multi=true(Shift+클릭 또는 '여러 개 선택' 켜짐)면 기존 선택에 더하거나 빼고, 아니면 하나만 선택
+  let multiSelectMode = false;
+  function setFilterValue(gid, val, multi) {
+    const cur = activeFilters[gid] || [];
+    if (!val) delete activeFilters[gid];
+    else if (multi) {
+      const next = cur.includes(val) ? cur.filter(v => v !== val) : [...cur, val];
+      if (next.length) activeFilters[gid] = next; else delete activeFilters[gid];
+    } else if (cur.length === 1 && cur[0] === val) delete activeFilters[gid];
+    else activeFilters[gid] = [val];
     renderCards();
+  }
+
+  function toggleMultiSelect(force) {
+    multiSelectMode = typeof force === "boolean" ? force : !multiSelectMode;
+    const btn = document.getElementById("multiSelectBtn");
+    if (btn) {
+      btn.classList.toggle("on", multiSelectMode);
+      btn.textContent = multiSelectMode ? "☑ 여러 개 선택 중" : "☐ 여러 개 선택";
+    }
   }
 
   function resetAllFilters() {
@@ -4913,16 +4962,16 @@
     const items = Array.isArray(docState.items) ? docState.items : [];
     wrap.innerHTML = (docState.filterGroups || []).map(g => {
       const vals = g.values.slice();
-      let sel = activeFilters[g.id];
-      if (sel && !vals.includes(sel)) { delete activeFilters[g.id]; sel = undefined; }
+      let sel = (activeFilters[g.id] || []).filter(v => vals.includes(v)); // 지워진 분류는 선택에서 제외
+      if (sel.length) activeFilters[g.id] = sel; else delete activeFilters[g.id];
       const pill = (val, label, active) =>
         `<button type="button" class="pill-btn${active ? " active" : ""}${val === NONE_TOKEN ? " none-pill" : ""}" data-gid="${escapeHtmlText(g.id)}" data-val="${escapeHtmlText(val)}">${val ? valueLabelHtml(label) : escapeHtmlText(label)}</button>`;
       return `
         <div class="filter-group-row">
           <div class="filter-group-label">${escapeHtmlText(g.label)}</div>
           <div class="filter-pills">
-            ${pill("", "전체", !sel)}
-            ${vals.map(v => pill(v, v, sel === v)).join("")}
+            ${pill("", "전체", !sel.length)}
+            ${vals.map(v => pill(v, v, sel.includes(v))).join("")}
             ${g.values.length ? "" : `<span class="filter-summary" style="padding-top:5px;">아직 분류가 없습니다</span>`}
           </div>
         </div>`;
@@ -4930,8 +4979,8 @@
 
     const el = document.getElementById("activeFilterSummary");
     if (el) {
-      const parts = (docState.filterGroups || []).filter(g => activeFilters[g.id])
-        .map(g => `${g.label}: ${activeFilters[g.id]}`);
+      const parts = (docState.filterGroups || []).filter(g => (activeFilters[g.id] || []).length)
+        .map(g => `${g.label}: ${activeFilters[g.id].join(", ")}`);
       el.textContent = parts.length ? `적용된 필터 → ${parts.join(" · ")}` : "필터 미적용";
     }
   }
@@ -5064,7 +5113,7 @@
     if (g.values.includes(next)) { alert("이미 있는 분류입니다."); return; }
     g.values[j] = next;
     (docState.items || []).forEach(it => { if (getItemGroupValue(it, g) === old) it.attrs[gid] = next; });
-    if (activeFilters[gid] === old) activeFilters[gid] = next;
+    if (activeFilters[gid]) activeFilters[gid] = activeFilters[gid].map(v => (v === old ? next : v));
     await saveFilterGroups(`분류 이름 변경: '${g.label} › ${old}' → '${next}'`);
   }
 
@@ -5078,7 +5127,10 @@
       : `'${g.label} › ${target}' 분류를 삭제할까요?`)) return;
     affected.forEach(it => { delete it.attrs[gid]; });
     g.values.splice(j, 1);
-    if (activeFilters[gid] === target) delete activeFilters[gid];
+    if (activeFilters[gid]) {
+      activeFilters[gid] = activeFilters[gid].filter(v => v !== target);
+      if (!activeFilters[gid].length) delete activeFilters[gid];
+    }
     await saveFilterGroups(`분류 삭제: '${g.label} › ${target}'`);
   }
 
@@ -5639,7 +5691,7 @@
   // 필터 줄 버튼
   document.getElementById("filterGroupsContainer").addEventListener("click", e => {
     const btn = e.target.closest(".pill-btn");
-    if (btn) setFilterValue(btn.dataset.gid, btn.dataset.val);
+    if (btn) setFilterValue(btn.dataset.gid, btn.dataset.val, e.shiftKey || multiSelectMode);
   });
   // 항목 편집 창의 분류 빠른 선택 버튼
   document.getElementById("itemAttrFields").addEventListener("click", e => {
