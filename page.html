@@ -224,6 +224,8 @@
   .color-dot.rainbow { background: conic-gradient(#ff5b5b, #ffb13d, #ffe44d, #4ddc6c, #4db8ff, #6c7bff, #c06bff, #ff5b5b); }
   /* 색깔 분류 이름도 같은 색으로 (정수 카드의 '● 빨강 정수'처럼) */
   .color-name { font-weight: 700; }
+  /* 카드 아래 '색깔: 흑색 · 등급: 9등급 …' 줄 (한 칸 들여쓰기) */
+  .card-attrs { padding-left: 14px; margin-top: 2px; }
   .color-name.rainbow { background: linear-gradient(90deg, #ff5b5b, #ffb13d, #ffe44d, #4ddc6c, #4db8ff, #6c7bff, #c06bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   /* 선택된 버튼(주황 배경)에서는 글자를 기본색으로 되돌려 읽기 쉽게 */
   .pill-btn.active .color-name { color: inherit !important; background: none; -webkit-text-fill-color: currentColor; }
@@ -4776,7 +4778,7 @@
       // 지정한 카테고리별 분류 표시 (예: 등급: 1등급 · 층: 3층)
       const attrGroups = (docState.filterGroups || []).filter(g => getItemGroupValue(item, g));
       const attrHtml = attrGroups.length
-        ? `<div class="card-subnote">${attrGroups.map(g => `<b>${escapeHtmlText(g.label)}</b>: ${escapeHtmlText(getItemGroupValue(item, g))}`).join(" · ")}</div>`
+        ? `<div class="card-subnote card-attrs">${attrGroups.map(g => `<b>${escapeHtmlText(g.label)}</b>: ${escapeHtmlText(getItemGroupValue(item, g))}`).join(" · ")}</div>`
         : "";
 
       let linkHtml = "";
@@ -4802,6 +4804,7 @@
         ${effectsHtml}
         ${subnoteHtml}
         ${conditionHtml}
+        ${attrHtml}
         <div class="card-source">
           <div><span class="card-source-label">비고:</span>${item.source || "정보 없음"}</div>
           ${linkHtml}
@@ -4817,6 +4820,7 @@
           <div class="card-title">${item.name}${newBadgeHtml}</div>
           ${view.sub ? `<div class="essence-sub">${view.sub}</div>` : ""}
           ${view.body}
+          ${attrHtml}
           <div class="card-source">
             ${item.source ? `<div><span class="card-source-label">비고:</span>${item.source}</div>` : ""}
             ${linkHtml}
