@@ -982,6 +982,8 @@
   .essence-card .card-title { color: #ffe08a; padding-bottom: 8px; border-bottom: 1px solid rgba(201, 164, 92, 0.5); margin-bottom: 8px; }
   .essence-sub { font-size: 13px; color: #a9adb8; margin-bottom: 10px; }
   .essence-color { font-weight: 800; font-size: 14.5px; margin-bottom: 4px; }
+  .essence-rank { color: #a9adb8; font-weight: 700; font-size: 13px; margin-left: 6px; }
+  .essence-color.rainbow span.essence-rank { background: none; -webkit-text-fill-color: #a9adb8; color: #a9adb8; }
   .essence-color.rainbow span { background: linear-gradient(90deg, #ff5b5b, #ffb13d, #ffe44d, #4ddc6c, #4db8ff, #6c7bff, #c06bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .essence-card .card-stats li { color: #6fd8ff; font-size: 14.5px; }
   .essence-skill { font-size: 14px; line-height: 1.6; margin-bottom: 6px; white-space: pre-line; }
@@ -1607,19 +1609,14 @@
       </div>
       <div class="essence-fields modal-subbox" id="essNewFields">
       <div class="modal-subbox-title">🧪 정수 정보</div>
-      <div class="form-grid-2">
-        <div class="form-row">
-          <label>색깔</label>
-          <select class="ess-color">
-            <option value="">선택 안 함</option>
-            <option>빨강</option><option>파랑</option><option>군청색</option><option>백색</option><option>흑색</option>
-            <option>노랑</option><option>초록</option><option>무지개색</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label>부제 (선택)</label>
-          <input type="text" class="ess-sub" placeholder="예: 오크 히어로의 정수">
-        </div>
+      <div class="ess-auto-hint helper-tip" style="display:none;">색깔·등급은 위 <strong>🏷️ 카테고리별 분류</strong>에서 고르면 자동으로 바뀝니다.</div>
+      <div class="form-row ess-color-row">
+        <label>색깔</label>
+        <select class="ess-color">
+          <option value="">선택 안 함</option>
+          <option>빨강</option><option>파랑</option><option>군청색</option><option>백색</option><option>흑색</option>
+          <option>노랑</option><option>초록</option><option>무지개색</option>
+        </select>
       </div>
       <div class="ess-skills"></div>
       <div class="essence-add-btns">
@@ -1709,7 +1706,7 @@
         <label>분류</label>
         <select id="itemCategoryInput" onchange="syncItemEssenceMode()"></select>
       </div>
-      <div class="form-row">
+      <div class="form-row" id="itemTierRow">
         <label>등급/태그</label>
         <input type="text" id="itemTierInput" placeholder="예: 일반 / 트리플 넘버스">
       </div>
@@ -1765,19 +1762,14 @@
 
     <div class="essence-fields modal-subbox" id="essItemFields">
       <div class="modal-subbox-title">🧪 정수 정보</div>
-      <div class="form-grid-2">
-        <div class="form-row">
-          <label>색깔</label>
-          <select class="ess-color">
-            <option value="">선택 안 함</option>
-            <option>빨강</option><option>파랑</option><option>군청색</option><option>백색</option><option>흑색</option>
-            <option>노랑</option><option>초록</option><option>무지개색</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label>부제 (선택)</label>
-          <input type="text" class="ess-sub" placeholder="예: 오크 히어로의 정수">
-        </div>
+      <div class="ess-auto-hint helper-tip" style="display:none;">색깔·등급은 위 <strong>🏷️ 카테고리별 분류</strong>에서 고르면 자동으로 바뀝니다.</div>
+      <div class="form-row ess-color-row">
+        <label>색깔</label>
+        <select class="ess-color">
+          <option value="">선택 안 함</option>
+          <option>빨강</option><option>파랑</option><option>군청색</option><option>백색</option><option>흑색</option>
+          <option>노랑</option><option>초록</option><option>무지개색</option>
+        </select>
       </div>
       <div class="ess-skills"></div>
       <div class="essence-add-btns">
@@ -2594,7 +2586,7 @@
     const essenceFirst = docType === "catalog" && isNewDocEssence();
     if (essenceFirst && !firstItemName) {
       const e = readEssenceFields("essNewFields");
-      if (e.color || e.sub || e.skills.length || document.getElementById("newFirstItemStatsInput").value.trim()) {
+      if (e.color || e.skills.length || document.getElementById("newFirstItemStatsInput").value.trim()) {
         alert("정수 이름을 입력해주세요!");
         return;
       }
@@ -4689,7 +4681,7 @@
         item.lore || "", activeText, (item.effects || []).join(" "),
         item.subnote || "", item.condition || "", item.source || "", item.linkUrl || "",
         Object.values(item.attrs || {}).join(" "),
-        item.essence ? `${item.essence.color} ${item.essence.sub} ${(item.essence.skills || []).map(k => `${k.name} ${k.desc}`).join(" ")}` : ""
+        item.essence ? `${essenceColorOf(item)} ${effectiveTier(item)} ${(item.essence.skills || []).map(k => `${k.name} ${k.desc}`).join(" ")}` : ""
       ].join(" ").toLowerCase();
       return matchCat && (!query || searchable.includes(query));
     });
@@ -4725,10 +4717,10 @@
       const numB = parseInt(b.item.no, 10);
 
       if (sortMode === "tier-asc") {
-        const diff = getCatalogTierRank(a.item.tier) - getCatalogTierRank(b.item.tier);
+        const diff = getCatalogTierRank(effectiveTier(a.item)) - getCatalogTierRank(effectiveTier(b.item));
         if (diff !== 0) return diff;
       } else if (sortMode === "tier-desc") {
-        const diff = getCatalogTierRank(b.item.tier) - getCatalogTierRank(a.item.tier);
+        const diff = getCatalogTierRank(effectiveTier(b.item)) - getCatalogTierRank(effectiveTier(a.item));
         if (diff !== 0) return diff;
       } else if (sortMode === "no-asc") {
         if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, "ko");
@@ -4837,7 +4829,6 @@
         card.classList.add("essence-card");
         card.innerHTML = `
           <div class="card-title">${item.name}${newBadgeHtml}</div>
-          ${view.sub ? `<div class="essence-sub">${view.sub}</div>` : ""}
           ${view.body}
           ${attrHtml}
           <div class="card-source">
@@ -5344,6 +5335,34 @@
   // 예전에 '하양'으로 저장한 정수는 '백색'으로 취급
   const normalizeEssenceColor = c => (c === "하양" ? "백색" : (c || ""));
 
+  /* 카테고리에서 색깔·등급 자동 결정
+     - 색깔 카테고리: 이름에 '색'이 들어가거나(색깔·색상), 분류가 전부 색 이름인 카테고리
+     - 등급 카테고리: 이름에 '등급'(또는 랭크/Rank)이 들어간 카테고리 */
+  function findColorGroup() {
+    const gs = (docState && docState.filterGroups) || [];
+    return gs.find(g => String(g.label).includes("색"))
+      || gs.find(g => g.values.length && g.values.every(v => colorOfName(v)))
+      || null;
+  }
+  function findGradeGroup() {
+    const gs = (docState && docState.filterGroups) || [];
+    return gs.find(g => /등급|랭크|rank/i.test(String(g.label))) || null;
+  }
+  const stripEssenceWord = v => String(v || "").trim().replace(/\s*정수$/, "");
+  // 카드에 보일 색깔: 카테고리에서 고른 색 우선, 없으면 예전에 직접 고른 색
+  function essenceColorOf(item) {
+    const g = findColorGroup();
+    const v = g ? getItemGroupValue(item, g) : "";
+    if (v && colorOfName(v)) return stripEssenceWord(v);
+    return normalizeEssenceColor(item.essence && item.essence.color);
+  }
+  // 카드에 보일 등급: 카테고리에서 고른 등급 우선, 없으면 직접 적은 등급
+  function effectiveTier(item) {
+    const g = findGradeGroup();
+    const v = g ? getItemGroupValue(item, g) : "";
+    return v || String(item.tier || "").trim();
+  }
+
   function addEssenceSkill(boxId, type, data = {}) {
     const row = document.createElement("div");
     row.className = "essence-skill-row";
@@ -5368,8 +5387,10 @@
   function fillEssenceFields(boxId, essence, legacyActive) {
     const box = document.getElementById(boxId);
     const data = essence || {};
-    box.querySelector(".ess-color").value = normalizeEssenceColor(data.color);
-    box.querySelector(".ess-sub").value = data.sub || "";
+    const colorSel = box.querySelector(".ess-color");
+    const colorVal = normalizeEssenceColor(data.color);
+    if (colorVal && ![...colorSel.options].some(o => o.value === colorVal)) colorSel.add(new Option(colorVal, colorVal));
+    colorSel.value = colorVal;
     box.querySelector(".ess-skills").innerHTML = "";
     let skills = data.skills;
     if (!essence) {
@@ -5386,7 +5407,7 @@
     const skills = [...box.querySelectorAll(".essence-skill-row")]
       .map(row => ({ type: row.dataset.type, name: val(row, "name"), desc: val(row, "desc"), cool: val(row, "cool"), cost: val(row, "cost") }))
       .filter(sk => sk.name || sk.desc || sk.cool || sk.cost);
-    return { color: box.querySelector(".ess-color").value, sub: box.querySelector(".ess-sub").value.trim(), skills };
+    return { color: box.querySelector(".ess-color").value, skills };
   }
 
   function setFieldText(inputId, label, placeholder) {
@@ -5415,6 +5436,12 @@
       isEssenceCategory(document.getElementById("itemCategoryInput").value),
       { name: "itemNameInput", tier: "itemTierInput", stats: "itemStatsInput" }
     );
+    const on = isEssenceCategory();
+    const hasColor = on && Boolean(findColorGroup());
+    const hasGrade = on && Boolean(findGradeGroup());
+    document.querySelector("#essItemFields .ess-color-row").style.display = hasColor ? "none" : "";
+    document.getElementById("itemTierRow").style.display = hasGrade ? "none" : "";
+    document.querySelector("#essItemFields .ess-auto-hint").style.display = (hasColor || hasGrade) ? "block" : "none";
   }
 
   function isNewDocEssence() {
@@ -5433,15 +5460,20 @@
   }
 
   function essenceCardHtml(item) {
-    const e = Object.assign({}, item.essence, { color: normalizeEssenceColor(item.essence.color) });
+    const e = item.essence || {};
     const esc = escapeHtmlText;
-    const tier = String(item.tier || "").trim();
+    const tier = effectiveTier(item);
     const rank = /^\d+$/.test(tier) ? `Rank ${tier}` : tier;
-    const sub = [e.sub, rank].filter(Boolean).map(esc).join(" · ");
+    const rankHtml = rank ? `<span class="essence-rank">· ${esc(rank)}</span>` : "";
+    const colorName = essenceColorOf(item);
+    const hex = colorOfName(colorName);
     let colorHtml = "";
-    if (e.color in ESSENCE_COLORS) {
-      const rainbow = e.color === "무지개색";
-      colorHtml = `<div class="essence-color ${rainbow ? "rainbow" : ""}" style="color:${ESSENCE_COLORS[e.color] || "#fff"}"><span>● ${e.color === "무지개색" ? "무지개" : e.color} 정수</span></div>`;
+    if (colorName && hex) {
+      const rainbow = hex === "rainbow";
+      const label = /^무지개/.test(colorName) ? "무지개" : colorName;
+      colorHtml = `<div class="essence-color ${rainbow ? "rainbow" : ""}" style="color:${rainbow ? "#fff" : hex}"><span>● ${esc(label)} 정수</span>${rankHtml}</div>`;
+    } else if (rank) {
+      colorHtml = `<div class="essence-color">${rankHtml}</div>`;
     }
     const stats = (item.stats || []).length ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
     const skills = (e.skills || []).map(sk => {
@@ -5451,7 +5483,7 @@
     const effects = (item.effects || []).length ? `<ul class="card-effects">${item.effects.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
     const extra = [["card-warning", item.warning], ["card-req", item.req], ["card-subnote", item.subnote], ["card-condition", item.condition]]
       .map(([cls, v]) => v ? `<div class="${cls}">${v}</div>` : "").join("");
-    return { sub, body: `${colorHtml}${stats}${skills}${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}${effects}${extra}` };
+    return { body: `${colorHtml}${stats}${skills}${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}${effects}${extra}` };
   }
 
   function openItemEditor(dataIndex) {
@@ -5583,6 +5615,11 @@
       payload.extraStats = [];
       payload.active = null;
       payload.essence = readEssenceFields("essItemFields");
+      const cg = findColorGroup(), gg = findGradeGroup();
+      const cv = cg ? (payload.attrs[cg.id] || "") : "";
+      const gv = gg ? (payload.attrs[gg.id] || "") : "";
+      if (cv && colorOfName(cv)) payload.essence.color = stripEssenceWord(cv);
+      if (gv) payload.tier = gv;
     } else if (prevItem.essence) {
       payload.essence = prevItem.essence;
     }
