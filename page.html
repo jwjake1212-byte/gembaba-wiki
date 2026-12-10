@@ -929,6 +929,11 @@
   .essence-card .card-lore, .essence-card .card-effects li { color: #e4e1d8; }
   .essence-card .card-source { color: #a9adb8; }
   .essence-card .card-source-label, .essence-card .card-mini-btn { color: #ffd36b; }
+
+  .dot-inline { display: flex; gap: 6px; align-items: flex-start; flex: 1; min-width: 0; }
+  .dot-inline > input, .dot-inline > textarea { flex: 1; min-width: 0; }
+  .dot-inline > .mini-insert-btn { flex-shrink: 0; min-height: 36px; }
+  .label-with-btn .mini-insert-btn { flex-shrink: 0; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -1272,6 +1277,23 @@
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('mapLabelModal')">취소</button>
       <button class="btn-primary" onclick="saveMapLabelPin()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-modal-backdrop" id="askTextModal">
+  <div class="wiki-modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3>✎ 입력</h3>
+      <button type="button" class="modal-close" onclick="finishAskText(null)">✕</button>
+    </div>
+    <div class="form-row">
+      <label id="askTextLabel"></label>
+      <input type="text" id="askTextInput" onkeydown="if(event.key==='Enter' && !event.isComposing) finishAskText(this.value)">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" onclick="finishAskText(null)">취소</button>
+      <button type="button" class="btn-primary" onclick="finishAskText(document.getElementById('askTextInput').value)">확인</button>
     </div>
   </div>
 </div>
@@ -1891,17 +1913,68 @@
     closeDocMoreMenu();
   });
 
-  function insertBulletDot(textareaId) {
-    const ta = document.getElementById(textareaId);
+  function insertBulletDot(target) {
+    const ta = typeof target === "string" ? document.getElementById(target) : target;
     if (!ta) return;
     const start = ta.selectionStart ?? ta.value.length;
     const end = ta.selectionEnd ?? ta.value.length;
-    const needsNewline = start > 0 && ta.value[start - 1] !== "\n";
+    const needsNewline = ta.tagName === "TEXTAREA" && start > 0 && ta.value[start - 1] !== "\n";
     const insertStr = (needsNewline ? "\n· " : "· ");
     ta.value = ta.value.substring(0, start) + insertStr + ta.value.substring(end);
     const nextPos = start + insertStr.length;
     ta.focus();
     ta.setSelectionRange(nextPos, nextPos);
+  }
+
+  /* 편집 창의 모든 글자 입력칸에 '· 점 추가' 버튼 붙이기 */
+  function attachDotButtons(root) {
+    root.querySelectorAll('input[type="text"], textarea').forEach(field => {
+      if (field.dataset.dot) return;
+      if (field.classList.contains("color-hex-input")) return; // 색상 코드는 점이 들어가면 색이 깨짐
+      const row = field.closest(".form-row");
+      const label = row && row.querySelector("label");
+      field.dataset.dot = "1";
+      if (row && row.querySelector(`[onclick="insertBulletDot('${field.id}')"]`)) return; // 이미 있는 칸
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-insert-btn";
+      btn.onmousedown = e => e.preventDefault(); // 커서 위치와 키보드 유지
+      btn.onclick = () => insertBulletDot(field);
+
+      if (label && label.parentElement === row) {
+        btn.textContent = "+ · 점 추가";
+        const head = document.createElement("div");
+        head.className = "label-with-btn";
+        row.insertBefore(head, label);
+        head.append(label, btn);
+      } else {
+        btn.textContent = "+ ·";
+        const wrap = document.createElement("div");
+        wrap.className = "dot-inline";
+        field.before(wrap);
+        wrap.append(field, btn);
+      }
+    });
+  }
+
+  /* 브라우저 prompt() 대신 쓰는 입력 창 (점 추가 버튼 사용 가능) */
+  let askTextResolve = null;
+  function askText(message, initial = "") {
+    finishAskText(null);
+    document.getElementById("askTextLabel").textContent = message;
+    const input = document.getElementById("askTextInput");
+    input.value = initial;
+    openModal("askTextModal");
+    setTimeout(() => { input.focus(); input.select(); }, 50);
+    return new Promise(resolve => { askTextResolve = resolve; });
+  }
+
+  function finishAskText(value) {
+    closeModal("askTextModal");
+    const resolve = askTextResolve;
+    askTextResolve = null;
+    if (resolve) resolve(value);
   }
 
   function applySubnotePreset(selectEl) {
@@ -2014,7 +2087,7 @@
   }
 
   async function addDocCategoryTag() {
-    const raw = prompt("추가할 분류 이름을 입력하세요 (예: 지역, 시스템, 공략):");
+    const raw = await askText("추가할 분류 이름을 입력하세요 (예: 지역, 시스템, 공략):");
     if (!raw || !raw.trim()) return;
     const tag = raw.trim();
     if (!Array.isArray(docState.docTags)) {
@@ -3077,7 +3150,7 @@
   /* ==================== 지도 문단 제목 & 지도 탭 관리 ==================== */
   async function renameMapSectionTitle() {
     const current = docState.mapSectionTitle || "판타지 월드맵 시뮬레이터";
-    const next = prompt("지도 섹션의 새 제목을 입력하세요:", current);
+    const next = await askText("지도 섹션의 새 제목을 입력하세요:", current);
     if (!next || !next.trim()) return;
     docState.mapSectionTitle = next.trim();
     await persistCurrentDoc("편집자", `지도 섹션 제목 변경: '${docState.mapSectionTitle}'`);
@@ -3111,7 +3184,7 @@
   }
 
   async function addNewMapLayer() {
-    const name = prompt("새로 추가할 지도(층/지역) 이름을 입력하세요 (예: 4층 천공의 탑, 5층 대마경):", "4층 새 지도");
+    const name = await askText("새로 추가할 지도(층/지역) 이름을 입력하세요 (예: 4층 천공의 탑, 5층 대마경):", "4층 새 지도");
     if (!name || !name.trim()) return;
     const usePreset = confirm("기본 월드맵 지형을 복사해서 시작할까요?\n[확인] 기본 지형 복사 · [취소] 빈 도화지로 시작");
     pushMapUndoSnapshot();
@@ -3134,7 +3207,7 @@
 
   async function renameActiveMapLayer() {
     const layer = getActiveMapLayer();
-    const next = prompt("현재 지도 탭의 새 이름을 입력하세요:", layer.name);
+    const next = await askText("현재 지도 탭의 새 이름을 입력하세요:", layer.name);
     if (!next || !next.trim()) return;
     pushMapUndoSnapshot();
     const prev = layer.name;
@@ -4469,17 +4542,30 @@
       return 25;
     };
 
+    // 클수록 상위. 정수는 등급 숫자가 작을수록 상위 (1등급 > 9등급)
+    const getItemTierScore = item => {
+      if (isEssenceCategory(item.category || cats[0])) {
+        const tier = String(item.tier || "").trim();
+        if (!tier) return null;
+        const num = tier.match(/\d+/);
+        if (num) return 100 - parseInt(num[0], 10);
+      }
+      return getCatalogTierRank(item.tier);
+    };
+
     const sortMode = (document.getElementById("cardSortSelect") || {}).value || "default";
     filtered.sort((a, b) => {
       const numA = parseInt(a.item.no, 10);
       const numB = parseInt(b.item.no, 10);
 
-      if (sortMode === "tier-asc") {
-        const diff = getCatalogTierRank(a.item.tier) - getCatalogTierRank(b.item.tier);
-        if (diff !== 0) return diff;
-      } else if (sortMode === "tier-desc") {
-        const diff = getCatalogTierRank(b.item.tier) - getCatalogTierRank(a.item.tier);
-        if (diff !== 0) return diff;
+      if (sortMode === "tier-asc" || sortMode === "tier-desc") {
+        const rankA = getItemTierScore(a.item), rankB = getItemTierScore(b.item);
+        // 등급을 비워 둔 정수는 항상 맨 뒤
+        if (rankA === null || rankB === null) {
+          if (rankA !== rankB) return rankA === null ? 1 : -1;
+        } else if (rankA !== rankB) {
+          return sortMode === "tier-asc" ? rankA - rankB : rankB - rankA;
+        }
       } else if (sortMode === "no-asc") {
         if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, "ko");
         if (isNaN(numA)) return 1;
@@ -4776,6 +4862,23 @@
   const isEssenceCategory = cat => String(cat || "").includes("정수");
   const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#6b7cff", "하양": "#ffffff", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
 
+  // 액티브가 2개 이상일 때 ①②③ 번호
+  const essenceSkillNo = (index, total) => total > 1 ? (index < 20 ? String.fromCharCode(0x2460 + index) : `${index + 1}`) : "";
+
+  function renumberEssenceSkills(box) {
+    const actives = box.querySelectorAll('.essence-skill-row[data-type="A"]');
+    actives.forEach((row, i) => {
+      row.querySelector(".essence-skill-head strong").textContent = `(A)${essenceSkillNo(i, actives.length)}`;
+    });
+  }
+
+  function removeEssenceSkill(btn) {
+    const row = btn.closest(".essence-skill-row");
+    const box = row.parentElement;
+    row.remove();
+    renumberEssenceSkills(box);
+  }
+
   function addEssenceSkill(boxId, type, data = {}) {
     const row = document.createElement("div");
     row.className = "essence-skill-row";
@@ -4784,7 +4887,7 @@
       <div class="essence-skill-head">
         <strong>(${type})</strong>
         <input type="text" class="sk-name" placeholder="${type === "P" ? "패시브 이름 (예: 영웅의 길)" : "액티브 이름 (예: 열광의 함성)"}">
-        <button type="button" class="tool-btn" onclick="this.closest('.essence-skill-row').remove()" title="삭제">✕</button>
+        <button type="button" class="tool-btn" onclick="removeEssenceSkill(this)" title="삭제">✕</button>
       </div>
       <textarea class="sk-desc" placeholder="효과 설명"></textarea>
       ${type === "A" ? `<div class="essence-skill-cost"><input type="text" class="sk-cool" placeholder="쿨타임 (예: 45초)"><input type="text" class="sk-cost" placeholder="영혼력 (예: 28)"></div>` : ""}
@@ -4794,6 +4897,8 @@
       if (el) el.value = data[k] || "";
     });
     document.querySelector(`#${boxId} .ess-skills`).appendChild(row);
+    attachDotButtons(row);
+    renumberEssenceSkills(row.parentElement);
   }
 
   function fillEssenceFields(boxId, essence, legacyActive) {
@@ -4874,9 +4979,12 @@
       colorHtml = `<div class="essence-color ${rainbow ? "rainbow" : ""}" style="color:${ESSENCE_COLORS[e.color] || "#fff"}"><span>● ${e.color === "무지개색" ? "무지개" : e.color} 정수</span></div>`;
     }
     const stats = (item.stats || []).length ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
+    const activeTotal = (e.skills || []).filter(sk => sk.type === "A").length;
+    let activeIndex = 0;
     const skills = (e.skills || []).map(sk => {
+      const label = sk.type === "A" ? `(A)${essenceSkillNo(activeIndex++, activeTotal)}` : "(P)";
       const cost = [sk.cool && `쿨 ${sk.cool.replace(/^\(?\s*쿨(타임)?\s*|\)$/g, "")}`, sk.cost && `영혼력 ${sk.cost}`].filter(Boolean).join(" · ");
-      return `<div class="essence-skill"><b>(${sk.type === "A" ? "A" : "P"}) ${esc(sk.name || "")}</b>${esc(sk.desc || "")}${cost ? `<small>(${esc(cost)})</small>` : ""}</div>`;
+      return `<div class="essence-skill"><b>${label} ${esc(sk.name || "")}</b>${esc(sk.desc || "")}${cost ? `<small>(${esc(cost)})</small>` : ""}</div>`;
     }).join("");
     const effects = (item.effects || []).length ? `<ul class="card-effects">${item.effects.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
     const extra = [["card-warning", item.warning], ["card-req", item.req], ["card-subnote", item.subnote], ["card-condition", item.condition]]
@@ -5110,6 +5218,7 @@
     if (e.pointerType !== "mouse" && !popup.contains(e.target) && !e.target.closest(".footnote-ref")) popup.style.display = "none";
   });
 
+  document.querySelectorAll(".wiki-modal").forEach(attachDotButtons);
   initPage();
   if (params.get("new") === "1") openCreateDocModal();
 </script>
