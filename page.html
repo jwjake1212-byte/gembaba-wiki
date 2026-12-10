@@ -1433,7 +1433,7 @@
     <div class="form-grid-2">
       <div class="form-row">
         <label>1. 새 문서 제목 *</label>
-        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/월드맵">
+        <input type="text" id="newPageTitleInput" placeholder="예: 던전 앤 스톤/월드맵" oninput="syncNewDocEssenceMode()">
       </div>
       <div class="form-row">
         <label>2. 문서 종류</label>
@@ -4926,7 +4926,9 @@
   }
 
   /* ==================== 정수 항목 ==================== */
-  const isEssenceCategory = cat => String(cat || "").includes("정수");
+  // 분류 이름에 '정수'가 있거나, 문서 제목에 '정수'가 있으면 정수 항목으로 취급
+  const hasEssenceWord = str => String(str || "").includes("정수");
+  const isEssenceCategory = cat => hasEssenceWord(cat) || Boolean(docState && hasEssenceWord(docState.title));
   const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#6b7cff", "하양": "#ffffff", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
 
   function addEssenceSkill(boxId, type, data = {}) {
@@ -5005,7 +5007,8 @@
   function isNewDocEssence() {
     const cat = document.getElementById("newFirstItemCategoryInput").value.trim()
       || parseCategoriesInput(document.getElementById("newPageCategoriesInput").value)[0];
-    return isEssenceCategory(cat);
+    // 새 문서 제목에 '정수'가 있으면 정수 도감
+    return hasEssenceWord(cat) || hasEssenceWord(document.getElementById("newPageTitleInput").value);
   }
 
   function syncNewDocEssenceMode() {
