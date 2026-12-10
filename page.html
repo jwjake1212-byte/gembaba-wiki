@@ -4621,30 +4621,17 @@
       return 25;
     };
 
-    // 클수록 상위. 정수는 등급 숫자가 작을수록 상위 (1등급 > 9등급)
-    const getItemTierScore = item => {
-      if (isEssenceCategory(item.category || cats[0])) {
-        const tier = String(item.tier || "").trim();
-        if (!tier) return null;
-        const num = tier.match(/\d+/);
-        if (num) return 100 - parseInt(num[0], 10);
-      }
-      return getCatalogTierRank(item.tier);
-    };
-
     const sortMode = (document.getElementById("cardSortSelect") || {}).value || "default";
     filtered.sort((a, b) => {
       const numA = parseInt(a.item.no, 10);
       const numB = parseInt(b.item.no, 10);
 
-      if (sortMode === "tier-asc" || sortMode === "tier-desc") {
-        const rankA = getItemTierScore(a.item), rankB = getItemTierScore(b.item);
-        // 등급을 비워 둔 정수는 항상 맨 뒤
-        if (rankA === null || rankB === null) {
-          if (rankA !== rankB) return rankA === null ? 1 : -1;
-        } else if (rankA !== rankB) {
-          return sortMode === "tier-asc" ? rankA - rankB : rankB - rankA;
-        }
+      if (sortMode === "tier-asc") {
+        const diff = getCatalogTierRank(a.item.tier) - getCatalogTierRank(b.item.tier);
+        if (diff !== 0) return diff;
+      } else if (sortMode === "tier-desc") {
+        const diff = getCatalogTierRank(b.item.tier) - getCatalogTierRank(a.item.tier);
+        if (diff !== 0) return diff;
       } else if (sortMode === "no-asc") {
         if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, "ko");
         if (isNaN(numA)) return 1;
@@ -4942,23 +4929,6 @@
   const isEssenceCategory = cat => String(cat || "").includes("정수");
   const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#6b7cff", "하양": "#ffffff", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
 
-  // 액티브가 2개 이상일 때 ①②③ 번호
-  const essenceSkillNo = (index, total) => total > 1 ? (index < 20 ? String.fromCharCode(0x2460 + index) : `${index + 1}`) : "";
-
-  function renumberEssenceSkills(box) {
-    const actives = box.querySelectorAll('.essence-skill-row[data-type="A"]');
-    actives.forEach((row, i) => {
-      row.querySelector(".essence-skill-head strong").textContent = `(A)${essenceSkillNo(i, actives.length)}`;
-    });
-  }
-
-  function removeEssenceSkill(btn) {
-    const row = btn.closest(".essence-skill-row");
-    const box = row.parentElement;
-    row.remove();
-    renumberEssenceSkills(box);
-  }
-
   function addEssenceSkill(boxId, type, data = {}) {
     const row = document.createElement("div");
     row.className = "essence-skill-row";
@@ -4967,7 +4937,7 @@
       <div class="essence-skill-head">
         <strong>(${type})</strong>
         <input type="text" class="sk-name" placeholder="${type === "P" ? "패시브 이름 (예: 영웅의 길)" : "액티브 이름 (예: 열광의 함성)"}">
-        <button type="button" class="tool-btn" onclick="removeEssenceSkill(this)" title="삭제">✕</button>
+        <button type="button" class="tool-btn" onclick="this.closest('.essence-skill-row').remove()" title="삭제">✕</button>
       </div>
       <textarea class="sk-desc" placeholder="효과 설명"></textarea>
       ${type === "A" ? `<div class="essence-skill-cost"><input type="text" class="sk-cool" placeholder="쿨타임 (예: 45초)"><input type="text" class="sk-cost" placeholder="영혼력 (예: 28)"></div>` : ""}
@@ -4978,7 +4948,6 @@
     });
     document.querySelector(`#${boxId} .ess-skills`).appendChild(row);
     attachDotButtons(row);
-    renumberEssenceSkills(row.parentElement);
   }
 
   function fillEssenceFields(boxId, essence, legacyActive) {
@@ -5059,12 +5028,9 @@
       colorHtml = `<div class="essence-color ${rainbow ? "rainbow" : ""}" style="color:${ESSENCE_COLORS[e.color] || "#fff"}"><span>● ${e.color === "무지개색" ? "무지개" : e.color} 정수</span></div>`;
     }
     const stats = (item.stats || []).length ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
-    const activeTotal = (e.skills || []).filter(sk => sk.type === "A").length;
-    let activeIndex = 0;
     const skills = (e.skills || []).map(sk => {
-      const label = sk.type === "A" ? `(A)${essenceSkillNo(activeIndex++, activeTotal)}` : "(P)";
       const cost = [sk.cool && `쿨 ${sk.cool.replace(/^\(?\s*쿨(타임)?\s*|\)$/g, "")}`, sk.cost && `영혼력 ${sk.cost}`].filter(Boolean).join(" · ");
-      return `<div class="essence-skill"><b>${label} ${esc(sk.name || "")}</b>${esc(sk.desc || "")}${cost ? `<small>(${esc(cost)})</small>` : ""}</div>`;
+      return `<div class="essence-skill"><b>(${sk.type === "A" ? "A" : "P"}) ${esc(sk.name || "")}</b>${esc(sk.desc || "")}${cost ? `<small>(${esc(cost)})</small>` : ""}</div>`;
     }).join("");
     const effects = (item.effects || []).length ? `<ul class="card-effects">${item.effects.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
     const extra = [["card-warning", item.warning], ["card-req", item.req], ["card-subnote", item.subnote], ["card-condition", item.condition]]
