@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>새 문서 - 겜바바 팬위키</title>
 <script src="wiki-sync.js"></script>
 <style>
@@ -282,7 +282,6 @@
     gap: 12px;
   }
 
-  /* 다중 지도(층/지역) 전환 탭 바 */
   .map-tabs-bar {
     display: flex;
     flex-wrap: wrap;
@@ -381,18 +380,53 @@
     color: #ffffff;
   }
 
+  /* 줌 & Undo/Redo 툴 그룹 */
+  .sim-tools-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .sim-zoom-box {
+    display: inline-flex;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: 8px;
+    padding: 2px;
+  }
+  .sim-zoom-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-main);
+    padding: 4px 9px;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    border-radius: 5px;
+  }
+  .sim-zoom-btn:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .sim-zoom-label {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 0 6px;
+    color: var(--text-title);
+    cursor: pointer;
+  }
+
   .sim-reset-btn {
     background: var(--bg-card);
     border: 1px solid var(--border-box);
     color: var(--text-main);
-    padding: 6px 12px;
+    padding: 6px 10px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: 0.15s;
   }
-  .sim-reset-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .sim-reset-btn:hover:not(:disabled) { border-color: var(--accent-color); color: var(--accent-color); }
+  .sim-reset-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .sim-hud-bar {
     background: var(--bg-card);
@@ -577,13 +611,48 @@
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
     touch-action: none;
   }
+  .map-canvas-frame { aspect-ratio: 3 / 2; }
   #simCanvas {
     display: block;
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: auto;
-    background: #dcdde1;
+    height: 100%;
+    background: #2f3640;
     cursor: crosshair;
+    touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
+  .map-sel-bar {
+    display: none; position: absolute; left: 8px; top: 8px; max-width: calc(100% - 84px);
+    align-items: center; gap: 4px; padding: 4px 6px; border-radius: 9px;
+    background: rgba(25, 32, 38, 0.92); border: 1px solid #ffeaa7; color: #fff; font-size: 12px;
+  }
+  .map-sel-bar.show { display: flex; }
+  .map-sel-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; font-weight: 700; padding: 0 4px; }
+  .map-sel-bar button {
+    flex-shrink: 0; background: rgba(255,255,255,0.12); border: none; color: #fff;
+    border-radius: 6px; padding: 5px 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .sim-reset-btn.active { background: var(--accent-color); border-color: var(--accent-color); color: #141517; }
+  .sim-reset-btn.active:hover:not(:disabled) { color: #141517; }
+  .touch-only { display: none; }
+  @media (pointer: coarse) {
+    .touch-only { display: inline-block; }
+    .sim-shortcut-group { display: none; }
+  }
+
+  /* 지도 전체화면 */
+  body.map-fullscreen-open { overflow: hidden; }
+  .map-workspace.fullscreen {
+    position: fixed; inset: 0; z-index: 1900; margin: 0; border-radius: 0; border: none;
+    background: var(--bg-body); gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .map-workspace.fullscreen > * { display: none; }
+  .map-workspace.fullscreen > .sim-toolbar-top { display: flex; }
+  .map-workspace.fullscreen > .map-canvas-frame { display: block; flex: 1; min-height: 0; height: auto; aspect-ratio: auto; }
 
   .sim-footer-bar {
     display: flex;
@@ -601,7 +670,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px 14px;
+    gap: 8px 12px;
     margin-left: auto;
   }
   .sim-kbd {
@@ -636,6 +705,10 @@
     transition: 0.15s;
   }
   .map-pin-tag:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .map-pin-tag.selected-item {
+    border-color: #ffeaa7;
+    box-shadow: 0 0 0 1.5px #ffeaa7;
+  }
   .map-pin-tag.hidden-piece {
     border-color: rgba(0, 206, 201, 0.55);
     background: rgba(0, 206, 201, 0.08);
@@ -779,6 +852,53 @@
     .numbers-grid { grid-template-columns: 1fr; }
     .sim-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+
+    /* ---------- 모바일 지도 ---------- */
+    .main-content { padding: 16px 12px; width: 100%; }
+    .map-workspace { margin-left: -8px; margin-right: -8px; padding: 6px; gap: 8px; }
+    .map-canvas-frame { aspect-ratio: auto; height: 68vh; height: 68dvh; min-height: 360px; order: -1; }
+    .map-tabs-bar { order: -3; flex-wrap: nowrap; overflow-x: auto; padding: 6px; }
+    #mapTabsContainer { flex-wrap: nowrap !important; }
+    .map-tabs-bar button { white-space: nowrap; flex-shrink: 0; min-height: 36px; }
+    .map-tab-manage-group { margin-left: 0; flex-shrink: 0; }
+    .sim-toolbar-top { order: -2; gap: 6px; }
+    .sim-mode-segmented { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+    .map-mode-btn { justify-content: center; text-align: center; min-height: 40px; padding: 4px 2px; font-size: 12px; }
+    .sim-tools-right { width: 100%; }
+    .sim-tools-right > * { flex: 1 0 auto; justify-content: center; }
+    .sim-tools-right .sim-reset-btn { padding: 4px 6px; font-size: 11.5px; }
+    .sim-zoom-box { justify-content: center; }
+    .sim-tools-right .sim-reset-btn, .sim-zoom-btn { min-height: 38px; min-width: 38px; white-space: nowrap; }
+    .sim-hud-bar { padding: 10px; gap: 8px; }
+    .sim-hud-controls { width: 100%; justify-content: space-between; }
+    .sim-play-btn, .sim-spd-btn { min-height: 38px; }
+    .sim-spd-btn { min-width: 44px; }
+    .sim-stat-card { padding: 8px; }
+    .sim-stat-card input[type="number"] { font-size: 16px; min-height: 36px; }
+    .sim-footer-bar { padding: 8px 10px; }
+    .map-pin-tag { min-height: 36px; font-size: 13px; }
+    .map-pin-del { padding: 4px 6px; }
+    .map-sel-bar button { min-height: 36px; min-width: 36px; }
+
+    /* ---------- 모바일 공통 ---------- */
+    .nav-item { padding: 6px 0; }
+    .random-btn, .search-box { height: 40px; }
+    .random-btn { width: 40px; }
+    .icon-btn { min-width: 40px; min-height: 40px; }
+    .btn-group > button, .more-btn { min-height: 40px; }
+    .edit-link { display: inline-block; padding: 6px 2px; }
+    h2 { flex-wrap: wrap; }
+    .toc { display: block; }
+    .form-row input, .form-row textarea, .form-row select, .filter-search, .sort-select, .search-box input { font-size: 16px; }
+    .wiki-modal-backdrop { padding: 0; align-items: flex-end; }
+    .wiki-modal { max-height: 92vh; max-height: 92dvh; border-radius: 14px 14px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom)); }
+    .modal-actions button { flex: 1; min-height: 44px; }
+    .modal-close { min-width: 40px; min-height: 40px; }
+    .color-swatch-btn { width: 34px; height: 34px; }
+    .pill-btn, .tool-btn { min-height: 36px; }
+    .floating-nav { flex-direction: row; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); }
+    .floating-nav button { width: 40px; height: 40px; border-bottom: none; }
+    body.map-fullscreen-open .floating-nav { display: none; }
   }
 </style>
 </head>
@@ -890,15 +1010,29 @@
           </div>
         </div>
 
-        <!-- 조작 모드 전환 바 -->
+        <!-- 조작 모드 + 확대/축소 + Undo/Redo 바 -->
         <div class="sim-toolbar-top">
           <div class="sim-mode-segmented">
             <button type="button" class="map-mode-btn active" id="mapModeNavigateBtn" onclick="setMapInteractionMode('navigate')">🧭 경로 탐색</button>
             <button type="button" class="map-mode-btn" id="mapModeLabelBtn" onclick="setMapInteractionMode('label')">🏷️ 지명 핀</button>
             <button type="button" class="map-mode-btn hidden-mode" id="mapModeHiddenBtn" onclick="setMapInteractionMode('hidden')">✨ 히든 피스 핀</button>
-            <button type="button" class="map-mode-btn" id="mapModeRegionBtn" onclick="setMapInteractionMode('region')">🎨 영역 그리기 (드래그)</button>
+            <button type="button" class="map-mode-btn" id="mapModeRegionBtn" onclick="setMapInteractionMode('region')">🎨 영역 그리기</button>
           </div>
-          <button type="button" class="sim-reset-btn" onclick="resetSimRoute()">🔄 이동·웨이포인트 초기화</button>
+
+          <div class="sim-tools-right">
+            <div class="sim-zoom-box" title="마우스 휠로도 확대/축소 가능">
+              <button type="button" class="sim-zoom-btn" onclick="adjustMapZoom(-0.25)">－</button>
+              <span class="sim-zoom-label" id="simZoomLabel" onclick="resetMapCamera()" title="클릭 시 100% 초기화">100%</span>
+              <button type="button" class="sim-zoom-btn" onclick="adjustMapZoom(0.25)">＋</button>
+            </div>
+            <button type="button" class="sim-reset-btn" id="simUndoBtn" onclick="undoMapEdit()" disabled title="실행 취소 (Ctrl+Z)">↩ 실행취소</button>
+            <button type="button" class="sim-reset-btn" id="simRedoBtn" onclick="redoMapEdit()" disabled title="다시 실행 (Ctrl+Shift+Z)">↪ 다시실행</button>
+            <button type="button" class="sim-reset-btn" onclick="resetSimRoute()">🔄 이동 초기화</button>
+            <button type="button" class="sim-reset-btn touch-only" id="mapPanToggleBtn" onclick="toggleMapPanMode()">✋ 화면 이동</button>
+            <button type="button" class="sim-reset-btn touch-only" id="mapWaypointToggleBtn" onclick="toggleMapWaypointMode()">📍 경유지</button>
+            <button type="button" class="sim-reset-btn" id="mapFullscreenBtn" onclick="toggleMapFullscreen()">⛶ 전체화면</button>
+            <button type="button" class="sim-reset-btn edit-only" onclick="openMapGridModal()">📐 격자 크기</button>
+          </div>
         </div>
 
         <!-- 실시간 스태미나 / 재생 / 배속 HUD -->
@@ -977,15 +1111,24 @@
         <!-- 지도 캔버스 -->
         <div class="map-canvas-frame">
           <canvas id="simCanvas" width="900" height="600"></canvas>
+          <div class="map-sel-bar" id="mapSelBar">
+            <span id="mapSelName"></span>
+            <button type="button" onclick="editSelectedMapObject()" title="수정">✎</button>
+            <button type="button" onclick="duplicateSelectedMapObject()" title="복제">⧉</button>
+            <button type="button" onclick="deleteSelectedMapObject()" title="삭제">🗑️</button>
+          </div>
         </div>
 
         <!-- 조작 단축키 바 -->
         <div class="sim-footer-bar">
-          <span id="mapModeHintText" style="color:var(--text-muted); font-size:12px;">빈 땅을 좌클릭+드래그하면 이동 경로가 설정됩니다.</span>
+          <span id="mapModeHintText" style="color:var(--text-muted); font-size:12px;">빈 땅을 드래그하면 이동 경로가 설정됩니다. (터치: 두 손가락으로 확대·이동)</span>
           <div class="sim-shortcut-group">
-            <span><span class="sim-kbd">좌클릭+드래그</span> 출발·도착 / 영역 그리기</span>
-            <span><span class="sim-kbd">Alt+클릭</span> 경유지</span>
-            <span><span class="sim-kbd">Space</span> 일시정지</span>
+            <span><span class="sim-kbd">휠</span> 확대/축소</span>
+            <span><span class="sim-kbd">우클릭 드래그</span> 화면 이동</span>
+            <span><span class="sim-kbd">Ctrl+Z</span> 되돌리기</span>
+            <span><span class="sim-kbd">Ctrl+Shift+Z</span> 재실행</span>
+            <span><span class="sim-kbd">Ctrl+C / V</span> 복제</span>
+            <span><span class="sim-kbd">Del / Backspace</span> 선택 삭제</span>
           </div>
         </div>
 
@@ -1100,6 +1243,31 @@
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('mapLabelModal')">취소</button>
       <button class="btn-primary" onclick="saveMapLabelPin()">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 지도 격자 크기 편집 모달 -->
+<div class="wiki-modal-backdrop" id="mapGridModal">
+  <div class="wiki-modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3>📐 격자 크기 편집</h3>
+      <button class="modal-close" onclick="closeModal('mapGridModal')">✕</button>
+    </div>
+    <div class="helper-tip">현재 지도 탭에만 적용됩니다.</div>
+    <div class="form-row">
+      <label>격자 한 칸의 실제 거리 (m)</label>
+      <input type="number" id="mapGridMetersInput" min="1" max="100000" step="any" oninput="updateMapGridPreview()">
+    </div>
+    <div class="form-row">
+      <label>격자 한 칸의 화면 크기 (10~150, 기본 20)</label>
+      <input type="number" id="mapGridPxInput" min="10" max="150" step="1" oninput="updateMapGridPreview()">
+    </div>
+    <div class="helper-tip" id="mapGridPreview"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" style="margin-right:auto;" onclick="fillMapGridDefaults()">기본값</button>
+      <button class="btn-secondary" onclick="closeModal('mapGridModal')">취소</button>
+      <button class="btn-primary" onclick="saveMapGrid()">저장</button>
     </div>
   </div>
 </div>
@@ -1967,6 +2135,12 @@
     refs.forEach(function(ref) {
       ref.onmouseenter = function() { showFootnotePopup(ref); };
       ref.onmouseleave = scheduleHidePopup;
+      ref.onclick = function(e) {
+        if (!window.matchMedia("(hover: none)").matches) return;
+        e.preventDefault();
+        e.stopPropagation();
+        showFootnotePopup(ref);
+      };
     });
   }
 
@@ -2291,8 +2465,10 @@
     }
   }
 
-  /* ==================== 판타지 월드맵 시뮬레이터 + 다중 탭 + 커스텀 영역 + 히든 피스 핀 ==================== */
-  const SIM_TS = 20, SIM_MPP = 7.5, SIM_COLS = 45, SIM_ROWS = 30;
+  /* ==================== 판타지 월드맵 시뮬레이터 + 줌/팬 + Undo/Redo + Copy/Paste/Delete ==================== */
+  const SIM_TS = 20, SIM_COLS = 45, SIM_ROWS = 30; // SIM_TS: 길찾기 판정 단위
+  const MAP_W = 900, MAP_H = 600;
+  const GRID_DEFAULT_PX = 20, GRID_DEFAULT_METERS = 150;
 
   const BASE_FANTASY_REGIONS = [
     { x: 440, y: 295, r: 122, bg: "rgba(255,234,167,0.45)", bd: "#f1c40f", cir: true },
@@ -2322,6 +2498,378 @@
   let simShiftDown = false, simDrag = null, simDragWpIdx = -1, simHov = null, simLastMx = -1, simLastMy = -1;
   let simRegionDragStart = null, simRegionDragCurr = null;
   let simLoopStarted = false, simLastTime = performance.now();
+
+  // 카메라 줌 & 팬 상태
+  let simZoom = 1.0, simPanX = 0, simPanY = 0;
+  let simPanDragging = false, simPanStartClient = null, simPanOrigin = null;
+  let simViewW = MAP_W, simViewH = MAP_H, simViewReady = false;
+  // 터치 & 영역 편집 상태
+  const simPointers = new Map();
+  let simPending = null, simPinch = null, simIsTouch = false;
+  let simRegionEdit = null; // { idx, handle, start, orig, changed }
+  let mapPanMode = false, mapWaypointMode = false;
+
+  // 편집 Undo / Redo / 선택 / 클립보드 상태
+  let mapUndoStack = [];
+  let mapRedoStack = [];
+  let selectedMapObject = null; // { type: 'pin' | 'region', index: number }
+  let mapClipboard = null;      // { type: 'pin' | 'region', data: object }
+
+  function updateUndoRedoButtons() {
+    const undoBtn = document.getElementById("simUndoBtn");
+    const redoBtn = document.getElementById("simRedoBtn");
+    if (undoBtn) undoBtn.disabled = mapUndoStack.length === 0;
+    if (redoBtn) redoBtn.disabled = mapRedoStack.length === 0;
+  }
+
+  function pushMapUndoSnapshot() {
+    const md = ensureMapData();
+    mapUndoStack.push(JSON.stringify({
+      activeMapId: md.activeMapId,
+      maps: md.maps
+    }));
+    if (mapUndoStack.length > 40) mapUndoStack.shift();
+    mapRedoStack = [];
+    updateUndoRedoButtons();
+  }
+
+  async function undoMapEdit() {
+    if (!mapUndoStack.length) return;
+    const md = ensureMapData();
+    mapRedoStack.push(JSON.stringify({
+      activeMapId: md.activeMapId,
+      maps: md.maps
+    }));
+    const prev = JSON.parse(mapUndoStack.pop());
+    md.maps = prev.maps;
+    md.activeMapId = prev.activeMapId;
+    selectedMapObject = null;
+    updateUndoRedoButtons();
+    renderMapTabsBar();
+    renderMapPinsList();
+    renderMapRegionsList();
+    simRebuildRoute();
+    await persistCurrentDoc("편집자", "지도 편집 실행 취소 (Ctrl+Z)");
+  }
+
+  async function redoMapEdit() {
+    if (!mapRedoStack.length) return;
+    const md = ensureMapData();
+    mapUndoStack.push(JSON.stringify({
+      activeMapId: md.activeMapId,
+      maps: md.maps
+    }));
+    const next = JSON.parse(mapRedoStack.pop());
+    md.maps = next.maps;
+    md.activeMapId = next.activeMapId;
+    selectedMapObject = null;
+    updateUndoRedoButtons();
+    renderMapTabsBar();
+    renderMapPinsList();
+    renderMapRegionsList();
+    simRebuildRoute();
+    await persistCurrentDoc("편집자", "지도 편집 다시 실행 (Ctrl+Shift+Z)");
+  }
+
+  function copySelectedMapObject() {
+    if (!selectedMapObject) return false;
+    const layer = getActiveMapLayer();
+    if (selectedMapObject.type === "pin" && layer.pins[selectedMapObject.index]) {
+      mapClipboard = {
+        type: "pin",
+        data: JSON.parse(JSON.stringify(layer.pins[selectedMapObject.index]))
+      };
+      return true;
+    }
+    if (selectedMapObject.type === "region" && layer.customRegions[selectedMapObject.index]) {
+      mapClipboard = {
+        type: "region",
+        data: JSON.parse(JSON.stringify(layer.customRegions[selectedMapObject.index]))
+      };
+      return true;
+    }
+    return false;
+  }
+
+  async function pasteMapClipboardObject() {
+    if (!mapClipboard) return;
+    const layer = getActiveMapLayer();
+    pushMapUndoSnapshot();
+
+    if (mapClipboard.type === "pin") {
+      const cloned = JSON.parse(JSON.stringify(mapClipboard.data));
+      if (simLastMx >= 0 && simLastMy >= 0) {
+        cloned.nx = Math.max(0.02, Math.min(0.98, simLastMx / 900));
+        cloned.ny = Math.max(0.02, Math.min(0.98, simLastMy / 600));
+      } else {
+        cloned.nx = Math.min(0.96, (cloned.nx || 0.5) + 0.03);
+        cloned.ny = Math.min(0.96, (cloned.ny || 0.5) + 0.03);
+      }
+      layer.pins.push(cloned);
+      selectedMapObject = { type: "pin", index: layer.pins.length - 1 };
+      renderMapPinsList();
+      await persistCurrentDoc("편집자", `[${layer.name}] 핀 붙여넣기: '${cloned.name}'`);
+    } else if (mapClipboard.type === "region") {
+      const cloned = JSON.parse(JSON.stringify(mapClipboard.data));
+      if (simLastMx >= 0 && simLastMy >= 0) {
+        cloned.x = Math.max(20, Math.min(880 - cloned.w, Math.round(simLastMx - cloned.w / 2)));
+        cloned.y = Math.max(20, Math.min(580 - cloned.h, Math.round(simLastMy - cloned.h / 2)));
+      } else {
+        cloned.x = Math.min(860 - cloned.w, cloned.x + 25);
+        cloned.y = Math.min(560 - cloned.h, cloned.y + 25);
+      }
+      layer.customRegions.push(cloned);
+      selectedMapObject = { type: "region", index: layer.customRegions.length - 1 };
+      renderMapRegionsList();
+      simRebuildRoute();
+      await persistCurrentDoc("편집자", `[${layer.name}] 영역 붙여넣기: '${cloned.name || "구역"}'`);
+    }
+  }
+
+  async function deleteSelectedMapObject() {
+    if (!selectedMapObject) return;
+    const layer = getActiveMapLayer();
+    if (selectedMapObject.type === "pin" && layer.pins[selectedMapObject.index]) {
+      const idx = selectedMapObject.index;
+      selectedMapObject = null;
+      await deleteMapPin(idx);
+    } else if (selectedMapObject.type === "region" && layer.customRegions[selectedMapObject.index]) {
+      const idx = selectedMapObject.index;
+      selectedMapObject = null;
+      await deleteMapRegion(idx);
+    }
+  }
+
+  /* ==================== 카메라 확대/축소 & 화면 이동 ==================== */
+  const simFitScale = () => Math.min(simViewW / MAP_W, simViewH / MAP_H) || 1;
+  const simScale = () => simFitScale() * simZoom;
+  const simTol = px => (simIsTouch ? px * 1.6 : px) / simScale();
+  const simMaxZoom = () => Math.max(4, 2.5 / simFitScale());
+
+  // 지도가 화면보다 작은 축은 가운데 정렬, 큰 축은 빈 곳이 안 보이게 제한
+  function clampMapPan() {
+    const k = simScale();
+    const fix = (pan, view, world) => world * k <= view ? (view - world * k) / 2 : Math.max(view - world * k, Math.min(0, pan));
+    simPanX = fix(simPanX, simViewW, MAP_W);
+    simPanY = fix(simPanY, simViewH, MAP_H);
+  }
+
+  function updateZoomLabel() {
+    const lbl = document.getElementById("simZoomLabel");
+    if (lbl) lbl.textContent = `${Math.round(simZoom * 100)}%`;
+  }
+
+  function applyZoomAtPoint(newZoom, pivotX, pivotY) {
+    const worldX = (pivotX - simPanX) / simScale();
+    const worldY = (pivotY - simPanY) / simScale();
+    simZoom = Math.max(1, Math.min(simMaxZoom(), newZoom));
+    simPanX = pivotX - worldX * simScale();
+    simPanY = pivotY - worldY * simScale();
+    clampMapPan();
+    updateZoomLabel();
+  }
+
+  function adjustMapZoom(delta) {
+    applyZoomAtPoint(simZoom + delta, simViewW / 2, simViewH / 2);
+  }
+
+  function resetMapCamera() {
+    simZoom = 1.0;
+    simPanX = 0;
+    simPanY = 0;
+    clampMapPan();
+    updateZoomLabel();
+  }
+
+  // 화면 크기에 맞춰 캔버스 해상도 조정. 세로로 긴 화면에서는 지도가 화면을 꽉 채우게 확대
+  function syncSimCanvasSize(c) {
+    const w = c.clientWidth, h = c.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+    if (simViewReady && w === simViewW && h === simViewH && c.width === bw && c.height === bh) return;
+    const prevCx = (simViewW / 2 - simPanX) / simScale();
+    const prevCy = (simViewH / 2 - simPanY) / simScale();
+    const bigChange = !simViewReady || Math.abs(w - simViewW) > 40 || Math.abs(h - simViewH) > 150;
+    simViewW = w; simViewH = h;
+    c.width = bw; c.height = bh;
+    let cx = prevCx, cy = prevCy;
+    if (bigChange) {
+      simZoom = Math.max(1, Math.max(w / MAP_W, h / MAP_H) / simFitScale());
+      if (simZoom < 1.08) simZoom = 1;
+      cx = simPlayer.x; cy = simPlayer.y;
+    }
+    simPanX = w / 2 - cx * simScale();
+    simPanY = h / 2 - cy * simScale();
+    simViewReady = true;
+    clampMapPan();
+    updateZoomLabel();
+  }
+
+  /* ==================== 격자 크기 ==================== */
+  function getMapGrid() {
+    const layer = getActiveMapLayer();
+    const px = Number(layer.gridPx), m = Number(layer.gridMeters);
+    return {
+      px: px >= 10 && px <= 150 ? px : GRID_DEFAULT_PX,
+      meters: m > 0 ? m : GRID_DEFAULT_METERS
+    };
+  }
+  const simMpp = () => { const g = getMapGrid(); return g.meters / g.px; };
+  const simFmtDist = m => m >= 1000 ? +(m / 1000).toFixed(2) + "km" : +m.toFixed(m < 10 ? 1 : 0) + "m";
+
+  function openMapGridModal() {
+    const g = getMapGrid();
+    document.getElementById("mapGridMetersInput").value = g.meters;
+    document.getElementById("mapGridPxInput").value = g.px;
+    updateMapGridPreview();
+    openModal("mapGridModal");
+  }
+
+  function fillMapGridDefaults() {
+    document.getElementById("mapGridMetersInput").value = GRID_DEFAULT_METERS;
+    document.getElementById("mapGridPxInput").value = GRID_DEFAULT_PX;
+    updateMapGridPreview();
+  }
+
+  function readMapGridInputs() {
+    const meters = Number(document.getElementById("mapGridMetersInput").value);
+    const px = Number(document.getElementById("mapGridPxInput").value);
+    return (meters >= 1 && meters <= 100000 && px >= 10 && px <= 150) ? { meters, px } : null;
+  }
+
+  function updateMapGridPreview() {
+    const g = readMapGridInputs();
+    document.getElementById("mapGridPreview").textContent = g
+      ? `지도 전체: 가로 ${simFmtDist(MAP_W / g.px * g.meters)} × 세로 ${simFmtDist(MAP_H / g.px * g.meters)} (약 ${+(MAP_W / g.px).toFixed(1)} × ${+(MAP_H / g.px).toFixed(1)}칸)`
+      : "거리는 1~100000m, 화면 크기는 10~150 사이로 입력하세요.";
+  }
+
+  async function saveMapGrid() {
+    const g = readMapGridInputs();
+    if (!g) { alert("거리는 1~100000m, 화면 크기는 10~150 사이로 입력하세요."); return; }
+    pushMapUndoSnapshot();
+    const layer = getActiveMapLayer();
+    layer.gridMeters = g.meters;
+    layer.gridPx = g.px;
+    closeModal("mapGridModal");
+    await persistCurrentDoc("편집자", `[${layer.name}] 격자 크기 변경: 1칸 = ${g.meters}m`);
+  }
+
+  /* ==================== 터치용 토글 · 전체화면 · 선택 항목 도구 ==================== */
+  function toggleMapPanMode() {
+    mapPanMode = !mapPanMode;
+    document.getElementById("mapPanToggleBtn").classList.toggle("active", mapPanMode);
+  }
+
+  function toggleMapWaypointMode() {
+    mapWaypointMode = !mapWaypointMode;
+    document.getElementById("mapWaypointToggleBtn").classList.toggle("active", mapWaypointMode);
+    if (mapWaypointMode) setMapInteractionMode("navigate");
+  }
+
+  function toggleMapFullscreen(force) {
+    const ws = document.querySelector(".map-workspace");
+    const on = typeof force === "boolean" ? force : !ws.classList.contains("fullscreen");
+    ws.classList.toggle("fullscreen", on);
+    document.body.classList.toggle("map-fullscreen-open", on);
+    document.getElementById("mapFullscreenBtn").textContent = on ? "✕ 전체화면 닫기" : "⛶ 전체화면";
+  }
+
+  function editSelectedMapObject() {
+    if (!selectedMapObject) return;
+    if (selectedMapObject.type === "pin") openEditMapLabelModal(selectedMapObject.index);
+    else openEditMapRegionModal(selectedMapObject.index);
+  }
+
+  async function duplicateSelectedMapObject() {
+    if (!copySelectedMapObject()) return;
+    simLastMx = -1;
+    simLastMy = -1;
+    await pasteMapClipboardObject();
+  }
+
+  function updateMapSelBar() {
+    const bar = document.getElementById("mapSelBar");
+    if (!bar) return;
+    const layer = getActiveMapLayer();
+    const sel = selectedMapObject;
+    const obj = sel && (sel.type === "pin" ? layer.pins : layer.customRegions)[sel.index];
+    bar.classList.toggle("show", Boolean(obj) && !simRegionEdit);
+    if (obj) {
+      const name = obj.name || (sel.type === "pin" ? "핀" : `영역 #${sel.index + 1}`);
+      const el = document.getElementById("mapSelName");
+      if (el.textContent !== name) el.textContent = name;
+    }
+  }
+
+  /* ==================== 영역 이동 · 크기 조절 ==================== */
+  const regionCorners = r => [
+    { h: "nw", x: r.x, y: r.y }, { h: "ne", x: r.x + r.w, y: r.y },
+    { h: "sw", x: r.x, y: r.y + r.h }, { h: "se", x: r.x + r.w, y: r.y + r.h }
+  ];
+
+  function hitRegionHandle(mx, my) {
+    if (!selectedMapObject || selectedMapObject.type !== "region") return null;
+    const reg = getActiveMapLayer().customRegions[selectedMapObject.index];
+    if (!reg) return null;
+    let best = null, bestD = simTol(11);
+    regionCorners(reg).forEach(p => {
+      const d = Math.hypot(mx - p.x, my - p.y);
+      if (d <= bestD) { best = p.h; bestD = d; }
+    });
+    return best;
+  }
+
+  function beginRegionEdit(idx, handle, mx, my) {
+    const reg = getActiveMapLayer().customRegions[idx];
+    simRegionEdit = { idx, handle, start: { x: mx, y: my }, orig: { x: reg.x, y: reg.y, w: reg.w, h: reg.h }, changed: false };
+  }
+
+  function updateRegionEdit(mx, my) {
+    const ed = simRegionEdit, o = ed.orig;
+    const reg = getActiveMapLayer().customRegions[ed.idx];
+    if (!reg) return;
+    const dx = Math.round(mx - ed.start.x), dy = Math.round(my - ed.start.y);
+    if (!ed.changed) {
+      if (Math.hypot(dx, dy) < 3) return; // 단순 클릭은 선택만
+      pushMapUndoSnapshot();
+      ed.changed = true;
+    }
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    if (ed.handle === "move") {
+      reg.x = clamp(o.x + dx, 0, Math.max(0, MAP_W - o.w));
+      reg.y = clamp(o.y + dy, 0, Math.max(0, MAP_H - o.h));
+      return;
+    }
+    let x1 = o.x, y1 = o.y, x2 = o.x + o.w, y2 = o.y + o.h;
+    if (ed.handle.includes("w")) x1 = clamp(x1 + dx, 0, x2 - 20);
+    if (ed.handle.includes("e")) x2 = clamp(x2 + dx, x1 + 20, MAP_W);
+    if (ed.handle.includes("n")) y1 = clamp(y1 + dy, 0, y2 - 20);
+    if (ed.handle.includes("s")) y2 = clamp(y2 + dy, y1 + 20, MAP_H);
+    Object.assign(reg, { x: x1, y: y1, w: x2 - x1, h: y2 - y1 });
+  }
+
+  async function finishRegionEdit() {
+    const ed = simRegionEdit;
+    simRegionEdit = null;
+    if (!ed || !ed.changed) return;
+    const layer = getActiveMapLayer();
+    const reg = layer.customRegions[ed.idx];
+    if (!reg) return;
+    renderMapRegionsList();
+    simRebuildRoute();
+    await persistCurrentDoc("편집자", `[${layer.name}] 영역 ${ed.handle === "move" ? "이동" : "크기 조절"}: '${reg.name || "구역"}'`);
+  }
+
+  function cancelRegionEdit() {
+    const ed = simRegionEdit;
+    simRegionEdit = null;
+    if (!ed || !ed.changed) return;
+    Object.assign(getActiveMapLayer().customRegions[ed.idx], ed.orig);
+    mapUndoStack.pop();
+    updateUndoRedoButtons();
+  }
 
   function ensureMapData() {
     if (!docState.mapData || typeof docState.mapData !== "object") {
@@ -2373,6 +2921,26 @@
       return (((x - cx) * (x - cx)) / (rx * rx) + ((y - cy) * (y - cy)) / (ry * ry)) <= 1;
     }
     return x >= reg.x && x <= reg.x + reg.w && y >= reg.y && y <= reg.y + reg.h;
+  }
+
+  function hitTestMapObject(mx, my) {
+    const layer = getActiveMapLayer();
+    // 핀 우선 검사
+    for (let i = (layer.pins || []).length - 1; i >= 0; i--) {
+      const pin = layer.pins[i];
+      const px = pin.nx * 900;
+      const py = pin.ny * 600;
+      if (Math.hypot(mx - px, my - py) <= 16 || (Math.abs(mx - px) <= 45 && my >= py - 34 && my <= py + 8)) {
+        return { type: "pin", index: i };
+      }
+    }
+    // 커스텀 영역 검사
+    for (let i = (layer.customRegions || []).length - 1; i >= 0; i--) {
+      if (isPointInCustomRegion(mx, my, layer.customRegions[i])) {
+        return { type: "region", index: i };
+      }
+    }
+    return null;
   }
 
   const simIsWall = (col, row) => {
@@ -2441,6 +3009,7 @@
     const md = ensureMapData();
     if (md.activeMapId === mapId) return;
     md.activeMapId = mapId;
+    selectedMapObject = null;
     resetSimRoute();
     simPlayer.x = 440;
     simPlayer.y = 295;
@@ -2453,6 +3022,7 @@
     const name = prompt("새로 추가할 지도(층/지역) 이름을 입력하세요 (예: 4층 천공의 탑, 5층 대마경):", "4층 새 지도");
     if (!name || !name.trim()) return;
     const usePreset = confirm("기본 월드맵 지형을 복사해서 시작할까요?\n[확인] 기본 지형 복사 · [취소] 빈 도화지로 시작");
+    pushMapUndoSnapshot();
     const md = ensureMapData();
     const newId = "map-" + Date.now().toString(36);
     md.maps.push({
@@ -2463,6 +3033,7 @@
       customRegions: []
     });
     md.activeMapId = newId;
+    selectedMapObject = null;
     resetSimRoute();
     simPlayer.x = 440;
     simPlayer.y = 295;
@@ -2473,6 +3044,7 @@
     const layer = getActiveMapLayer();
     const next = prompt("현재 지도 탭의 새 이름을 입력하세요:", layer.name);
     if (!next || !next.trim()) return;
+    pushMapUndoSnapshot();
     const prev = layer.name;
     layer.name = next.trim();
     await persistCurrentDoc("편집자", `지도 탭 이름 변경: '${prev}' → '${layer.name}'`);
@@ -2486,8 +3058,10 @@
     }
     const layer = getActiveMapLayer();
     if (!confirm(`'${layer.name}' 지도 탭과 내부 핀·영역을 삭제할까요?`)) return;
+    pushMapUndoSnapshot();
     md.maps = md.maps.filter(m => m.id !== layer.id);
     md.activeMapId = md.maps[0].id;
+    selectedMapObject = null;
     resetSimRoute();
     await persistCurrentDoc("편집자", `지도 탭 삭제: '${layer.name}'`);
   }
@@ -2506,10 +3080,10 @@
     if (regBtn) regBtn.classList.toggle("active", mode === "region");
 
     if (hintEl) {
-      if (mode === "label") hintEl.textContent = "지도 위 원하는 위치를 클릭하면 일반 지명 핀을 등록합니다.";
+      if (mode === "label") hintEl.textContent = "지도 위를 클릭하면 일반 지명 핀을 등록합니다. (기존 핀/영역 클릭 시 선택)";
       else if (mode === "hidden") hintEl.textContent = "✨ 히든 피스가 숨겨진 위치를 클릭하면 다이아몬드 광채 핀을 등록합니다.";
-      else if (mode === "region") hintEl.textContent = "🎨 지도 위를 드래그하면 원하는 크기와 색상의 지형 영역을 추가합니다.";
-      else hintEl.textContent = "빈 땅을 좌클릭+드래그하면 이동 경로가 설정됩니다.";
+      else if (mode === "region") hintEl.textContent = "🎨 빈 곳을 드래그하면 새 영역, 영역을 끌면 이동, 선택한 영역의 모서리 점을 끌면 크기 조절";
+      else hintEl.textContent = "빈 땅을 드래그하면 이동 경로가 설정됩니다. (터치: 두 손가락으로 확대·이동)";
     }
   }
 
@@ -2624,7 +3198,7 @@
   }
 
   const simFmtTime = s => s <= 0 ? "0초" : (s >= 60 ? Math.floor(s / 60) + "분 " + Math.floor(s % 60) + "초" : s.toFixed(1) + "초");
-  const simLandSpd = () => (5 / SIM_MPP) * (1 + simAgi * 0.0004) * (simBoots ? 1.8 : 1.0);
+  const simLandSpd = () => (5 / simMpp()) * (1 + simAgi * 0.0004) * (simBoots ? 1.8 : 1.0);
 
   function simCalcCycleTime(timePx) {
     let sp = simLandSpd(), reg = 30 * (1 + simEng * 0.0002), t = 0, rem = timePx, s = simCurS, d = simDelay, ex = simExh;
@@ -2647,13 +3221,16 @@
     return t + fullRunT + (rem - fullRunDist) / sp;
   }
 
+  /* 화면 픽셀 좌표 → 줌/팬이 적용된 월드 좌표(0~900, 0~600) 변환 */
   function getSimCanvasLogicalXY(canvas, clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
+    const vx = clientX - rect.left;
+    const vy = clientY - rect.top;
     return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY
+      x: (vx - simPanX) / simScale(),
+      y: (vy - simPanY) / simScale(),
+      rawX: vx,
+      rawY: vy
     };
   }
 
@@ -2700,15 +3277,23 @@
     }
     listEl.innerHTML = layer.pins.map((pin, idx) => {
       const isHidden = pin.kind === "hidden";
+      const isSel = selectedMapObject && selectedMapObject.type === "pin" && selectedMapObject.index === idx;
       const prefix = isHidden ? "✨ [히든]" : "●";
       const noteTxt = pin.note ? ` (${pin.note})` : "";
       return `
-        <span class="map-pin-tag ${isHidden ? "hidden-piece" : ""}" onclick="openEditMapLabelModal(${idx})" title="클릭해서 수정">
+        <span class="map-pin-tag ${isHidden ? "hidden-piece" : ""} ${isSel ? "selected-item" : ""}" onclick="selectAndEditPin(${idx})" title="클릭해서 선택/수정">
           <span style="color:${pin.color || (isHidden ? '#00cec9' : '#f1c40f')};">${prefix}</span> ${escapeHtmlText(pin.name)}${escapeHtmlText(noteTxt)}
           <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapPin(${idx});" title="삭제">✕</span>
         </span>
       `;
     }).join("");
+  }
+
+  function selectAndEditPin(idx) {
+    selectedMapObject = { type: "pin", index: idx };
+    renderMapPinsList();
+    renderMapRegionsList();
+    openEditMapLabelModal(idx);
   }
 
   function openNewMapLabelModal(nx, ny, defaultKind = "normal") {
@@ -2751,17 +3336,21 @@
     const color = hexTyped || document.getElementById("mapLabelColorInput").value || "#f1c40f";
     const editIdxStr = document.getElementById("mapLabelEditIndex").value;
 
+    pushMapUndoSnapshot();
     const layer = getActiveMapLayer();
     if (editIdxStr !== "") {
       const idx = parseInt(editIdxStr, 10);
       if (layer.pins[idx]) {
         layer.pins[idx] = { name, nx, ny, kind, note, color };
+        selectedMapObject = { type: "pin", index: idx };
       }
     } else {
       layer.pins.push({ name, nx, ny, kind, note, color });
+      selectedMapObject = { type: "pin", index: layer.pins.length - 1 };
     }
     closeModal("mapLabelModal");
     renderMapPinsList();
+    renderMapRegionsList();
     await persistCurrentDoc("편집자", `[${layer.name}] ${kind === "hidden" ? "히든 피스" : "지명"} 핀 저장: '${name}'`);
   }
 
@@ -2769,7 +3358,11 @@
     const layer = getActiveMapLayer();
     const removed = layer.pins[idx];
     if (!removed) return;
+    pushMapUndoSnapshot();
     layer.pins.splice(idx, 1);
+    if (selectedMapObject && selectedMapObject.type === "pin" && selectedMapObject.index === idx) {
+      selectedMapObject = null;
+    }
     renderMapPinsList();
     await persistCurrentDoc("편집자", `[${layer.name}] 핀 삭제: '${removed.name}'`);
   }
@@ -2786,13 +3379,21 @@
     listEl.innerHTML = layer.customRegions.map((reg, idx) => {
       const label = reg.name || `영역 #${idx + 1}`;
       const multTxt = Number(reg.mult) === 0 ? "이동불가" : `${reg.mult}x`;
+      const isSel = selectedMapObject && selectedMapObject.type === "region" && selectedMapObject.index === idx;
       return `
-        <span class="map-pin-tag" onclick="openEditMapRegionModal(${idx})" title="클릭해서 영역 수정">
+        <span class="map-pin-tag ${isSel ? "selected-item" : ""}" onclick="selectAndEditRegion(${idx})" title="클릭해서 영역 선택/수정">
           <span style="color:${reg.color || '#27ae60'};">■</span> ${escapeHtmlText(label)} (${multTxt})
           <span class="map-pin-del" onclick="event.stopPropagation(); deleteMapRegion(${idx});" title="삭제">✕</span>
         </span>
       `;
     }).join("");
+  }
+
+  function selectAndEditRegion(idx) {
+    selectedMapObject = { type: "region", index: idx };
+    renderMapPinsList();
+    renderMapRegionsList();
+    openEditMapRegionModal(idx);
   }
 
   function openNewMapRegionModal(x, y, w, h) {
@@ -2831,8 +3432,8 @@
 
   async function saveMapRegion() {
     const editIdxStr = document.getElementById("mapRegionEditIndex").value;
-    const x = parseFloat(document.getElementById("mapRegionX").value) || 100;
-    const y = parseFloat(document.getElementById("mapRegionY").value) || 100;
+    const x = parseFloat(document.getElementById("mapRegionX").value) || 0;
+    const y = parseFloat(document.getElementById("mapRegionY").value) || 0;
     const w = Math.max(20, parseFloat(document.getElementById("mapRegionW").value) || 80);
     const h = Math.max(20, parseFloat(document.getElementById("mapRegionH").value) || 80);
     const name = document.getElementById("mapRegionNameInput").value.trim();
@@ -2841,14 +3442,19 @@
     const hexTyped = normalizeHexColor(document.getElementById("mapRegionColorHexInput").value);
     const color = hexTyped || document.getElementById("mapRegionColorInput").value || "#27ae60";
 
+    pushMapUndoSnapshot();
     const layer = getActiveMapLayer();
     const regObj = { x, y, w, h, name, shape, mult: isNaN(mult) ? 1.0 : mult, color };
     if (editIdxStr !== "") {
-      layer.customRegions[parseInt(editIdxStr, 10)] = regObj;
+      const idx = parseInt(editIdxStr, 10);
+      layer.customRegions[idx] = regObj;
+      selectedMapObject = { type: "region", index: idx };
     } else {
       layer.customRegions.push(regObj);
+      selectedMapObject = { type: "region", index: layer.customRegions.length - 1 };
     }
     closeModal("mapRegionModal");
+    renderMapPinsList();
     renderMapRegionsList();
     simRebuildRoute();
     await persistCurrentDoc("편집자", `[${layer.name}] 지도 영역 저장: '${name || "구역"}'`);
@@ -2865,7 +3471,11 @@
     const layer = getActiveMapLayer();
     const removed = layer.customRegions[idx];
     if (!removed) return;
+    pushMapUndoSnapshot();
     layer.customRegions.splice(idx, 1);
+    if (selectedMapObject && selectedMapObject.type === "region" && selectedMapObject.index === idx) {
+      selectedMapObject = null;
+    }
     renderMapRegionsList();
     simRebuildRoute();
     await persistCurrentDoc("편집자", `[${layer.name}] 지도 영역 삭제`);
@@ -2955,7 +3565,7 @@
         ? "#95a5a6"
         : (simExh ? "linear-gradient(90deg, #c0392b, #e74c3c)" : (simPlayer.run ? "linear-gradient(90deg, #e67e22, #f39c12)" : "linear-gradient(90deg, #27ae60, #2ecc71)"));
       txtEl.innerText = Math.ceil(simCurS) + " / " + simMaxS;
-      const ms = (curSpd * SIM_MPP).toFixed(2);
+      const ms = (curSpd * simMpp()).toFixed(2);
       const tMult = simGetTerrainMult(simPlayer.x, simPlayer.y);
       const wt = tMult !== 1.0 ? ` [지형 ${tMult}x]` : "";
       if (simDrag) { stEl.innerText = "경로 설정 중..."; stEl.style.color = "#74b9ff"; }
@@ -2965,12 +3575,20 @@
       else { stEl.innerText = (simCurS < simMaxS ? "회복 중" : "최대치") + " (" + ms + "m/s)" + wt; stEl.style.color = "#2ecc71"; }
     }
 
-    ctx.clearRect(0, 0, c.width, c.height);
-    ctx.strokeStyle = "rgba(0,0,0,0.08)";
-    ctx.lineWidth = 1;
-    for (let r = 0; r < SIM_ROWS; r++) {
-      for (let col = 0; col < SIM_COLS; col++) ctx.strokeRect(col * SIM_TS, r * SIM_TS, SIM_TS, SIM_TS);
-    }
+    // 캔버스 전체 배경 채움 및 줌/팬 카메라 변환 적용
+    syncSimCanvasSize(c);
+    updateMapSelBar();
+    const dpr = c.width / simViewW;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#2f3640";
+    ctx.fillRect(0, 0, simViewW, simViewH);
+
+    ctx.save();
+    ctx.translate(simPanX, simPanY);
+    ctx.scale(simScale(), simScale());
+
+    ctx.fillStyle = "#dcdde1";
+    ctx.fillRect(0, 0, MAP_W, MAP_H);
 
     const layer = getActiveMapLayer();
 
@@ -2994,11 +3612,12 @@
     }
 
     // 유저가 직접 추가한 커스텀 영역 렌더링
-    (layer.customRegions || []).forEach(reg => {
+    (layer.customRegions || []).forEach((reg, idx) => {
+      const isSelected = selectedMapObject && selectedMapObject.type === "region" && selectedMapObject.index === idx;
       ctx.save();
       ctx.fillStyle = hexToRgba(reg.color || "#27ae60", Number(reg.mult) === 0 ? 0.55 : 0.34);
-      ctx.strokeStyle = reg.color || "#27ae60";
-      ctx.lineWidth = 2.2;
+      ctx.strokeStyle = isSelected ? "#ffeaa7" : (reg.color || "#27ae60");
+      ctx.lineWidth = isSelected ? 3.5 : 2.2;
       if (Number(reg.mult) === 0) ctx.setLineDash([6, 4]);
       ctx.beginPath();
       if (reg.shape === "circle") {
@@ -3059,17 +3678,56 @@
       }
     }
 
+    // 격자선
+    const gridPx = getMapGrid().px;
+    ctx.strokeStyle = "rgba(0,0,0,0.13)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let gx = 0; gx <= MAP_W; gx += gridPx) { ctx.moveTo(gx, 0); ctx.lineTo(gx, MAP_H); }
+    for (let gy = 0; gy <= MAP_H; gy += gridPx) { ctx.moveTo(0, gy); ctx.lineTo(MAP_W, gy); }
+    ctx.stroke();
+
+    // 선택한 영역의 크기 조절 모서리 점
+    if (mapInteractionMode === "region" && selectedMapObject && selectedMapObject.type === "region") {
+      const sel = (layer.customRegions || [])[selectedMapObject.index];
+      if (sel) {
+        const k = simScale(), hr = (simIsTouch ? 9 : 6) / k;
+        ctx.save();
+        ctx.setLineDash([5 / k, 4 / k]);
+        ctx.strokeStyle = "#1e272e";
+        ctx.lineWidth = 1.5 / k;
+        ctx.strokeRect(sel.x, sel.y, sel.w, sel.h);
+        ctx.setLineDash([]);
+        ctx.lineWidth = 2 / k;
+        regionCorners(sel).forEach(p => {
+          ctx.beginPath(); ctx.arc(p.x, p.y, hr, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffffff"; ctx.fill(); ctx.stroke();
+        });
+        ctx.restore();
+      }
+    }
+
     // 일반 지명 핀 & 히든 피스 핀 렌더링
     const pulse = 0.5 + 0.5 * Math.sin(now / 260);
-    (layer.pins || []).forEach(pin => {
-      const px = pin.nx * c.width;
-      const py = pin.ny * c.height;
+    (layer.pins || []).forEach((pin, idx) => {
+      const px = pin.nx * MAP_W;
+      const py = pin.ny * MAP_H;
       const isHidden = pin.kind === "hidden";
+      const isSelected = selectedMapObject && selectedMapObject.type === "pin" && selectedMapObject.index === idx;
       const pinColor = pin.color || (isHidden ? "#00cec9" : "#f1c40f");
 
       ctx.save();
+      if (isSelected) {
+        ctx.beginPath();
+        ctx.arc(px, py, 14, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ffeaa7";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
       if (isHidden) {
-        // 히든 피스 외곽 맥동 오라 + 다이아몬드(◆) 마커
         ctx.beginPath();
         ctx.arc(px, py, 9 + pulse * 4, 0, Math.PI * 2);
         ctx.fillStyle = hexToRgba(pinColor, 0.28);
@@ -3100,12 +3758,12 @@
       ctx.font = 'bold 12px "Malgun Gothic"';
       const tw = ctx.measureText(displayLabel).width;
       const bw = tw + 14, bh = 22;
-      const bx = Math.max(4, Math.min(c.width - bw - 4, px - bw / 2));
+      const bx = Math.max(4, Math.min(MAP_W - bw - 4, px - bw / 2));
       const by = Math.max(4, py - bh - (isHidden ? 11 : 7));
       ctx.fillStyle = isHidden ? "rgba(15, 28, 36, 0.92)" : "rgba(30, 39, 46, 0.86)";
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 5); ctx.fill();
-      ctx.strokeStyle = pinColor;
-      ctx.lineWidth = isHidden ? 1.6 : 1.2;
+      ctx.strokeStyle = isSelected ? "#ffeaa7" : pinColor;
+      ctx.lineWidth = isSelected ? 2.2 : (isHidden ? 1.6 : 1.2);
       ctx.stroke();
       ctx.fillStyle = pinColor;
       ctx.textAlign = "center";
@@ -3146,7 +3804,7 @@
       ctx.stroke();
 
       if (simHov && simLastMx >= 0 && simPlayer.path.length) {
-        let pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], minD = 14;
+        let pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], minD = simTol(14);
         simHov = null;
         for (let i = 0; i < pts.length - 1; i++) {
           let p1 = pts[i], p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y, l2 = dx * dx + dy * dy;
@@ -3181,14 +3839,17 @@
         ctx.strokeStyle = "#2d3436"; ctx.stroke();
       }
 
-      let meters = Math.round(targetInfo.px * SIM_MPP);
+      let meters = Math.round(targetInfo.px * simMpp());
       let dStr = meters >= 1000 ? (meters / 1000).toFixed(2) + "km" : meters + "m";
       let l1 = (simHov ? "📍 해당 지점까지: " : "📏 남은 거리: ") + dStr;
       let l2 = "🚶 기본: " + simFmtTime(targetInfo.timePx / simLandSpd()) + " | 🏃 달리기: " + simFmtTime(simCalcCycleTime(targetInfo.timePx));
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); // 화면 좌표로 전환
+      const tx = simPanX + targetInfo.x * simScale(), ty = simPanY + targetInfo.y * simScale();
       ctx.font = 'bold 12px "Malgun Gothic"';
       let bw = Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + 22, bh = 44;
-      let bx = Math.max(10, Math.min(c.width - bw - 10, targetInfo.x - bw / 2));
-      let by = targetInfo.y - bh - 12 < 10 ? targetInfo.y + 16 : targetInfo.y - bh - 12;
+      let bx = Math.max(6, Math.min(simViewW - bw - 6, tx - bw / 2));
+      let by = ty - bh - 12 < 6 ? ty + 16 : ty - bh - 12;
       ctx.fillStyle = "rgba(25,32,38,0.85)";
       ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 8); ctx.fill();
       ctx.strokeStyle = simHov ? "#ffeaa7" : "#74b9ff";
@@ -3201,6 +3862,7 @@
       ctx.fillStyle = "#dfe6e9";
       ctx.font = '11.5px "Malgun Gothic"';
       ctx.fillText(l2, bx + 11, by + 24);
+      ctx.restore();
     }
 
     ctx.beginPath();
@@ -3211,17 +3873,50 @@
     ctx.strokeStyle = "white";
     ctx.stroke();
 
+    ctx.restore();
+
+    // 화면 고정 축척 바 (카메라 변환 바깥에 고정)
+    const grid = getMapGrid();
+    const sy = simViewH - 48;
     ctx.fillStyle = "rgba(47,54,64,0.85)";
-    ctx.beginPath(); ctx.roundRect(25, 543, 120, 34, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(8, sy, 116, 40, 6); ctx.fill();
     ctx.strokeStyle = "#fff";
     ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(35, 560); ctx.lineTo(35, 565); ctx.lineTo(135, 565); ctx.lineTo(135, 560); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(16, sy + 17); ctx.lineTo(16, sy + 22); ctx.lineTo(116, sy + 22); ctx.lineTo(116, sy + 17); ctx.stroke();
     ctx.fillStyle = "#fff";
-    ctx.font = 'bold 11px "Malgun Gothic"';
     ctx.textAlign = "center";
-    ctx.fillText("750m (5칸)", 85, 554);
+    ctx.textBaseline = "middle";
+    ctx.font = 'bold 11px "Malgun Gothic"';
+    ctx.fillText(simFmtDist(100 / simScale() * simMpp()), 66, sy + 11);
+    ctx.font = '10px "Malgun Gothic"';
+    ctx.fillText(`1칸 = ${simFmtDist(grid.meters)}`, 66, sy + 31);
+
+    drawMapCompass(ctx, simViewW - 38, 46);
 
     requestAnimationFrame(simLoop);
+  }
+
+  /* 4자 모양 방위표 (북쪽이 위) */
+  function drawMapCompass(ctx, cx, cy) {
+    ctx.save();
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    ctx.beginPath(); ctx.roundRect(cx - 30, cy - 38, 60, 70, 10); ctx.fill();
+    ctx.strokeStyle = "#1e272e";
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(cx + 5, cy + 25);   // 세로선 아래
+    ctx.lineTo(cx + 5, cy - 18);   // 북쪽 끝
+    ctx.lineTo(cx - 16, cy + 10);  // 빗금
+    ctx.lineTo(cx + 18, cy + 10);  // 가로선
+    ctx.stroke();
+    ctx.fillStyle = "#d63031";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("N", cx + 5, cy - 28);
+    ctx.restore();
   }
 
   function initFantasyWorldMapSimulator() {
@@ -3238,6 +3933,8 @@
     simBoots = Boolean(md.boots);
 
     updateSimStats();
+    updateZoomLabel();
+    updateUndoRedoButtons();
     renderMapTabsBar();
     renderMapPinsList();
     renderMapRegionsList();
@@ -3251,19 +3948,79 @@
       document.getElementById("sim-eng").oninput = updateSimStats;
       document.getElementById("sim-agi").oninput = updateSimStats;
 
-      window.addEventListener("keydown", e => {
+      // 마우스 휠 확대/축소
+      c.addEventListener("wheel", e => {
+        e.preventDefault();
+        const pt = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
+        const factor = e.deltaY < 0 ? 1.15 : (1 / 1.15);
+        applyZoomAtPoint(simZoom * factor, pt.rawX, pt.rawY);
+      }, { passive: false });
+
+      // 우클릭 기본 컨텍스트 메뉴 방지 (화면 드래그 이동용)
+      c.addEventListener("contextmenu", e => e.preventDefault());
+
+      // 키보드 단축키: Ctrl+Z, Ctrl+Shift+Z, Ctrl+C, Ctrl+V, Backspace/Delete, Space
+      window.addEventListener("keydown", async e => {
         if (!docState || (DOC_TYPE_META[docState.docType] || {}).hasMap !== true) return;
-        if (e.repeat) return;
+        const tag = (document.activeElement && document.activeElement.tagName) || "";
+        const isTyping = ["INPUT", "TEXTAREA", "SELECT"].includes(tag) || (document.activeElement && document.activeElement.isContentEditable);
+        const isModOpen = Boolean(document.querySelector(".wiki-modal-backdrop.open"));
+
         if (e.key === "Shift") simShiftDown = true;
-        if (e.key === "Alt" && simDrag && simLastMx >= 0 && simWalkOk(simLastMx, simLastMy)) {
+        if (e.key === "Escape" && !isModOpen && document.body.classList.contains("map-fullscreen-open")) toggleMapFullscreen(false);
+
+        if (!isTyping && !isModOpen) {
+          const ctrlOrCmd = e.ctrlKey || e.metaKey;
+          const lowerKey = e.key.toLowerCase();
+
+          // Undo: Ctrl+Z (Shift 제외)
+          if (ctrlOrCmd && !e.shiftKey && lowerKey === "z") {
+            e.preventDefault();
+            await undoMapEdit();
+            return;
+          }
+          // Redo: Ctrl+Shift+Z 또는 Ctrl+Y
+          if ((ctrlOrCmd && e.shiftKey && lowerKey === "z") || (ctrlOrCmd && lowerKey === "y")) {
+            e.preventDefault();
+            await redoMapEdit();
+            return;
+          }
+          // Copy: Ctrl+C
+          if (ctrlOrCmd && lowerKey === "c") {
+            if (copySelectedMapObject()) {
+              e.preventDefault();
+            }
+            return;
+          }
+          // Paste: Ctrl+V
+          if (ctrlOrCmd && lowerKey === "v") {
+            if (mapClipboard) {
+              e.preventDefault();
+              await pasteMapClipboardObject();
+            }
+            return;
+          }
+          // Delete / Backspace: 선택된 핀 또는 영역 삭제
+          if (e.key === "Backspace" || e.key === "Delete") {
+            if (selectedMapObject) {
+              e.preventDefault();
+              await deleteSelectedMapObject();
+              return;
+            }
+          }
+          // Space: 일시정지
+          if (e.code === "Space" && !e.repeat) {
+            e.preventDefault();
+            toggleSimPause();
+            return;
+          }
+        }
+
+        if (!e.repeat && e.key === "Alt" && simDrag && simLastMx >= 0 && simWalkOk(simLastMx, simLastMy)) {
           e.preventDefault();
           simPlayer.wps.push({ x: simLastMx, y: simLastMy });
           simPlayer.dest = { x: simLastMx, y: simLastMy };
           simRebuildRoute();
-        }
-        if (e.code === "Space" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) {
-          e.preventDefault();
-          toggleSimPause();
         }
       });
 
@@ -3271,16 +4028,66 @@
         if (e.key === "Shift") simShiftDown = false;
       });
 
-      c.onmousedown = e => {
+      // 경로 위에서 가장 가까운 지점
+      const findRoutePoint = (mx, my) => {
+        if (!simPlayer.path.length) return null;
+        const pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path];
+        let minD = simTol(14), found = null;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i], p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y, l2 = dx * dx + dy * dy;
+          const t = l2 ? Math.max(0, Math.min(1, ((mx - p1.x) * dx + (my - p1.y) * dy) / l2)) : 0;
+          const cx = p1.x + t * dx, cy = p1.y + t * dy, d = Math.hypot(mx - cx, my - cy);
+          if (d <= minD) { minD = d; found = { x: cx, y: cy, ...simCalcMetrics(pts, i, { x: cx, y: cy }) }; }
+        }
+        return found;
+      };
+
+      const startAction = e => {
+        const pt = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
+        const mx = pt.x, my = pt.y;
+
+        // 우클릭(button===2) 또는 휠클릭(button===1): 화면 팬(이동)
+        if (e.button === 2 || e.button === 1) {
+          e.preventDefault();
+          simPanDragging = true;
+          simPanStartClient = { x: e.clientX, y: e.clientY };
+          simPanOrigin = { x: simPanX, y: simPanY };
+          c.style.cursor = "grabbing";
+          return;
+        }
         if (e.button !== 0) return;
-        const { x: mx, y: my } = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
+
+        // 영역 모드: 모서리 점 → 크기 조절, 영역 안 → 이동
+        if (mapInteractionMode === "region") {
+          const handle = hitRegionHandle(mx, my);
+          if (handle) {
+            beginRegionEdit(selectedMapObject.index, handle, mx, my);
+            return;
+          }
+        }
+
+        // 편집 모드(핀/영역)일 때 기존 핀이나 영역을 클릭하면 선택
+        if (mapInteractionMode !== "navigate") {
+          const hit = hitTestMapObject(mx, my);
+          if (hit) {
+            selectedMapObject = hit;
+            renderMapPinsList();
+            renderMapRegionsList();
+            if (mapInteractionMode === "region" && hit.type === "region") beginRegionEdit(hit.index, "move", mx, my);
+            return;
+          } else {
+            selectedMapObject = null;
+            renderMapPinsList();
+            renderMapRegionsList();
+          }
+        }
 
         if (mapInteractionMode === "label") {
-          openNewMapLabelModal(mx / c.width, my / c.height, "normal");
+          openNewMapLabelModal(mx / MAP_W, my / MAP_H, "normal");
           return;
         }
         if (mapInteractionMode === "hidden") {
-          openNewMapLabelModal(mx / c.width, my / c.height, "hidden");
+          openNewMapLabelModal(mx / MAP_W, my / MAP_H, "hidden");
           return;
         }
         if (mapInteractionMode === "region") {
@@ -3289,7 +4096,19 @@
           return;
         }
 
-        if (e.altKey && simWalkOk(mx, my)) {
+        // 경로 탐색 모드에서도 핀/영역을 클릭하면 선택만 갱신 (경로 드래그는 정상 작동)
+        const hitInNav = hitTestMapObject(mx, my);
+        if (hitInNav) {
+          selectedMapObject = hitInNav;
+          renderMapPinsList();
+          renderMapRegionsList();
+        } else if (selectedMapObject) {
+          selectedMapObject = null;
+          renderMapPinsList();
+          renderMapRegionsList();
+        }
+
+        if ((e.altKey || mapWaypointMode) && simWalkOk(mx, my)) {
           e.preventDefault();
           simDrag = "alt_wp";
           simHov = null;
@@ -3299,25 +4118,30 @@
           simRebuildRoute();
           return;
         }
-        if (Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= 14) {
+        if (Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= simTol(14)) {
           simDrag = "p";
           simHov = null;
           return;
         }
-        let wIdx = simPlayer.wps.findIndex(w => Math.hypot(mx - w.x, my - w.y) <= 12);
+        let wIdx = simPlayer.wps.findIndex(w => Math.hypot(mx - w.x, my - w.y) <= simTol(12));
         if (wIdx >= 0) {
           simDrag = "wp";
           simDragWpIdx = wIdx;
           simHov = null;
           return;
         }
-        if (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= 14) {
+        if (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= simTol(14)) {
           simDrag = "d";
           simHov = null;
           simCurS = simMaxS;
           simDelay = 0;
           simExh = false;
           return;
+        }
+        // 터치: 경로 위를 톡 치면 그 지점까지의 거리 표시 (마우스 호버 대체)
+        if (e.isTap) {
+          const near = findRoutePoint(mx, my);
+          if (near) { simHov = near; simLastMx = mx; simLastMy = my; return; }
         }
         if (simWalkOk(mx, my)) {
           simDrag = "new";
@@ -3334,34 +4158,41 @@
         }
       };
 
-      c.onmousemove = e => {
-        const { x: mx, y: my } = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
+      const moveAction = e => {
+        if (simPanDragging && simPanStartClient && simPanOrigin) {
+          simPanX = simPanOrigin.x + (e.clientX - simPanStartClient.x);
+          simPanY = simPanOrigin.y + (e.clientY - simPanStartClient.y);
+          clampMapPan();
+          return;
+        }
+
+        const pt = getSimCanvasLogicalXY(c, e.clientX, e.clientY);
+        const mx = pt.x, my = pt.y;
         simLastMx = mx;
         simLastMy = my;
+
+        if (simRegionEdit) {
+          updateRegionEdit(mx, my);
+          return;
+        }
 
         if (mapInteractionMode === "label" || mapInteractionMode === "hidden") {
           c.style.cursor = "copy";
           return;
         }
         if (mapInteractionMode === "region") {
-          c.style.cursor = "crosshair";
-          if (simRegionDragStart) simRegionDragCurr = { x: mx, y: my };
+          const h = hitRegionHandle(mx, my);
+          const over = hitTestMapObject(mx, my);
+          c.style.cursor = h ? (h === "nw" || h === "se" ? "nwse-resize" : "nesw-resize") : (over && over.type === "region" && !simRegionDragStart ? "move" : "crosshair");
+          if (simRegionDragStart) simRegionDragCurr = { x: Math.max(0, Math.min(MAP_W, mx)), y: Math.max(0, Math.min(MAP_H, my)) };
           return;
         }
 
         if (!simDrag) {
           simHov = null;
-          if (simPlayer.path.length) {
-            let pts = [{ x: simPlayer.x, y: simPlayer.y }, ...simPlayer.path], minD = 14;
-            for (let i = 0; i < pts.length - 1; i++) {
-              let p1 = pts[i], p2 = pts[i + 1], dx = p2.x - p1.x, dy = p2.y - p1.y, l2 = dx * dx + dy * dy;
-              let t = l2 ? Math.max(0, Math.min(1, ((mx - p1.x) * dx + (my - p1.y) * dy) / l2)) : 0;
-              let cx = p1.x + t * dx, cy = p1.y + t * dy, d = Math.hypot(mx - cx, my - cy);
-              if (d <= minD) { minD = d; let m = simCalcMetrics(pts, i, { x: cx, y: cy }); simHov = { x: cx, y: cy, ...m }; }
-            }
-          }
-          let overWp = simPlayer.wps.some(w => Math.hypot(mx - w.x, my - w.y) <= 12);
-          c.style.cursor = (overWp || Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= 14 || (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= 14)) ? "grab" : (simHov ? "pointer" : "crosshair");
+          simHov = findRoutePoint(mx, my);
+          let overWp = simPlayer.wps.some(w => Math.hypot(mx - w.x, my - w.y) <= simTol(12));
+          c.style.cursor = (overWp || Math.hypot(mx - simPlayer.x, my - simPlayer.y) <= simTol(14) || (simPlayer.dest && Math.hypot(mx - simPlayer.dest.x, my - simPlayer.dest.y) <= simTol(14))) ? "grab" : (simHov ? "pointer" : "crosshair");
           return;
         }
         c.style.cursor = "grabbing";
@@ -3387,8 +4218,13 @@
         }
       };
 
-      window.addEventListener("mouseup", () => {
+      const endAction = () => {
+        if (simPanDragging) {
+          simPanDragging = false;
+          c.style.cursor = "crosshair";
+        }
         if (simDrag) simDrag = null;
+        if (simRegionEdit) finishRegionEdit();
         if (simRegionDragStart && simRegionDragCurr) {
           const rx = Math.min(simRegionDragStart.x, simRegionDragCurr.x);
           const ry = Math.min(simRegionDragStart.y, simRegionDragCurr.y);
@@ -3400,8 +4236,91 @@
             openNewMapRegionModal(rx, ry, rw, rh);
           }
         }
+      };
+
+      const cancelAction = () => {
+        simPending = null;
+        simPanDragging = false;
+        simDrag = null;
+        simRegionDragStart = null;
+        simRegionDragCurr = null;
+        cancelRegionEdit();
+      };
+
+      const pinchState = () => {
+        const [p, q] = [...simPointers.values()];
+        const rect = c.getBoundingClientRect();
+        return {
+          dist: Math.hypot(p.x - q.x, p.y - q.y) || 1,
+          x: (p.x + q.x) / 2 - rect.left,
+          y: (p.y + q.y) / 2 - rect.top
+        };
+      };
+
+      // 터치는 손가락이 움직이거나 뗄 때까지 보류 → 두 손가락 확대 중 경로가 지워지지 않음
+      const flushPending = isTap => {
+        const p = simPending;
+        simPending = null;
+        if (!p) return;
+        if (mapPanMode) {
+          simPanDragging = true;
+          simPanStartClient = { x: p.clientX, y: p.clientY };
+          simPanOrigin = { x: simPanX, y: simPanY };
+          return;
+        }
+        startAction({ ...p, isTap });
+      };
+
+      c.addEventListener("pointerdown", e => {
+        simIsTouch = e.pointerType !== "mouse";
+        if (!simIsTouch) { startAction(e); return; }
+        e.preventDefault();
+        try { c.setPointerCapture(e.pointerId); } catch (err) {}
+        simPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (simPointers.size === 1) {
+          simPending = { clientX: e.clientX, clientY: e.clientY, button: 0, altKey: false, preventDefault() {} };
+        } else if (simPointers.size === 2) {
+          cancelAction();
+          simPinch = pinchState();
+        }
       });
-      c.onmouseleave = () => { simHov = null; simLastMx = -1; simLastMy = -1; };
+
+      c.addEventListener("pointermove", e => {
+        if (e.pointerType === "mouse") { simIsTouch = false; moveAction(e); return; }
+        if (!simPointers.has(e.pointerId)) return;
+        simPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (simPinch) {
+          if (simPointers.size < 2) return;
+          const next = pinchState();
+          simPanX += next.x - simPinch.x;
+          simPanY += next.y - simPinch.y;
+          applyZoomAtPoint(simZoom * next.dist / simPinch.dist, next.x, next.y);
+          simPinch = next;
+          return;
+        }
+        if (simPending) {
+          if (Math.hypot(e.clientX - simPending.clientX, e.clientY - simPending.clientY) < 8) return;
+          flushPending(false);
+        }
+        moveAction(e);
+      });
+
+      const releasePointer = (e, cancelled) => {
+        if (e.pointerType === "mouse") { endAction(); return; }
+        if (!simPointers.delete(e.pointerId)) return;
+        if (simPinch) {
+          if (!simPointers.size) simPinch = null;
+          return;
+        }
+        if (cancelled) { cancelAction(); return; }
+        flushPending(true);
+        endAction();
+      };
+      window.addEventListener("pointerup", e => releasePointer(e, false));
+      window.addEventListener("pointercancel", e => releasePointer(e, true));
+      c.addEventListener("pointerleave", e => {
+        if (e.pointerType === "mouse") { simHov = null; simLastMx = -1; simLastMy = -1; }
+      });
     }
 
     if (!simLoopStarted) {
@@ -3947,6 +4866,9 @@
   popup = document.getElementById("footnote-popup");
   popup.addEventListener("mouseenter", function() { clearTimeout(hideTimer); });
   popup.addEventListener("mouseleave", scheduleHidePopup);
+  document.addEventListener("pointerdown", e => {
+    if (e.pointerType !== "mouse" && !popup.contains(e.target) && !e.target.closest(".footnote-ref")) popup.style.display = "none";
+  });
 
   initPage();
   if (params.get("new") === "1") openCreateDocModal();
