@@ -4845,7 +4845,14 @@
       if (item.essence && isEssenceCategory(displayCat)) {
         const view = essenceCardHtml(item);
         const skipIds = [findColorGroup(), findGradeGroup()].filter(Boolean).map(g => g.id);
-        const essenceTags = attrGroups.filter(g => !skipIds.includes(g.id)).map(g => getItemGroupValue(item, g));
+        // '없음' 같은 빈 값은 빼고, 층이 있으면 층 → 없으면 등급을 태그로
+        const isEmptyVal = v => /없음|미상|^\s*-\s*$/.test(v);
+        let essenceTags = attrGroups.filter(g => !skipIds.includes(g.id))
+          .map(g => getItemGroupValue(item, g)).filter(v => !isEmptyVal(v));
+        if (!essenceTags.length) {
+          const gt = effectiveTier(item);
+          if (gt && !isEmptyVal(gt)) essenceTags = [/^\d+$/.test(gt) ? `${gt}등급` : gt];
+        }
         card.classList.add("essence-card");
         card.innerHTML = `
           <div class="card-title">${item.name}${newBadgeHtml}</div>
