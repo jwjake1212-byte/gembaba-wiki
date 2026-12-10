@@ -1345,7 +1345,7 @@
     </div>
     <div class="helper-tip">
       <strong>메인 카테고리</strong>(예: 등급, 색깔, 층)를 만들고, 그 안에 <strong>분류</strong>(예: 1등급·2등급 / 빨강·파랑 / 1층·2층)를 직접 추가하세요.<br>
-      위에서 아래 순서대로 필터 줄이 생기고, 항목 편집 창에서 카테고리마다 분류를 고를 수 있습니다.
+      위에서 아래 순서대로 필터 줄이 생기고, 항목 편집 창에서는 여기서 만든 분류 중에서만 고를 수 있습니다.
     </div>
     <div id="filterGroupList" style="display:flex; flex-direction:column; gap:8px;"></div>
     <div class="modal-actions">
@@ -4663,7 +4663,7 @@
         const sel = activeFilters[g.id];
         if (!sel) return true;
         const v = getItemGroupValue(item, g);
-        return sel === NONE_TOKEN ? v === "" : v === sel;
+        return v === sel;
       });
       const activeText = item.active ? `${item.active.name || ""} ${item.active.desc || ""} ${item.active.cool || ""}` : "";
       const searchable = [
@@ -4850,7 +4850,6 @@
     const items = Array.isArray(docState.items) ? docState.items : [];
     wrap.innerHTML = (docState.filterGroups || []).map(g => {
       const vals = g.values.slice();
-      if (vals.length && items.some(it => !getItemGroupValue(it, g))) vals.push(NONE_TOKEN);
       let sel = activeFilters[g.id];
       if (sel && !vals.includes(sel)) { delete activeFilters[g.id]; sel = undefined; }
       const pill = (val, label, active) =>
@@ -4860,7 +4859,7 @@
           <div class="filter-group-label">${escapeHtmlText(g.label)}</div>
           <div class="filter-pills">
             ${pill("", "전체", !sel)}
-            ${vals.map(v => pill(v, v === NONE_TOKEN ? "미지정" : v, sel === v)).join("")}
+            ${vals.map(v => pill(v, v, sel === v)).join("")}
             ${g.values.length ? "" : `<span class="filter-summary" style="padding-top:5px;">아직 분류가 없습니다</span>`}
           </div>
         </div>`;
@@ -4869,12 +4868,12 @@
     const el = document.getElementById("activeFilterSummary");
     if (el) {
       const parts = (docState.filterGroups || []).filter(g => activeFilters[g.id])
-        .map(g => `${g.label}: ${activeFilters[g.id] === NONE_TOKEN ? "미지정" : activeFilters[g.id]}`);
+        .map(g => `${g.label}: ${activeFilters[g.id]}`);
       el.textContent = parts.length ? `적용된 필터 → ${parts.join(" · ")}` : "필터 미적용";
     }
   }
 
-  /* 항목 편집 창: 카테고리마다 분류 고르기 (목록에 없는 이름을 적으면 저장할 때 자동 추가) */
+  /* 항목 편집 창: '카테고리 편집'에서 만든 분류 중에서 고르기 (같은 버튼을 다시 누르면 선택 해제) */
   function renderItemAttrFields(attrs) {
     const box = document.getElementById("itemAttrBox");
     const wrap = document.getElementById("itemAttrFields");
@@ -4883,19 +4882,16 @@
     box.style.display = groups.length ? "block" : "none";
     wrap.innerHTML = groups.map(g => {
       const gid = escapeHtmlText(g.id);
-      const cur = String((attrs || {})[g.id] || "").trim();
-      const opts = g.values.map(v => `<option value="${escapeHtmlText(v)}"></option>`).join("");
-      const pills = g.values.length
-        ? ["", ...g.values].map(v =>
-            `<button type="button" class="pill-btn${cur === v ? " active" : ""}${v ? "" : " none-pill"}" data-val="${escapeHtmlText(v)}">${v ? escapeHtmlText(v) : "없음"}</button>`
-          ).join("")
-        : "";
+      const saved = String((attrs || {})[g.id] || "").trim();
+      const cur = g.values.includes(saved) ? saved : "";
+      const pills = g.values.map(v =>
+        `<button type="button" class="pill-btn${cur === v ? " active" : ""}" data-val="${escapeHtmlText(v)}">${escapeHtmlText(v)}</button>`
+      ).join("") || `<span class="filter-summary">'⚙ 카테고리 편집'에서 이 카테고리의 분류를 먼저 추가하세요.</span>`;
       return `
-        <div class="form-row" style="margin-bottom:10px;">
+        <div class="form-row attr-row" style="margin-bottom:10px;">
           <label>${escapeHtmlText(g.label)}</label>
-          <input type="text" class="attr-input" data-gid="${gid}" list="dl-${gid}" value="${escapeHtmlText(cur)}" placeholder="분류를 고르거나 새 이름 입력 (비워두면 미지정)">
-          <datalist id="dl-${gid}">${opts}</datalist>
-          <div class="filter-pills" style="margin-top:6px;">${pills}</div>
+          <input type="hidden" class="attr-input" data-gid="${gid}" value="${escapeHtmlText(cur)}">
+          <div class="filter-pills">${pills}</div>
         </div>`;
     }).join("");
   }
@@ -5015,7 +5011,7 @@
     const target = g.values[j];
     const affected = (docState.items || []).filter(it => getItemGroupValue(it, g) === target);
     if (!confirm(affected.length
-      ? `'${g.label} › ${target}' 분류를 삭제할까요?\n이 분류가 지정된 항목 ${affected.length}개는 '미지정'이 됩니다.`
+      ? `'${g.label} › ${target}' 분류를 삭제할까요?\n이 분류가 지정된 항목 ${affected.length}개는 선택이 해제됩니다.`
       : `'${g.label} › ${target}' 분류를 삭제할까요?`)) return;
     affected.forEach(it => { delete it.attrs[gid]; });
     g.values.splice(j, 1);
@@ -5455,13 +5451,11 @@
       linkUrl: document.getElementById("itemLinkUrlInput").value.trim(),
       attrs: {}
     };
-    // 카테고리별 분류 (목록에 없는 새 이름은 그 카테고리에 자동 추가)
+    // 카테고리별 분류 (카테고리 편집에서 만든 분류만 저장)
     document.querySelectorAll("#itemAttrFields .attr-input").forEach(inp => {
       const v = inp.value.trim();
       const g = findGroup(inp.dataset.gid);
-      if (!v || !g) return;
-      payload.attrs[g.id] = v;
-      if (!g.values.includes(v)) g.values.push(v);
+      if (v && g && g.values.includes(v)) payload.attrs[g.id] = v;
     });
 
     if (isEssenceCategory(payload.category)) {
@@ -5587,8 +5581,10 @@
     const btn = e.target.closest(".pill-btn");
     if (!btn) return;
     const row = btn.closest(".form-row");
-    row.querySelector(".attr-input").value = btn.dataset.val;
-    row.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b === btn));
+    const input = row.querySelector(".attr-input");
+    const next = input.value === btn.dataset.val ? "" : btn.dataset.val; // 다시 누르면 선택 해제
+    input.value = next;
+    row.querySelectorAll(".pill-btn").forEach(b => b.classList.toggle("active", b.dataset.val === next && next !== ""));
   });
 
   document.querySelectorAll(".wiki-modal").forEach(attachDotButtons);
