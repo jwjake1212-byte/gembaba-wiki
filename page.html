@@ -222,6 +222,12 @@
   /* 색깔 분류 앞 동그라미 (빨강·파랑·무지개 등) */
   .color-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; box-shadow: 0 0 0 1px rgba(0,0,0,0.35); }
   .color-dot.rainbow { background: conic-gradient(#ff5b5b, #ffb13d, #ffe44d, #4ddc6c, #4db8ff, #6c7bff, #c06bff, #ff5b5b); }
+  /* 색깔 분류 이름도 같은 색으로 (정수 카드의 '● 빨강 정수'처럼) */
+  .color-name { font-weight: 700; }
+  .color-name.rainbow { background: linear-gradient(90deg, #ff5b5b, #ffb13d, #ffe44d, #4ddc6c, #4db8ff, #6c7bff, #c06bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  /* 선택된 버튼(주황 배경)에서는 글자를 기본색으로 되돌려 읽기 쉽게 */
+  .pill-btn.active .color-name { color: inherit !important; background: none; -webkit-text-fill-color: currentColor; }
+  body.light-mode .color-name.is-white { color: #8a8f94 !important; }
   .filter-group-row { display: flex; align-items: flex-start; gap: 10px; padding-bottom: 8px; border-bottom: 1px dashed var(--border-box); }
   .filter-group-row:last-child { border-bottom: none; padding-bottom: 0; }
   .filter-group-label { flex-shrink: 0; width: 64px; padding-top: 5px; font-size: 12.5px; font-weight: 800; color: var(--text-title); }
@@ -4837,7 +4843,7 @@
   const COLOR_DOT_MAP = [
     [/^빨강|^빨간|^적색/, "#ff5252"], [/^파랑|^파란|^청색/, "#4aa8ff"], [/^군청/, "#6b7cff"],
     [/^하양|^흰|^하얀|^백색/, "#ffffff"], [/^노랑|^노란|^황색/, "#ffd93d"], [/^초록|^녹색/, "#4cd964"],
-    [/^보라/, "#b06bff"], [/^주황/, "#ff9f43"], [/^검정|^검은|^흑색/, "#2d3436"], [/^회색/, "#95a5a6"]
+    [/^보라/, "#b06bff"], [/^주황/, "#ff9f43"], [/^검정|^검은|^흑색/, "#e0433a"], [/^회색/, "#95a5a6"]
   ];
   function colorDotHtml(name) {
     const v = String(name || "").trim();
@@ -4845,7 +4851,16 @@
     const hit = COLOR_DOT_MAP.find(([re]) => re.test(v));
     return hit ? `<span class="color-dot" style="background:${hit[1]}"></span>` : "";
   }
-  const valueLabelHtml = v => colorDotHtml(v) + escapeHtmlText(v);
+  // 색깔 분류면 동그라미 + 같은 색 글자, 아니면 그냥 글자
+  function valueLabelHtml(v) {
+    const name = String(v || "").trim();
+    const esc = escapeHtmlText(name);
+    if (/^무지개/.test(name)) return `${colorDotHtml(name)}<span class="color-name rainbow">${esc}</span>`;
+    const hit = COLOR_DOT_MAP.find(([re]) => re.test(name));
+    if (!hit) return esc;
+    const whiteCls = hit[1] === "#ffffff" ? " is-white" : "";
+    return `${colorDotHtml(name)}<span class="color-name${whiteCls}" style="color:${hit[1]}">${esc}</span>`;
+  }
 
   const getItemGroupValue = (item, g) => String((item.attrs && item.attrs[g.id]) || "").trim();
   const findGroup = gid => (docState.filterGroups || []).find(g => g.id === gid);
