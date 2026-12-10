@@ -178,7 +178,6 @@
   .footnotes-area { border-top: 1px solid var(--border-box); margin-top: 32px; padding-top: 14px; font-size: 13px; color: var(--text-main); line-height: 1.6; }
   .footnotes-area div { margin-bottom: 6px; }
 
-  /* ==================== 도감 필터 ==================== */
   .filter-toolbar {
     display: flex; flex-direction: column; gap: 10px; background: var(--hover-bg);
     border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 16px;
@@ -215,48 +214,8 @@
   .pill-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
   .pill-btn.active { background: var(--accent-color); border-color: var(--accent-color); color: #141517; font-weight: bold; }
   body.light-mode .pill-btn.active { color: #ffffff; }
-  .pill-btn.none-pill { font-style: italic; opacity: 0.85; }
-
-  .filter-group-row {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding-bottom: 8px; border-bottom: 1px dashed var(--border-box);
-  }
-  .filter-group-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .filter-group-label {
-    flex-shrink: 0; width: 64px; padding-top: 5px;
-    font-size: 12.5px; font-weight: 800; color: var(--text-title);
-  }
-  .filter-group-row .filter-pills { flex: 1; min-width: 0; }
-
-  .filter-tools-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
-    border-top: 1px solid var(--border-box); padding-top: 9px;
-  }
-  .filter-summary { font-size: 12.5px; color: var(--text-muted); }
-  .filter-tools-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-
-  .filter-group-manage-row { display: flex; align-items: center; gap: 8px; }
-  .filter-group-manage-row .fg-name { flex: 1; min-width: 0; font-weight: 700; color: var(--text-title); font-size: 14px; }
-  .filter-group-manage-row .fg-meta { font-size: 11.5px; color: var(--text-muted); }
-  .filter-group-manage-row .fg-btns { display: flex; gap: 4px; flex-shrink: 0; }
 
   .result-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
-
-  /* ==================== 분류 · 세부 분류 ==================== */
-  .filter-group-row.sub-row { padding-left: 14px; border-left: 2px solid var(--accent-color); }
-  .filter-group-row.sub-row .filter-group-label { color: var(--accent-color); width: 50px; }
-  .cat-mgr-item { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 10px 12px; }
-  .subcat-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; padding-left: 12px; border-left: 2px solid var(--border-box); }
-  .subcat-chip { display: inline-flex; align-items: center; gap: 2px; background: var(--bg-card); border: 1px solid var(--border-box); border-radius: 14px; padding: 2px 4px 2px 10px; font-size: 12.5px; }
-  .subcat-chip .subcat-count { color: var(--text-muted); font-size: 11px; margin: 0 2px; }
-  .subcat-chip button { background: transparent; border: none; cursor: pointer; color: var(--text-muted); font-size: 12px; padding: 2px 4px; border-radius: 4px; }
-  .subcat-chip button:hover { color: var(--accent-color); background: var(--hover-bg); }
-  .subcat-chip button.del:hover { color: #e06363; }
-  .subcat-quick { margin-top: 6px; }
-  @media (max-width: 850px) {
-    .subcat-chip button { min-width: 30px; min-height: 30px; }
-    .filter-group-row.sub-row { padding-left: 10px; }
-  }
 
   .numbers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
   .ingame-card {
@@ -845,7 +804,6 @@
   .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
   .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
-  .tool-btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .tool-btn.green { border-color: #00a473; color: #36d399; }
   .tool-btn.green:hover { background: rgba(0,164,115,0.15); }
   .tool-btn.note-subtle { padding: 3px 8px; font-size: 11.5px; color: var(--text-muted); border-style: dashed; }
@@ -894,10 +852,6 @@
     .numbers-grid { grid-template-columns: 1fr; }
     .sim-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
-
-    /* 모바일 필터 */
-    .filter-group-row { flex-direction: column; gap: 4px; }
-    .filter-group-label { width: 100%; padding-top: 0; }
 
     /* ---------- 모바일 지도 ---------- */
     .main-content { padding: 16px 12px; width: 100%; }
@@ -1226,7 +1180,6 @@
         <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-cards" id="cardSectionNumLink" class="toc-num-link">2.</a> <span id="cardSectionHeadingText">도감 카드</span></span>
         <span class="sec-actions edit-only">
           <span class="edit-link" onclick="openCardSectionTitleModal()">[이름 변경]</span>
-          <span class="edit-link" onclick="openCategoryManager()">[분류 관리]</span>
           <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
         </span>
       </h2>
@@ -1244,18 +1197,7 @@
             <option value="name-asc">이름순 (가나다)</option>
           </select>
         </div>
-
-        <!-- 필터 그룹: 위에서 아래 순서대로 표시 (등급 / 색깔 / 수호자 / 변이종 ...) -->
-        <div id="filterGroupsContainer" style="display:flex; flex-direction:column; gap:8px;"></div>
-
-        <div class="filter-tools-row">
-          <span class="filter-summary" id="activeFilterSummary">필터 미적용</span>
-          <div class="filter-tools-btns">
-            <button type="button" class="tool-btn" onclick="resetAllFilters()">↺ 필터 초기화</button>
-            <button type="button" class="tool-btn edit-only" onclick="openCategoryManager()">🗂 분류·세부 분류 편집</button>
-            <button type="button" class="tool-btn edit-only" onclick="openFilterGroupModal()">⚙ 필터 그룹 편집</button>
-          </div>
-        </div>
+        <div class="filter-pills" id="categoryFilterPills"></div>
       </div>
 
       <div class="result-count" id="resultCount">총 0개의 항목이 등록되어 있습니다.</div>
@@ -1335,44 +1277,6 @@
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('mapLabelModal')">취소</button>
       <button class="btn-primary" onclick="saveMapLabelPin()">저장</button>
-    </div>
-  </div>
-</div>
-
-<!-- 필터 그룹 관리 모달 (askTextModal보다 위에 있어야 함: 그룹 이름 입력 창이 위로 뜨도록) -->
-<div class="wiki-modal-backdrop" id="filterGroupModal">
-  <div class="wiki-modal" style="max-width:560px;">
-    <div class="modal-head">
-      <h3>⚙ 도감 필터 그룹 관리</h3>
-      <button class="modal-close" onclick="closeModal('filterGroupModal')">✕</button>
-    </div>
-    <div class="helper-tip">
-      그룹은 위에서 아래 순서대로 표시됩니다. <strong>등급·색깔·분류</strong>는 항목 데이터에서 자동으로 모이고,
-      <strong>직접 만든 그룹(수호자, 변이종 등)</strong>은 항목 편집 창에서 값을 입력합니다.
-    </div>
-    <div id="filterGroupList" style="display:flex; flex-direction:column; gap:8px;"></div>
-    <div class="modal-actions">
-      <button class="btn-secondary" style="margin-right:auto;" onclick="resetFilterGroupsToDefault()">기본 구성으로 되돌리기</button>
-      <button class="btn-primary" onclick="addFilterGroup()">+ 새 필터 그룹</button>
-    </div>
-  </div>
-</div>
-
-<!-- 분류 · 세부 분류 관리 모달 (askTextModal보다 위에 있어야 함) -->
-<div class="wiki-modal-backdrop" id="categoryManagerModal">
-  <div class="wiki-modal" style="max-width:600px;">
-    <div class="modal-head">
-      <h3>🗂 분류 · 세부 분류 관리</h3>
-      <button class="modal-close" onclick="closeModal('categoryManagerModal')">✕</button>
-    </div>
-    <div class="helper-tip">
-      분류마다 <strong>세부 분류</strong>를 만들어 한 번 더 나눌 수 있습니다. (예: 정수 › 빨강 정수 / 몬스터 › 보스)<br>
-      이름을 바꾸면 그 분류에 속한 항목도 함께 바뀝니다. 필터에서 분류를 고르면 그 아래에 세부 분류 버튼이 나타납니다.
-    </div>
-    <div id="categoryManagerList" style="display:flex; flex-direction:column; gap:8px;"></div>
-    <div class="modal-actions">
-      <button class="btn-secondary" onclick="closeModal('categoryManagerModal')">닫기</button>
-      <button class="btn-primary" onclick="addCategory()">+ 새 분류</button>
     </div>
   </div>
 </div>
@@ -1492,9 +1396,6 @@
     <div class="form-row">
       <label>도감 카테고리 (쉼표로 구분해 직접 입력)</label>
       <input type="text" id="cardCategoriesInput" placeholder="예: 정수, 등장인물, 종족, 지역, 장비, 기타">
-    </div>
-    <div class="helper-tip" style="margin-bottom:0;">
-      분류를 한 번 더 나누려면 <a href="javascript:void(0)" onclick="closeModal('cardSectionTitleModal'); openCategoryManager();">🗂 분류·세부 분류 관리</a>를 여세요. (이 창에서 바꾼 내용은 저장되지 않고 닫힙니다)
     </div>
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('cardSectionTitleModal')">취소</button>
@@ -1715,25 +1616,12 @@
       </div>
       <div class="form-row">
         <label>분류</label>
-        <select id="itemCategoryInput" onchange="syncItemEssenceMode(); renderItemSubcatOptions();"></select>
+        <select id="itemCategoryInput" onchange="syncItemEssenceMode()"></select>
       </div>
       <div class="form-row">
         <label>등급/태그</label>
         <input type="text" id="itemTierInput" placeholder="예: 일반 / 트리플 넘버스">
       </div>
-    </div>
-
-    <div class="form-row">
-      <label>세부 분류 (선택 · 새 이름을 적으면 자동으로 추가)</label>
-      <input type="text" id="itemSubcategoryInput" list="itemSubcategoryList" placeholder="예: 빨강 정수, 보스 몬스터" oninput="renderItemSubcatOptions()">
-      <datalist id="itemSubcategoryList"></datalist>
-      <div class="filter-pills subcat-quick" id="itemSubcatQuick"></div>
-    </div>
-
-    <!-- 직접 만든 필터 그룹(수호자, 변이종 등)의 값 입력 -->
-    <div class="modal-subbox" id="itemAttrBox" style="display:none;">
-      <div class="modal-subbox-title">🏷️ 필터 속성 (수호자·변이종 등)</div>
-      <div id="itemAttrFields"></div>
     </div>
 
     <div class="form-row essence-hide">
@@ -1973,474 +1861,13 @@
   const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
   const DEFAULT_CATEGORIES = ["정수", "등장인물", "종족", "지역", "장비", "기타"];
-    /* 문서 종류 정보 (도감 / 지도 / 설명) */
-  window.DOC_TYPE_META = window.DOC_TYPE_META || {
+
+  const DOC_TYPE_META = {
     catalog: { label: "도감", defaultHeading: "개요", hasCatalog: true, hasMap: false },
-    map:     { label: "지도 문서", defaultHeading: "지역 개요", hasCatalog: false, hasMap: true },
-    guide:   { label: "설명 문서", defaultHeading: "개요", hasCatalog: false, hasMap: false }
+    map: { label: "지도 문서", defaultHeading: "지역 개요", hasCatalog: false, hasMap: true },
+    guide: { label: "설명 문서", defaultHeading: "개요", hasCatalog: false, hasMap: false }
   };
 
-  /* ==================== 도감 필터 그룹 ==================== */
-  // source: tier(등급 자동) / color(정수 색깔 자동) / category(분류 자동) / attr(항목마다 직접 입력한 값)
-  const DEFAULT_FILTER_GROUPS = () => [
-    { id: "tier", label: "등급", source: "tier" },
-    { id: "color", label: "색깔", source: "color" },
-    { id: "category", label: "분류", source: "category" }
-  ];
-  const FILTER_SOURCE_LABEL = {
-    tier: "등급 · 항목 등급에서 자동 집계",
-    color: "색깔 · 정수 색깔에서 자동 집계",
-    category: "분류 · 도감 카테고리에서 자동 집계",
-    attr: "직접 입력 · 항목 편집 창에서 값 입력"
-  };
-  const NONE_TOKEN = "__none__"; // '미지정(값 없음)' 필터용 내부 토큰
-  let activeFilters = {};        // { groupId: 선택된 값 }  (없으면 '전체')
-
-  function normalizeFilterGroups(doc) {
-    if (!Array.isArray(doc.filterGroups)) doc.filterGroups = DEFAULT_FILTER_GROUPS();
-    doc.filterGroups = doc.filterGroups.filter(g => g && g.id && g.label);
-    normalizeSubcategories(doc);
-  }
-
-  /* ==================== 세부 분류 (분류 안의 하위 분류) ==================== */
-  // doc.subcategories = { "정수": ["빨강 정수", "파랑 정수"], "몬스터": ["보스"] }
-  // item.subcategory = "빨강 정수"
-  const SUBCAT_FILTER_ID = "__subcat";
-
-  function normalizeSubcategories(doc) {
-    if (!doc.subcategories || typeof doc.subcategories !== "object" || Array.isArray(doc.subcategories)) {
-      doc.subcategories = {};
-    }
-    Object.keys(doc.subcategories).forEach(k => {
-      const arr = Array.isArray(doc.subcategories[k]) ? doc.subcategories[k] : [];
-      doc.subcategories[k] = [...new Set(arr.map(s => String(s || "").trim()).filter(Boolean))];
-    });
-  }
-
-  function getSubcategories(cat) {
-    return (docState && docState.subcategories && docState.subcategories[cat]) || [];
-  }
-
-  function ensureSubcategoryList(cat) {
-    normalizeSubcategories(docState);
-    if (!docState.subcategories[cat]) docState.subcategories[cat] = [];
-    return docState.subcategories[cat];
-  }
-
-  const itemCategoryOf = (item, cats) => item.category || cats[0] || "기타";
-
-  // 해당 분류의 세부 분류 필터 값 (직접 만든 순서 유지 + 항목에만 있는 값 + 미지정)
-  function getSubcatFilterValues(cat, items, cats) {
-    const vals = getSubcategories(cat).slice();
-    let hasNone = false;
-    items.forEach(it => {
-      if (itemCategoryOf(it, cats) !== cat) return;
-      const s = String(it.subcategory || "").trim();
-      if (s) { if (!vals.includes(s)) vals.push(s); }
-      else hasNone = true;
-    });
-    if (vals.length && hasNone) vals.push(NONE_TOKEN);
-    return vals;
-  }
-
-  /* ---------- 분류 · 세부 분류 관리 창 ---------- */
-  function openCategoryManager() {
-    if (!docState) return;
-    renderCategoryManagerList();
-    openModal("categoryManagerModal");
-  }
-
-  function renderCategoryManagerList() {
-    const list = document.getElementById("categoryManagerList");
-    if (!list || !docState) return;
-    const cats = getDocCategories();
-    const items = Array.isArray(docState.items) ? docState.items : [];
-    list.innerHTML = cats.map((c, i) => {
-      const subs = getSubcategories(c);
-      const inCat = items.filter(it => itemCategoryOf(it, cats) === c);
-      const chips = subs.map((s, j) => {
-        const n = inCat.filter(it => String(it.subcategory || "").trim() === s).length;
-        return `<span class="subcat-chip">› ${escapeHtmlText(s)}<span class="subcat-count">(${n})</span>`
-          + `<button type="button" onclick="moveSubcategory(${i}, ${j}, -1)" ${j === 0 ? "disabled" : ""} title="앞으로">◀</button>`
-          + `<button type="button" onclick="moveSubcategory(${i}, ${j}, 1)" ${j === subs.length - 1 ? "disabled" : ""} title="뒤로">▶</button>`
-          + `<button type="button" onclick="renameSubcategory(${i}, ${j})" title="이름 변경">✎</button>`
-          + `<button type="button" class="del" onclick="deleteSubcategory(${i}, ${j})" title="삭제">✕</button></span>`;
-      }).join("");
-      return `
-        <div class="cat-mgr-item">
-          <div class="filter-group-manage-row">
-            <div style="flex:1; min-width:0;">
-              <div class="fg-name">${i + 1}. ${escapeHtmlText(c)}</div>
-              <div class="fg-meta">항목 ${inCat.length}개 · 세부 분류 ${subs.length}개</div>
-            </div>
-            <div class="fg-btns">
-              <button type="button" class="tool-btn" onclick="moveCategory(${i}, -1)" ${i === 0 ? "disabled" : ""} title="위로">▲</button>
-              <button type="button" class="tool-btn" onclick="moveCategory(${i}, 1)" ${i === cats.length - 1 ? "disabled" : ""} title="아래로">▼</button>
-              <button type="button" class="tool-btn" onclick="renameCategory(${i})" title="이름 변경">✎</button>
-              <button type="button" class="tool-btn" style="color:#e06363;" onclick="deleteCategory(${i})" title="삭제">✕</button>
-            </div>
-          </div>
-          <div class="subcat-chips">
-            ${chips}
-            <button type="button" class="cat-add-btn" onclick="addSubcategory(${i})">+ 세부 분류</button>
-          </div>
-        </div>`;
-    }).join("") || "<p>분류가 없습니다.</p>";
-  }
-
-  function ensureCategoryArray() {
-    if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
-    return docState.categories;
-  }
-
-  async function afterCategoryChange(summary) {
-    await persistCurrentDoc("편집자", summary);
-    renderCategoryManagerList();
-  }
-
-  async function addCategory() {
-    const cats = ensureCategoryArray();
-    const raw = await askText("새 분류 이름을 입력하세요 (예: 몬스터, 아이템):");
-    const name = (raw || "").trim().replace(/,/g, " ");
-    if (!name) return;
-    if (cats.includes(name)) { alert("이미 있는 분류입니다."); return; }
-    cats.push(name);
-    await afterCategoryChange(`분류 추가: '${name}'`);
-  }
-
-  async function renameCategory(i) {
-    const cats = ensureCategoryArray();
-    const old = cats[i];
-    if (old === undefined) return;
-    const raw = await askText(`'${old}' 분류의 새 이름:`, old);
-    const next = (raw || "").trim().replace(/,/g, " ");
-    if (!next || next === old) return;
-    if (cats.includes(next)) { alert("이미 있는 분류입니다."); return; }
-    const wasFirst = i === 0;
-    cats[i] = next;
-    (docState.items || []).forEach(it => {
-      if (it.category === old || (!it.category && wasFirst)) it.category = next;
-    });
-    normalizeSubcategories(docState);
-    if (docState.subcategories[old]) {
-      docState.subcategories[next] = docState.subcategories[old];
-      delete docState.subcategories[old];
-    }
-    (docState.filterGroups || []).forEach(g => {
-      if (g.source === "category" && activeFilters[g.id] === old) activeFilters[g.id] = next;
-    });
-    await afterCategoryChange(`분류 이름 변경: '${old}' → '${next}'`);
-  }
-
-  async function deleteCategory(i) {
-    const cats = ensureCategoryArray();
-    if (cats.length <= 1) { alert("최소 1개의 분류는 남아 있어야 합니다."); return; }
-    const target = cats[i];
-    const moveTo = cats.find((c, k) => k !== i);
-    const affected = (docState.items || []).filter(it => itemCategoryOf(it, cats) === target);
-    const msg = affected.length
-      ? `'${target}' 분류를 삭제할까요?\n이 분류의 항목 ${affected.length}개는 '${moveTo}' 분류로 옮겨지고 세부 분류는 비워집니다.`
-      : `'${target}' 분류와 세부 분류를 삭제할까요?`;
-    if (!confirm(msg)) return;
-    affected.forEach(it => { it.category = moveTo; it.subcategory = ""; });
-    cats.splice(i, 1);
-    normalizeSubcategories(docState);
-    delete docState.subcategories[target];
-    (docState.filterGroups || []).forEach(g => {
-      if (g.source === "category" && activeFilters[g.id] === target) delete activeFilters[g.id];
-    });
-    delete activeFilters[SUBCAT_FILTER_ID];
-    await afterCategoryChange(`분류 삭제: '${target}'`);
-  }
-
-  async function moveCategory(i, dir) {
-    const cats = ensureCategoryArray();
-    const j = i + dir;
-    if (j < 0 || j >= cats.length) return;
-    // 첫 번째 분류는 분류가 비어 있는 항목의 기본값이므로, 순서를 바꾸기 전에 고정
-    const first = cats[0];
-    (docState.items || []).forEach(it => { if (!it.category) it.category = first; });
-    [cats[i], cats[j]] = [cats[j], cats[i]];
-    await afterCategoryChange(`분류 순서 변경: '${cats[j]}' ↔ '${cats[i]}'`);
-  }
-
-  async function addSubcategory(i) {
-    const cat = ensureCategoryArray()[i];
-    if (cat === undefined) return;
-    const raw = await askText(`'${cat}' 안에 만들 세부 분류 이름 (쉼표로 여러 개 가능):`);
-    const names = String(raw || "").split(",").map(s => s.trim()).filter(Boolean);
-    if (!names.length) return;
-    const list = ensureSubcategoryList(cat);
-    const added = names.filter(n => !list.includes(n));
-    if (!added.length) { alert("이미 있는 세부 분류입니다."); return; }
-    list.push(...added);
-    await afterCategoryChange(`세부 분류 추가: '${cat}' › ${added.map(n => `'${n}'`).join(", ")}`);
-  }
-
-  async function renameSubcategory(i, j) {
-    const cats = ensureCategoryArray();
-    const cat = cats[i];
-    const list = ensureSubcategoryList(cat);
-    const old = list[j];
-    if (old === undefined) return;
-    const raw = await askText(`'${cat} › ${old}' 세부 분류의 새 이름:`, old);
-    const next = (raw || "").trim();
-    if (!next || next === old) return;
-    if (list.includes(next)) { alert("이미 있는 세부 분류입니다."); return; }
-    list[j] = next;
-    (docState.items || []).forEach(it => {
-      if (itemCategoryOf(it, cats) === cat && String(it.subcategory || "").trim() === old) it.subcategory = next;
-    });
-    if (activeFilters[SUBCAT_FILTER_ID] === old) activeFilters[SUBCAT_FILTER_ID] = next;
-    await afterCategoryChange(`세부 분류 이름 변경: '${cat} › ${old}' → '${next}'`);
-  }
-
-  async function deleteSubcategory(i, j) {
-    const cats = ensureCategoryArray();
-    const cat = cats[i];
-    const list = ensureSubcategoryList(cat);
-    const target = list[j];
-    if (target === undefined) return;
-    const affected = (docState.items || []).filter(it => itemCategoryOf(it, cats) === cat && String(it.subcategory || "").trim() === target);
-    const msg = affected.length
-      ? `'${cat} › ${target}' 세부 분류를 삭제할까요?\n항목 ${affected.length}개는 '${cat}' 분류에 그대로 남고 세부 분류만 비워집니다.`
-      : `'${cat} › ${target}' 세부 분류를 삭제할까요?`;
-    if (!confirm(msg)) return;
-    affected.forEach(it => { it.subcategory = ""; });
-    list.splice(j, 1);
-    if (activeFilters[SUBCAT_FILTER_ID] === target) delete activeFilters[SUBCAT_FILTER_ID];
-    await afterCategoryChange(`세부 분류 삭제: '${cat} › ${target}'`);
-  }
-
-  async function moveSubcategory(i, j, dir) {
-    const list = ensureSubcategoryList(ensureCategoryArray()[i]);
-    const k = j + dir;
-    if (k < 0 || k >= list.length) return;
-    [list[j], list[k]] = [list[k], list[j]];
-    await afterCategoryChange("세부 분류 순서 변경");
-  }
-
-  /* ---------- 항목 편집 창의 세부 분류 입력 ---------- */
-  function renderItemSubcatOptions() {
-    const catEl = document.getElementById("itemCategoryInput");
-    const input = document.getElementById("itemSubcategoryInput");
-    const dl = document.getElementById("itemSubcategoryList");
-    const quick = document.getElementById("itemSubcatQuick");
-    if (!catEl || !input || !dl || !quick) return;
-    const subs = getSubcategories(catEl.value);
-    dl.innerHTML = subs.map(s => `<option value="${escapeHtmlText(s)}"></option>`).join("");
-    const cur = input.value.trim();
-    quick.innerHTML = subs.length
-      ? ["", ...subs].map(s =>
-          `<button type="button" class="pill-btn${cur === s ? " active" : ""}${s ? "" : " none-pill"}" data-val="${escapeHtmlText(s)}">${s ? escapeHtmlText(s) : "없음"}</button>`
-        ).join("")
-      : `<span class="result-count" style="margin:0; font-size:12px;">'${escapeHtmlText(catEl.value)}'에는 아직 세부 분류가 없습니다. 위 칸에 이름을 적고 저장하면 새로 만들어집니다.</span>`;
-  }
-
-  function getItemFilterValue(item, group, cats) {
-    switch (group.source) {
-      case "tier": return String(item.tier || "").trim();
-      case "color": return item.essence && item.essence.color ? item.essence.color : "";
-      case "category": return item.category || cats[0] || "기타";
-      default: return String((item.attrs && item.attrs[group.id]) || "").trim();
-    }
-  }
-
-  function getFilterGroupValues(group, items, cats) {
-    if (group.source === "category") return cats.slice();
-    const set = new Set();
-    let hasNone = false;
-    items.forEach(it => {
-      const v = getItemFilterValue(it, group, cats);
-      if (v) set.add(v); else hasNone = true;
-    });
-    const vals = [...set].sort((a, b) => a.localeCompare(b, "ko", { numeric: true }));
-    if (hasNone) vals.push(NONE_TOKEN);
-    return vals;
-  }
-
-  function getActiveFilter(gid) {
-    return activeFilters[gid];
-  }
-
-  function setFilterValue(gid, val) {
-    if (!val || activeFilters[gid] === val) delete activeFilters[gid];
-    else activeFilters[gid] = val;
-    // 분류를 바꾸면 세부 분류 선택은 초기화
-    const g = docState && (docState.filterGroups || []).find(x => x.id === gid);
-    if (g && g.source === "category") delete activeFilters[SUBCAT_FILTER_ID];
-    renderCards();
-  }
-
-  function resetAllFilters() {
-    activeFilters = {};
-    renderCards();
-  }
-
-  function renderFilterGroups() {
-    const wrap = document.getElementById("filterGroupsContainer");
-    if (!wrap || !docState) return;
-    const cats = getDocCategories();
-    const items = Array.isArray(docState.items) ? docState.items : [];
-
-    const makePill = gid => (val, label, active) =>
-      `<button type="button" class="pill-btn${active ? " active" : ""}${val === NONE_TOKEN ? " none-pill" : ""}" data-gid="${escapeHtmlText(gid)}" data-val="${escapeHtmlText(val)}">${escapeHtmlText(label)}</button>`;
-    let subRowShown = false;
-
-    wrap.innerHTML = (docState.filterGroups || []).map(g => {
-      const vals = getFilterGroupValues(g, items, cats);
-      let sel = getActiveFilter(g.id);
-      if (sel && !vals.includes(sel)) { delete activeFilters[g.id]; sel = undefined; }
-      const pill = makePill(g.id);
-      let html = `
-        <div class="filter-group-row">
-          <div class="filter-group-label">${escapeHtmlText(g.label)}</div>
-          <div class="filter-pills">
-            ${pill("", "전체", !sel)}
-            ${vals.map(v => pill(v, v === NONE_TOKEN ? "미지정" : v, sel === v)).join("")}
-          </div>
-        </div>`;
-
-      // 분류를 고르면 바로 아래에 그 분류의 세부 분류 줄 표시
-      if (g.source === "category" && sel && !subRowShown) {
-        const subVals = getSubcatFilterValues(sel, items, cats);
-        if (subVals.length) {
-          subRowShown = true;
-          let subSel = activeFilters[SUBCAT_FILTER_ID];
-          if (subSel && !subVals.includes(subSel)) { delete activeFilters[SUBCAT_FILTER_ID]; subSel = undefined; }
-          const sp = makePill(SUBCAT_FILTER_ID);
-          html += `
-        <div class="filter-group-row sub-row">
-          <div class="filter-group-label">› 세부</div>
-          <div class="filter-pills">
-            ${sp("", `${sel} 전체`, !subSel)}
-            ${subVals.map(v => sp(v, v === NONE_TOKEN ? "미지정" : v, subSel === v)).join("")}
-          </div>
-        </div>`;
-        }
-      }
-      return html;
-    }).join("") || `<div class="result-count" style="margin:0;">필터 그룹이 없습니다. (편집 모드에서 ⚙ 필터 그룹 편집)</div>`;
-
-    if (!subRowShown) delete activeFilters[SUBCAT_FILTER_ID];
-
-    updateActiveFilterSummary();
-  }
-
-  function updateActiveFilterSummary() {
-    const el = document.getElementById("activeFilterSummary");
-    if (!el || !docState) return;
-    const parts = (docState.filterGroups || [])
-      .filter(g => activeFilters[g.id])
-      .map(g => `${g.label}: ${activeFilters[g.id] === NONE_TOKEN ? "미지정" : activeFilters[g.id]}`);
-    const subSel = activeFilters[SUBCAT_FILTER_ID];
-    if (subSel) parts.push(`세부 분류: ${subSel === NONE_TOKEN ? "미지정" : subSel}`);
-    el.textContent = parts.length ? `적용된 필터 → ${parts.join(" · ")}` : "필터 미적용";
-  }
-
-  /* 항목 편집 창: 직접 만든 필터 그룹(attr)의 입력칸 */
-  function renderItemAttrFields(attrs) {
-    const box = document.getElementById("itemAttrBox");
-    const wrap = document.getElementById("itemAttrFields");
-    if (!box || !wrap) return;
-    const groups = (docState.filterGroups || []).filter(g => g.source === "attr");
-    box.style.display = groups.length ? "block" : "none";
-    const items = Array.isArray(docState.items) ? docState.items : [];
-    wrap.innerHTML = groups.map(g => {
-      const gid = escapeHtmlText(g.id);
-      const opts = getFilterGroupValues(g, items, getDocCategories())
-        .filter(v => v !== NONE_TOKEN)
-        .map(v => `<option value="${escapeHtmlText(v)}"></option>`).join("");
-      const cur = escapeHtmlText((attrs || {})[g.id] || "");
-      return `
-        <div class="form-row" style="margin-bottom:10px;">
-          <label>${escapeHtmlText(g.label)}</label>
-          <input type="text" class="attr-input" data-gid="${gid}" list="dl-${gid}" value="${cur}" placeholder="값 입력 (비워두면 미지정)">
-          <datalist id="dl-${gid}">${opts}</datalist>
-        </div>`;
-    }).join("");
-  }
-
-  /* ==================== 필터 그룹 관리 (추가 / 이름변경 / 삭제 / 순서) ==================== */
-  function openFilterGroupModal() {
-    renderFilterGroupList();
-    openModal("filterGroupModal");
-  }
-
-  function renderFilterGroupList() {
-    const list = document.getElementById("filterGroupList");
-    if (!list || !docState) return;
-    const groups = docState.filterGroups || [];
-    list.innerHTML = groups.map((g, i) => `
-      <div class="history-item" style="margin-bottom:0;">
-        <div class="filter-group-manage-row" style="flex:1; min-width:0;">
-          <div style="min-width:0;">
-            <div class="fg-name">${i + 1}. ${escapeHtmlText(g.label)}</div>
-            <div class="fg-meta">${FILTER_SOURCE_LABEL[g.source] || FILTER_SOURCE_LABEL.attr}</div>
-          </div>
-        </div>
-        <div class="fg-btns">
-          <button type="button" class="tool-btn" onclick="moveFilterGroup('${g.id}', -1)" ${i === 0 ? "disabled" : ""} title="위로">▲</button>
-          <button type="button" class="tool-btn" onclick="moveFilterGroup('${g.id}', 1)" ${i === groups.length - 1 ? "disabled" : ""} title="아래로">▼</button>
-          <button type="button" class="tool-btn" onclick="renameFilterGroup('${g.id}')" title="이름 변경">✎</button>
-          <button type="button" class="tool-btn" style="color:#e06363;" onclick="deleteFilterGroup('${g.id}')" title="삭제">✕</button>
-        </div>
-      </div>`).join("") || "<p>필터 그룹이 없습니다.</p>";
-  }
-
-  async function addFilterGroup() {
-    const name = await askText("새 필터 그룹 이름을 입력하세요 (예: 수호자, 변이종, 속성):");
-    if (!name || !name.trim()) return;
-    const label = name.trim();
-    if ((docState.filterGroups || []).some(g => g.label === label)) {
-      alert("이미 있는 그룹 이름입니다.");
-      return;
-    }
-    docState.filterGroups.push({ id: "g-" + Date.now().toString(36), label, source: "attr" });
-    await persistCurrentDoc("편집자", `필터 그룹 추가: '${label}'`);
-    renderFilterGroupList();
-  }
-
-  async function renameFilterGroup(gid) {
-    const g = docState.filterGroups.find(x => x.id === gid);
-    if (!g) return;
-    const next = await askText("필터 그룹 이름 변경:", g.label);
-    if (!next || !next.trim() || next.trim() === g.label) return;
-    const prev = g.label;
-    g.label = next.trim();
-    await persistCurrentDoc("편집자", `필터 그룹 이름 변경: '${prev}' → '${g.label}'`);
-    renderFilterGroupList();
-  }
-
-  async function deleteFilterGroup(gid) {
-    const g = docState.filterGroups.find(x => x.id === gid);
-    if (!g) return;
-    if (!confirm(`'${g.label}' 필터 그룹을 삭제할까요?\n(항목에 입력한 값은 남아 있지만 필터에서는 보이지 않습니다.)`)) return;
-    docState.filterGroups = docState.filterGroups.filter(x => x.id !== gid);
-    delete activeFilters[gid];
-    await persistCurrentDoc("편집자", `필터 그룹 삭제: '${g.label}'`);
-    renderFilterGroupList();
-  }
-
-  async function moveFilterGroup(gid, dir) {
-    const arr = docState.filterGroups;
-    const i = arr.findIndex(x => x.id === gid);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= arr.length) return;
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-    await persistCurrentDoc("편집자", `필터 그룹 순서 변경: '${arr[j].label}' ↔ '${arr[i].label}'`);
-    renderFilterGroupList();
-  }
-
-  async function resetFilterGroupsToDefault() {
-    if (!confirm("필터 그룹을 기본 구성(등급·색깔·수호자·변이종·분류)으로 되돌릴까요?")) return;
-    docState.filterGroups = DEFAULT_FILTER_GROUPS();
-    activeFilters = {};
-    await persistCurrentDoc("편집자", "필터 그룹 기본 구성으로 복원");
-    renderFilterGroupList();
-  }
-
-  /* ==================== 기타 공통 ==================== */
   function toggleEditMode(forceState) {
     const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
     document.body.classList.toggle("edit-mode", next);
@@ -2612,6 +2039,7 @@
   let docState = null;
   let historyList = [];
   let savedSelectionRange = { start: 0, end: 0 };
+  let currentCategory = "전체";
   let popup = null;
   let hideTimer = null;
   let mapInteractionMode = "navigate";
@@ -2689,6 +2117,19 @@
 
   function renderCategoryUI() {
     const cats = getDocCategories();
+    if (currentCategory !== "전체" && !cats.includes(currentCategory)) {
+      currentCategory = "전체";
+    }
+
+    const pillsWrap = document.getElementById("categoryFilterPills");
+    if (pillsWrap) {
+      const allBtn = `<button class="pill-btn ${currentCategory === "전체" ? "active" : ""}" data-cat="전체" onclick="setCategoryFilter('전체', this)">전체</button>`;
+      const catBtns = cats.map(c =>
+        `<button class="pill-btn ${currentCategory === c ? "active" : ""}" data-cat="${escapeHtmlText(c)}" onclick="setCategoryFilter('${escapeHtmlText(c)}', this)">${escapeHtmlText(c)}</button>`
+      ).join("");
+      pillsWrap.innerHTML = allBtn + catBtns;
+    }
+
     const selectEl = document.getElementById("itemCategoryInput");
     if (selectEl) {
       const prevVal = selectEl.value;
@@ -3068,7 +2509,6 @@
         lore: (document.getElementById("newFirstItemLoreInput").value || "").trim(),
         effects: (document.getElementById("newFirstItemEffectsInput").value || "").split("\n").map(s => s.trim()).filter(Boolean),
         source: (document.getElementById("newFirstItemSourceInput").value || "").trim(),
-        attrs: {},
         createdAt: Date.now()
       });
       if (essenceFirst) {
@@ -3120,7 +2560,6 @@
       docType,
       docTags: ["던전 앤 스톤", typeMeta.label, "사용자 문서"],
       categories,
-      filterGroups: DEFAULT_FILTER_GROUPS(),
       updatedAt: ts,
       cardSectionTitle,
       mapSectionTitle,
@@ -5062,44 +4501,36 @@
   }
 
   /* ==================== 도감 카드 정렬 · NEW 배지 · 렌더링 ==================== */
+  function setCategoryFilter(cat, btnEl) {
+    currentCategory = cat;
+    document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+    btnEl.classList.add("active");
+    renderCards();
+  }
+
   function renderCards() {
     if (!docState) return;
     renderCategoryUI();
-    renderFilterGroups();
     const cats = getDocCategories();
     const items = Array.isArray(docState.items) ? docState.items : [];
     const query = document.getElementById("cardSearchInput").value.trim().toLowerCase();
     const grid = document.getElementById("cardsGrid");
     const countEl = document.getElementById("resultCount");
-    const groups = docState.filterGroups || [];
 
     const indexed = items.map((item, idx) => ({ item, idx }));
     const filtered = indexed.filter(({ item }) => {
-      // 모든 필터 그룹의 선택값을 동시에 만족해야 표시 (AND 조건)
-      for (const g of groups) {
-        const sel = getActiveFilter(g.id);
-        if (!sel) continue;
-        const v = getItemFilterValue(item, g, cats);
-        if (sel === NONE_TOKEN ? v !== "" : v !== sel) return false;
-      }
-      const subSel = activeFilters[SUBCAT_FILTER_ID];
-      if (subSel) {
-        const sv = String(item.subcategory || "").trim();
-        if (subSel === NONE_TOKEN ? sv !== "" : sv !== subSel) return false;
-      }
-
       const itemCat = item.category || cats[0] || "기타";
+      const matchCat = (currentCategory === "전체") || (itemCat === currentCategory);
       const activeText = item.active ? `${item.active.name || ""} ${item.active.desc || ""} ${item.active.cool || ""}` : "";
-      const attrText = Object.values(item.attrs || {}).join(" ");
       const searchable = [
-        item.no || "", item.name || "", itemCat, item.subcategory || "", item.subSlot || "", item.itemLevel || "",
+        item.no || "", item.name || "", itemCat, item.subSlot || "", item.itemLevel || "",
         item.tier || "", item.indestructibleLine || "", item.warning || "", item.req || "",
         item.weaponTags || "", (item.stats || []).join(" "), (item.extraStats || []).join(" "),
         item.lore || "", activeText, (item.effects || []).join(" "),
-        item.subnote || "", item.condition || "", item.source || "", item.linkUrl || "", attrText,
+        item.subnote || "", item.condition || "", item.source || "", item.linkUrl || "",
         item.essence ? `${item.essence.color} ${item.essence.sub} ${(item.essence.skills || []).map(k => `${k.name} ${k.desc}`).join(" ")}` : ""
       ].join(" ").toLowerCase();
-      return !query || searchable.includes(query);
+      return matchCat && (!query || searchable.includes(query));
     });
 
     const getCatalogTierRank = (tierStr) => {
@@ -5163,7 +4594,7 @@
     const DAY_MS = 24 * 60 * 60 * 1000;
     const nowMs = Date.now();
 
-    countEl.textContent = `검색 결과: 총 ${filtered.length}개의 항목 (전체 ${items.length}개)`;
+    countEl.textContent = `검색 결과: 총 ${filtered.length}개의 항목`;
     grid.innerHTML = "";
 
     filtered.forEach(({ item, idx }) => {
@@ -5175,9 +4606,7 @@
       const displayCat = item.category || cats[0] || "기타";
       const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
       const metaPrefix = item.no ? `No. ${item.no} · ${item.tier || "일반"}` : (item.tier || "일반");
-      const subcatText = String(item.subcategory || "").trim();
-      const catLabel = subcatText ? `${escapeHtmlText(displayCat)} › ${escapeHtmlText(subcatText)}` : escapeHtmlText(displayCat);
-      const slotDisplay = item.subSlot ? `${catLabel} · ${item.subSlot}` : catLabel;
+      const slotDisplay = item.subSlot ? `${displayCat} · ${item.subSlot}` : displayCat;
       const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : "";
       const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : "";
       const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : "";
@@ -5190,12 +4619,6 @@
       const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join("")}</ul>` : "";
       const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : "";
       const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : "";
-
-      // 직접 입력한 필터 속성(수호자·변이종 등)을 카드에 표시
-      const attrGroups = groups.filter(g => g.source === "attr" && item.attrs && item.attrs[g.id]);
-      const attrHtml = attrGroups.length
-        ? `<div class="card-subnote">${attrGroups.map(g => `<b>${escapeHtmlText(g.label)}</b>: ${escapeHtmlText(item.attrs[g.id])}`).join(" · ")}</div>`
-        : "";
 
       let linkHtml = "";
       if (item.linkUrl && item.linkUrl.trim()) {
@@ -5220,7 +4643,6 @@
         ${effectsHtml}
         ${subnoteHtml}
         ${conditionHtml}
-        ${attrHtml}
         <div class="card-source">
           <div><span class="card-source-label">비고:</span>${item.source || "정보 없음"}</div>
           ${linkHtml}
@@ -5231,13 +4653,11 @@
       `;
       if (item.essence && isEssenceCategory(displayCat)) {
         const view = essenceCardHtml(item);
-        const essSub = [subcatText ? `› ${escapeHtmlText(subcatText)}` : "", view.sub].filter(Boolean).join(" · ");
         card.classList.add("essence-card");
         card.innerHTML = `
           <div class="card-title">${item.name}${newBadgeHtml}</div>
-          ${essSub ? `<div class="essence-sub">${essSub}</div>` : ""}
+          ${view.sub ? `<div class="essence-sub">${view.sub}</div>` : ""}
           ${view.body}
-          ${attrHtml}
           <div class="card-source">
             ${item.source ? `<div><span class="card-source-label">비고:</span>${item.source}</div>` : ""}
             ${linkHtml}
@@ -5259,7 +4679,6 @@
     if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
     if (!docState.mapSectionTitle) docState.mapSectionTitle = "판타지 월드맵 시뮬레이터";
     if (!Array.isArray(docState.categories) || !docState.categories.length) docState.categories = [...DEFAULT_CATEGORIES];
-    normalizeFilterGroups(docState);
 
     const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
     const showCatalog = Boolean(typeMeta.hasCatalog);
@@ -5582,7 +5001,6 @@
     if (!Array.isArray(docState.items)) docState.items = [];
     renderCategoryUI();
     const cats = getDocCategories();
-    const catFilter = getActiveFilter("category");
     const delBtn = document.getElementById("deleteItemBtn");
     const presetSel = document.getElementById("subnotePresetSelect");
     if (presetSel) presetSel.value = "";
@@ -5592,7 +5010,7 @@
       document.getElementById("editItemIndex").value = "";
       document.getElementById("itemNoInput").value = "";
       document.getElementById("itemNameInput").value = "";
-      document.getElementById("itemCategoryInput").value = cats.includes(catFilter) ? catFilter : (cats[0] || "기타");
+      document.getElementById("itemCategoryInput").value = cats.includes(currentCategory) ? currentCategory : (cats[0] || "기타");
       document.getElementById("itemTierInput").value = "일반";
       document.getElementById("itemSubSlotInput").value = "";
       document.getElementById("itemIndestructibleInput").checked = false;
@@ -5646,13 +5064,6 @@
       document.getElementById("itemStatsInput").value = [...(target.stats || []), ...target.extraStats].join("\n");
     }
     if (target.essence) document.getElementById("itemTierInput").value = target.tier || "";
-    renderItemAttrFields(target.attrs || {});
-    const isNewItem = dataIndex === null || dataIndex === undefined;
-    const subFilter = activeFilters[SUBCAT_FILTER_ID];
-    document.getElementById("itemSubcategoryInput").value = isNewItem
-      ? (subFilter && subFilter !== NONE_TOKEN && cats.includes(catFilter) ? subFilter : "")
-      : (target.subcategory || "");
-    renderItemSubcatOptions();
     syncItemEssenceMode();
     document.getElementById("itemEditorInput").value = "";
     document.getElementById("itemSummaryInput").value = "";
@@ -5677,13 +5088,6 @@
     const actCool = document.getElementById("itemActiveCoolInput").value.trim();
     const activeObj = (actName || actDesc || actCool) ? { name: actName, desc: actDesc, cool: actCool } : null;
 
-    // 직접 만든 필터 그룹(수호자, 변이종 등)의 값
-    const attrs = {};
-    document.querySelectorAll("#itemAttrFields .attr-input").forEach(inp => {
-      const v = inp.value.trim();
-      if (v) attrs[inp.dataset.gid] = v;
-    });
-
     const payload = {
       no: document.getElementById("itemNoInput").value.trim(),
       name,
@@ -5703,16 +5107,8 @@
       subnote: subnoteRaw,
       condition: document.getElementById("itemConditionInput").value.trim(),
       source: document.getElementById("itemSourceInput").value.trim(),
-      linkUrl: document.getElementById("itemLinkUrlInput").value.trim(),
-      subcategory: document.getElementById("itemSubcategoryInput").value.trim(),
-      attrs
+      linkUrl: document.getElementById("itemLinkUrlInput").value.trim()
     };
-
-    // 새로 적은 세부 분류는 그 분류의 세부 분류 목록에 자동 추가
-    if (payload.subcategory) {
-      const subList = ensureSubcategoryList(payload.category);
-      if (!subList.includes(payload.subcategory)) subList.push(payload.subcategory);
-    }
 
     if (isEssenceCategory(payload.category)) {
       // 화면에 없는 칸은 기존 값 유지
@@ -5787,7 +5183,6 @@
     if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
     if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
     if (!docState.mapSectionTitle) docState.mapSectionTitle = "판타지 월드맵 시뮬레이터";
-    normalizeFilterGroups(docState);
     await persistCurrentDoc("복원", `'${found.time}' 버전으로 되돌림`);
     closeModal("historyModal");
   }
@@ -5797,7 +5192,6 @@
       title: slug === "sample_page" ? "새 문서" : slug,
       docType: "catalog",
       categories: [...DEFAULT_CATEGORIES],
-      filterGroups: DEFAULT_FILTER_GROUPS(),
       updatedAt: nowStr(),
       cardSectionTitle: "도감 카드",
       mapSectionTitle: "판타지 월드맵 시뮬레이터",
@@ -5815,7 +5209,6 @@
     if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
     if (!docState.cardSectionTitle) docState.cardSectionTitle = "도감 카드";
     if (!docState.mapSectionTitle) docState.mapSectionTitle = "판타지 월드맵 시뮬레이터";
-    normalizeFilterGroups(docState);
 
     historyList = await WikiSync.loadRevisions(docKey);
     const idxList = await WikiSync.loadDoc(INDEX_LIST_KEY, []);
@@ -5828,21 +5221,6 @@
   popup.addEventListener("mouseleave", scheduleHidePopup);
   document.addEventListener("pointerdown", e => {
     if (e.pointerType !== "mouse" && !popup.contains(e.target) && !e.target.closest(".footnote-ref")) popup.style.display = "none";
-  });
-
-  // 필터 버튼 클릭 (그룹 내 pill 전체를 위임으로 처리)
-  document.getElementById("filterGroupsContainer").addEventListener("click", e => {
-    const btn = e.target.closest(".pill-btn");
-    if (!btn) return;
-    setFilterValue(btn.dataset.gid, btn.dataset.val);
-  });
-
-  // 항목 편집 창: 세부 분류 빠른 선택 버튼
-  document.getElementById("itemSubcatQuick").addEventListener("click", e => {
-    const btn = e.target.closest(".pill-btn");
-    if (!btn) return;
-    document.getElementById("itemSubcategoryInput").value = btn.dataset.val;
-    renderItemSubcatOptions();
   });
 
   document.querySelectorAll(".wiki-modal").forEach(attachDotButtons);
