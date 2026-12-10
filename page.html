@@ -1604,7 +1604,7 @@
           <label>색깔</label>
           <select class="ess-color">
             <option value="">선택 안 함</option>
-            <option>빨강</option><option>파랑</option><option>군청색</option><option>하양</option>
+            <option>빨강</option><option>파랑</option><option>군청색</option><option>백색</option><option>흑색</option>
             <option>노랑</option><option>초록</option><option>무지개색</option>
           </select>
         </div>
@@ -1762,7 +1762,7 @@
           <label>색깔</label>
           <select class="ess-color">
             <option value="">선택 안 함</option>
-            <option>빨강</option><option>파랑</option><option>군청색</option><option>하양</option>
+            <option>빨강</option><option>파랑</option><option>군청색</option><option>백색</option><option>흑색</option>
             <option>노랑</option><option>초록</option><option>무지개색</option>
           </select>
         </div>
@@ -5257,7 +5257,9 @@
   // 분류 이름에 '정수'가 있거나, 문서 제목에 '정수'가 있으면 정수 항목으로 취급
   const hasEssenceWord = str => String(str || "").includes("정수");
   const isEssenceCategory = () => Boolean(docState && hasEssenceWord(docState.title)); // 문서 제목에 '정수'가 있으면 정수 도감
-  const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#6b7cff", "하양": "#ffffff", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
+  const ESSENCE_COLORS = { "빨강": "#ff5252", "파랑": "#4aa8ff", "군청색": "#6b7cff", "백색": "#ffffff", "흑색": "#e0433a", "노랑": "#ffd93d", "초록": "#4cd964", "무지개색": "" };
+  // 예전에 '하양'으로 저장한 정수는 '백색'으로 취급
+  const normalizeEssenceColor = c => (c === "하양" ? "백색" : (c || ""));
 
   function addEssenceSkill(boxId, type, data = {}) {
     const row = document.createElement("div");
@@ -5283,7 +5285,7 @@
   function fillEssenceFields(boxId, essence, legacyActive) {
     const box = document.getElementById(boxId);
     const data = essence || {};
-    box.querySelector(".ess-color").value = data.color || "";
+    box.querySelector(".ess-color").value = normalizeEssenceColor(data.color);
     box.querySelector(".ess-sub").value = data.sub || "";
     box.querySelector(".ess-skills").innerHTML = "";
     let skills = data.skills;
@@ -5348,7 +5350,7 @@
   }
 
   function essenceCardHtml(item) {
-    const e = item.essence;
+    const e = Object.assign({}, item.essence, { color: normalizeEssenceColor(item.essence.color) });
     const esc = escapeHtmlText;
     const tier = String(item.tier || "").trim();
     const rank = /^\d+$/.test(tier) ? `Rank ${tier}` : tier;
