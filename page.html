@@ -1945,18 +1945,17 @@
     ta.setSelectionRange(nextPos, nextPos);
   }
 
-  /* 편집 창의 모든 글자 입력칸에 '· 점 추가' 버튼 붙이기 */
+  /* 편집 창의 모든 입력칸에 '· 점 추가' 버튼 붙이기 (선택 항목·주소·색상 코드 제외) */
   function attachDotButtons(root) {
     root.querySelectorAll('input[type="text"], textarea').forEach(field => {
       if (field.dataset.dot) return;
-      if (field.classList.contains("color-hex-input")) return; // 색상 코드는 점이 들어가면 색이 깨짐
+      if (field.classList.contains("color-hex-input") || /UrlInput$/.test(field.id)) return;
       const row = field.closest(".form-row");
       const label = row && row.querySelector("label");
-      // 제외: 등급, 이름, 패시브·액티브 이름, 출처/비고, URL 주소, 편집 요약, 작성자 닉네임
-      const title = label ? label.textContent : field.placeholder;
-      if (/이름|등급|출처|비고|URL|편집 요약|닉네임/.test(title) || /(Tier|Source|Url|Summary|Editor)Input$/.test(field.id) || field.classList.contains("sk-name")) return;
+      if (label && label.textContent.includes("(선택")) return;
+      if (/EditorInput$/.test(field.id) && /익명|기여자/.test(field.placeholder)) return; // 작성자 닉네임
       field.dataset.dot = "1";
-      if (row && row.querySelector(`[onclick="insertBulletDot('${field.id}')"]`)) return; // 이미 있는 칸
+      if (row && row.querySelector(".mini-insert-btn")) return; // 이미 있는 칸
 
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1987,8 +1986,6 @@
     document.getElementById("askTextLabel").textContent = message;
     const input = document.getElementById("askTextInput");
     input.value = initial;
-    const dotBtn = document.querySelector("#askTextModal .mini-insert-btn");
-    if (dotBtn) dotBtn.style.display = message.includes("이름") ? "none" : "";
     openModal("askTextModal");
     setTimeout(() => { input.focus(); input.select(); }, 50);
     return new Promise(resolve => { askTextResolve = resolve; });
