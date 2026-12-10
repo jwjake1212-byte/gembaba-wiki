@@ -979,7 +979,8 @@
   .ingame-card.essence-card {
     background: rgba(24, 27, 36, 0.97); border: 2px solid #c9a45c; color: #f1efe8;
   }
-  .essence-card .card-title { color: #ffe08a; padding-bottom: 8px; border-bottom: 1px solid rgba(201, 164, 92, 0.5); margin-bottom: 8px; }
+  .essence-card .card-title { color: #ffe08a; margin-bottom: 2px; }
+  .essence-rank-line { font-size: 14px; font-weight: 700; color: #a9adb8; margin-bottom: 10px; }
   .essence-sub { font-size: 13px; color: #a9adb8; margin-bottom: 10px; }
   .essence-color { font-weight: 800; font-size: 14.5px; margin-bottom: 4px; }
   .essence-rank { color: #a9adb8; font-weight: 700; font-size: 13px; margin-left: 6px; }
@@ -4829,8 +4830,8 @@
         card.classList.add("essence-card");
         card.innerHTML = `
           <div class="card-title">${item.name}${newBadgeHtml}</div>
+          ${view.rank ? `<div class="essence-rank-line">${escapeHtmlText(view.rank)}</div>` : ""}
           ${view.body}
-          ${attrHtml}
           <div class="card-source">
             ${item.source ? `<div><span class="card-source-label">비고:</span>${item.source}</div>` : ""}
             ${linkHtml}
@@ -5463,17 +5464,15 @@
     const e = item.essence || {};
     const esc = escapeHtmlText;
     const tier = effectiveTier(item);
-    const rank = /^\d+$/.test(tier) ? `Rank ${tier}` : tier;
-    const rankHtml = rank ? `<span class="essence-rank">· ${esc(rank)}</span>` : "";
+    const num = tier.match(/^(?:rank\s*)?(\d+)\s*(?:등급)?$/i);
+    const rank = num ? `Rank ${num[1]}` : tier;
     const colorName = essenceColorOf(item);
     const hex = colorOfName(colorName);
     let colorHtml = "";
     if (colorName && hex) {
       const rainbow = hex === "rainbow";
       const label = /^무지개/.test(colorName) ? "무지개" : colorName;
-      colorHtml = `<div class="essence-color ${rainbow ? "rainbow" : ""}" style="color:${rainbow ? "#fff" : hex}"><span>● ${esc(label)} 정수</span>${rankHtml}</div>`;
-    } else if (rank) {
-      colorHtml = `<div class="essence-color">${rankHtml}</div>`;
+      colorHtml = `<div class="essence-color ${rainbow ? "rainbow" : ""}" style="color:${rainbow ? "#fff" : hex}"><span>● ${esc(label)} 정수</span></div>`;
     }
     const stats = (item.stats || []).length ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join("")}</ul>` : "";
     const skills = (e.skills || []).map(sk => {
@@ -5483,7 +5482,7 @@
     const effects = (item.effects || []).length ? `<ul class="card-effects">${item.effects.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
     const extra = [["card-warning", item.warning], ["card-req", item.req], ["card-subnote", item.subnote], ["card-condition", item.condition]]
       .map(([cls, v]) => v ? `<div class="${cls}">${v}</div>` : "").join("");
-    return { body: `${colorHtml}${stats}${skills}${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}${effects}${extra}` };
+    return { rank, body: `${colorHtml}${stats}${skills}${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}${effects}${extra}` };
   }
 
   function openItemEditor(dataIndex) {
