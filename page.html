@@ -1078,6 +1078,17 @@
   .visual-editor .wiki-figure img { cursor: default; }
   .visual-editor .footnote-ref { cursor: default; }
   .ve-source-hidden { display: none !important; }
+  /* 카드 → 세부 문서 연결 */
+  .section-body .wiki-figure[data-link] { cursor: pointer; transition: border-color 0.15s ease; }
+  .section-body .wiki-figure[data-link]:hover { border-color: var(--accent-color); }
+  .section-body .wiki-figure[data-link] img { cursor: pointer; }
+  .wiki-figure[data-link] figcaption b::after { content: " ›"; color: var(--accent-color); font-weight: 800; }
+  .visual-editor .wiki-figure { position: relative; }
+  .visual-editor .wiki-figure[data-link] { cursor: default; }
+  .visual-editor .ve-fig-tools { position: absolute; left: 6px; bottom: 6px; display: none; z-index: 3; }
+  .visual-editor .wiki-figure:hover > .ve-fig-tools { display: block; }
+  .visual-editor .ve-link { background: var(--accent-color); color: #141517; border: none; border-radius: 5px; font-size: 12px; font-weight: 700; padding: 3px 8px; cursor: pointer; }
+  @media (pointer: coarse) { .visual-editor .ve-fig-tools { display: block; } }
   .ve-mode-btn { margin-left: auto; }
   @media (pointer: coarse) { .visual-editor .ve-tools { display: block; } }
   @media (max-width: 850px) { .visual-editor { font-size: 16px; } }
@@ -2073,6 +2084,29 @@
     <div class="modal-actions">
       <button class="btn-secondary" onclick="closeModal('imageInsertModal')">취소</button>
       <button class="btn-primary" onclick="insertImagesIntoTextarea()">본문에 넣기</button>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-modal-backdrop" id="cardLinkModal">
+  <div class="wiki-modal" style="max-width:480px;">
+    <div class="modal-head">
+      <h3>🔗 카드에 세부 문서 연결</h3>
+      <button class="modal-close" onclick="closeModal('cardLinkModal')">✕</button>
+    </div>
+    <div class="helper-tip"><strong id="cardLinkName"></strong> 카드를 누르면 이동할 문서를 고르세요. (목차 색에는 영향을 주지 않습니다)</div>
+    <div class="form-row">
+      <label>위키 문서 고르기</label>
+      <select id="cardLinkDocSelect" onchange="if(this.value) document.getElementById('cardLinkUrlInput').value = this.value"></select>
+    </div>
+    <div class="form-row">
+      <label>또는 주소(URL) 직접 입력</label>
+      <input type="text" id="cardLinkUrlInput" placeholder="예: page.html?doc=... 또는 https://...">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" style="margin-right:auto;" onclick="saveCardLink(true)">연결 해제</button>
+      <button class="btn-secondary" onclick="closeModal('cardLinkModal')">취소</button>
+      <button class="btn-primary" onclick="saveCardLink(false)">연결하기</button>
     </div>
   </div>
 </div>
@@ -5817,7 +5851,7 @@
   // 본문 사진을 누르면 크게 보기
   document.addEventListener("click", e => {
     const img = e.target.closest && e.target.closest(".section-body .wiki-figure img");
-    if (!img || !img.src || img.closest(".visual-editor")) return;
+    if (!img || !img.src || img.closest(".visual-editor") || img.closest(".wiki-figure[data-link]")) return;
     const slides = img.closest(".fig-slides");
     if (slides && slides.dataset.swiped) return;
     const box = document.getElementById("imgLightbox");
@@ -5839,6 +5873,12 @@
     h = resolveWikiImages(h);
     const box = document.createElement("div");
     box.innerHTML = h;
+    box.querySelectorAll(".wiki-gallery .wiki-figure").forEach(fig => {
+      const t = document.createElement("span");
+      t.className = "ve-fig-tools";
+      t.innerHTML = `<button type="button" class="ve-link">${fig.dataset.link ? "🔗 연결됨 · 바꾸기" : "🔗 문서 연결"}</button>`;
+      fig.appendChild(t);
+    });
     box.querySelectorAll(".wiki-gallery, .main-article-ref").forEach(b => {
       b.classList.add("ve-block");
       b.setAttribute("contenteditable", "false");
@@ -5853,7 +5893,7 @@
   // 편집 칸 → 저장용 HTML
   function veSerialize(el) {
     const c = el.cloneNode(true);
-    c.querySelectorAll(".ve-tools").forEach(x => x.remove());
+    c.querySelectorAll(".ve-tools, .ve-fig-tools").forEach(x => x.remove());
     c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
     c.querySelectorAll(".ve-block").forEach(x => x.classList.remove("ve-block"));
     c.querySelectorAll("img[data-wkey]").forEach(i => { i.setAttribute("src", i.getAttribute("data-wkey")); i.removeAttribute("data-wkey"); });
@@ -5994,11 +6034,49 @@
       document.execCommand("insertText", false, t);
     });
     el.addEventListener("click", e => {
+      const linkBtn = e.target.closest(".ve-link");
+      if (linkBtn) { e.preventDefault(); openCardLinkModal(taId, linkBtn.closest(".wiki-figure")); return; }
       const del = e.target.closest(".ve-del");
       if (del) { e.preventDefault(); del.closest(".ve-block").remove(); veSync(taId); return; }
       if (e.target.closest("a")) e.preventDefault();
     });
   }
+
+  let cardLinkTarget = null;
+  function openCardLinkModal(taId, fig) {
+    if (!fig) return;
+    cardLinkTarget = { taId, fig };
+    const name = (fig.querySelector("figcaption b") || {}).textContent || "이";
+    document.getElementById("cardLinkName").textContent = `'${name}'`;
+    const src = document.getElementById("linkWikiDocSelect");
+    const sel = document.getElementById("cardLinkDocSelect");
+    sel.innerHTML = src ? src.innerHTML : "";
+    sel.value = "";
+    document.getElementById("cardLinkUrlInput").value = fig.dataset.link || "";
+    if (fig.dataset.link && [...sel.options].some(o => o.value === fig.dataset.link)) sel.value = fig.dataset.link;
+    openModal("cardLinkModal");
+  }
+  function saveCardLink(remove) {
+    if (!cardLinkTarget) return;
+    const { taId, fig } = cardLinkTarget;
+    const url = document.getElementById("cardLinkUrlInput").value.trim();
+    if (!remove && !url) { alert("문서를 고르거나 주소를 입력해주세요!"); return; }
+    if (remove) delete fig.dataset.link; else fig.dataset.link = url;
+    const btn = fig.querySelector(".ve-link");
+    if (btn) btn.textContent = fig.dataset.link ? "🔗 연결됨 · 바꾸기" : "🔗 문서 연결";
+    closeModal("cardLinkModal");
+    cardLinkTarget = null;
+    veSync(taId);
+  }
+
+  // 문서에서 연결된 카드를 누르면 세부 문서로 이동 (넘기기 버튼·점은 제외)
+  document.addEventListener("click", e => {
+    if (!e.target.closest) return;
+    const fig = e.target.closest(".section-body .wiki-figure[data-link]");
+    if (!fig || fig.closest(".visual-editor") || e.target.closest(".fig-nav, .fig-dots")) return;
+    const url = fig.dataset.link;
+    if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener"); else location.href = url;
+  });
 
   // 편집 칸 안에서 커서·선택이 바뀔 때마다 위치 기억
   document.addEventListener("selectionchange", () => {
