@@ -263,6 +263,14 @@
   h3.sub-heading { font-size: 20px; color: var(--text-title); margin: 26px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border-box); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h3.sub-heading .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h3.sub-heading .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  /* 문단 옮기기 버튼 */
+  .sec-move { display: inline-flex; border: 1px solid var(--border-box); border-radius: 5px; overflow: hidden; }
+  .sec-move-btn { background: transparent; border: none; color: var(--text-muted); font-size: 10.5px; line-height: 1; padding: 4px 7px; cursor: pointer; }
+  .sec-move-btn + .sec-move-btn { border-left: 1px solid var(--border-box); }
+  .sec-move-btn:hover:not(:disabled) { background: var(--hover-bg); color: var(--accent-color); }
+  .sec-move-btn:disabled { opacity: 0.3; cursor: default; }
+  #sectionsContainer .just-moved { animation: secMoved 0.9s ease; }
+  @keyframes secMoved { 0% { background: rgba(230, 157, 53, 0.25); } 100% { background: transparent; } }
   /* 문단 접기 */
   #sectionsContainer .sec-title { cursor: pointer; }
   #sectionsContainer .toggle-arrow { display: inline-block; transition: transform 0.15s ease; }
@@ -5986,6 +5994,9 @@
         <span class="sec-title"><span class="toggle-arrow" title="접기 / 펴기">⌄</span> <a href="#${anchor}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
         <span class="sec-actions edit-only">
           ${isSub ? "" : `<span class="edit-link sub-add-link" onclick="openSectionEditor(null, { level: 2, parentId: '${sec.id}' })">[+ 세부 문단]</span>`}
+          <span class="sec-move">
+            <button type="button" class="sec-move-btn" title="위로 옮기기" ${canMoveSection(idx, -1) ? "" : "disabled"} onclick="moveSection('${sec.id}', -1)">▲</button><button type="button" class="sec-move-btn" title="아래로 옮기기" ${canMoveSection(idx, 1) ? "" : "disabled"} onclick="moveSection('${sec.id}', 1)">▼</button>
+          </span>
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
         </span>
       `;
@@ -6083,6 +6094,54 @@
     while (i + 1 < list.length && list[i + 1].level === 2) i++;
     return i;
   }
+  /* 문단 옮기기
+     · 큰 문단: 딸린 세부 문단까지 통째로, 앞/뒤 큰 문단 묶음과 자리 바꿈
+     · 세부 문단: 옆 세부 문단과 자리 바꿈. 묶음 맨 위/아래에서 더 옮기면 앞/뒤 큰 문단으로 넘어감 */
+  function canMoveSection(idx, dir) {
+    const list = docState.sections || [];
+    const nums = computeSectionNumbers();
+    if (!nums[idx]) return false;
+    if (nums[idx].level === 2) {
+      const j = idx + dir;
+      if (j < 0 || j >= list.length) return false;
+      if (dir < 0 && j === 0) return false; // 맨 앞으로 가면 딸릴 큰 문단이 없어짐
+      return true;
+    }
+    if (dir < 0) return idx > 0;
+    return lastIndexOfSectionGroup(idx) + 1 < list.length;
+  }
+  async function moveSection(secId, dir) {
+    const list = docState.sections || [];
+    const i = list.findIndex(s => s.id === secId);
+    if (i < 0 || !canMoveSection(i, dir)) return;
+    const nums = computeSectionNumbers();
+    const sec = list[i];
+    if (nums[i].level === 2) {
+      const j = i + dir;
+      [list[i], list[j]] = [list[j], list[i]];
+    } else {
+      const gEnd = lastIndexOfSectionGroup(i);
+      if (dir < 0) {
+        let p = i - 1;
+        while (p > 0 && nums[p].level === 2) p--;
+        const group = list.splice(i, gEnd - i + 1);
+        list.splice(p, 0, ...group);
+      } else {
+        const nStart = gEnd + 1, nEnd = lastIndexOfSectionGroup(nStart);
+        const next = list.splice(nStart, nEnd - nStart + 1);
+        list.splice(i, 0, ...next);
+      }
+    }
+    await persistCurrentDoc("", `'${sec.heading}' 문단 ${dir < 0 ? "위로" : "아래로"} 옮김`);
+    const newIdx = docState.sections.findIndex(s => s.id === secId);
+    const h = document.getElementById(`s-${newIdx + 1}`);
+    if (h) {
+      h.scrollIntoView({ block: "center" });
+      h.classList.add("just-moved");
+      setTimeout(() => h.classList.remove("just-moved"), 900);
+    }
+  }
+
   function setSecLevel(level) {
     const editingId = document.getElementById("editingSecId").value;
     const list = docState.sections || [];
