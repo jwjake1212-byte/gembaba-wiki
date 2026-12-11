@@ -257,6 +257,16 @@
   body.light-mode .section-body tr.milestone .step-no { color: #b07800; }
   .section-body td.span-note { text-align: center !important; color: var(--text-muted); }
   .section-body td.span-note b { color: var(--text-title); }
+  /* 단계표 안 '셋 중 하나 고르기' 칸 */
+  .section-body td.pick-cell { padding: 10px; }
+  .section-body .pick-note { font-size: 12.5px; color: var(--text-muted); margin-bottom: 8px; text-align: center; }
+  .section-body .pick-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .section-body .pick { flex: 1 1 170px; border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 9px 11px 10px; background: var(--bg-body); text-align: left; }
+  .section-body .pick-name { font-weight: 800; color: var(--text-title); margin-bottom: 6px; font-size: 14px; }
+  .section-body .pick.fire { border-top: 3px solid #f76707; }
+  .section-body .pick.steel { border-top: 3px solid #868e96; }
+  .section-body .pick.wild { border-top: 3px solid #2f9e44; }
+  .section-body .pick .chip { margin: 2px 2px 2px 0; }
   .section-body .role { font-size: 13px; color: var(--text-muted); }
   .section-body .role b { color: var(--text-title); font-size: 14px; }
   @media (max-width: 850px) { .section-body table { display: block; overflow-x: auto; } .section-body th, .section-body td { padding: 8px 9px; } }
