@@ -261,7 +261,9 @@
     border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text-main); font-size: 14.5px; line-height: 1.7; outline: none; cursor: text;
   }
   .visual-editor:focus { border-color: var(--accent-color); }
-  .visual-editor:empty::before, .visual-editor.is-empty::before { content: attr(data-placeholder); color: var(--text-muted); pointer-events: none; }
+  .visual-editor { position: relative; }
+  /* 안내 문구는 겹쳐서만 보이게 (커서가 문구 뒤로 밀리지 않고 맨 앞에서 깜빡이도록) */
+  .visual-editor:empty::before, .visual-editor.is-empty::before { content: attr(data-placeholder); color: var(--text-muted); pointer-events: none; position: absolute; top: 12px; left: 14px; right: 14px; }
   .visual-editor p { margin: 0 0 8px; }
   .visual-editor a { cursor: text; }
   .visual-editor .ve-block { position: relative; border-radius: var(--radius-sm); outline: 1px dashed transparent; outline-offset: 3px; cursor: default; }
