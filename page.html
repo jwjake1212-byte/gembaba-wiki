@@ -2310,8 +2310,35 @@
     el.value = el.value.replace(/•/g, "·");
     try { if (start !== null) el.setSelectionRange(start, end); } catch (err) {}
   }
-  document.addEventListener("input", e => { if (!e.isComposing) normalizeBulletChar(e.target); }, true);
-  document.addEventListener("compositionend", e => normalizeBulletChar(e.target), true);
+  /* 글자를 직접 고칠 수 있는 칸(contenteditable)도 같은 규칙: 커서 위치는 그대로 */
+  function normalizeBulletEditable(target) {
+    const root = target && target.nodeType === 1 && target.isContentEditable ? target : (target && target.parentElement && target.parentElement.isContentEditable ? target.parentElement : null);
+    if (!root || !root.textContent.includes("•")) return false;
+    const sel = window.getSelection();
+    const an = sel.rangeCount ? sel.anchorNode : null, ao = sel.rangeCount ? sel.anchorOffset : 0;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n, changed = false;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue.includes("•")) continue;
+      n.nodeValue = n.nodeValue.replace(/•/g, "·");
+      changed = true;
+      if (n === an) { const r = document.createRange(); r.setStart(n, Math.min(ao, n.length)); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
+    }
+    return changed;
+  }
+  function normalizeBulletAny(t) { normalizeBulletChar(t); if (normalizeBulletEditable(t) && t.dispatchEvent) t.dispatchEvent(new Event("input", { bubbles: true })); }
+  document.addEventListener("input", e => { if (!e.isComposing) { normalizeBulletChar(e.target); normalizeBulletEditable(e.target); } }, true);
+  document.addEventListener("compositionend", e => normalizeBulletAny(e.target), true);
+  // 편집 칸을 여는 순간 원래 들어 있던 '•'도 바로 '·'로
+  document.addEventListener("focusin", e => normalizeBulletAny(e.target), true);
+  // 입력되는 '•'는 처음부터 '·'로 넣기 (칸마다 따로 처리하지 않은 곳)
+  document.addEventListener("beforeinput", e => {
+    if (e.defaultPrevented || e.inputType !== "insertText" || !e.data || !e.data.includes("•")) return;
+    const t = e.target;
+    if (t && t.isContentEditable) { e.preventDefault(); document.execCommand("insertText", false, e.data.replace(/•/g, "·")); }
+  });
+  // 붙여넣기한 글에 들어 있는 '•'도 바꾸기
+  document.addEventListener("paste", e => { const t = e.target; setTimeout(() => normalizeBulletAny(t && t.nodeType === 3 ? t.parentElement : t), 0); }, true);
 
   const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
