@@ -116,7 +116,11 @@
   .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
   .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
   .toc ul { list-style: none; padding-left: 0; }
-  .toc li { margin: 5px 0; }
+  .toc li { margin: 6px 0; color: var(--text-main); font-weight: normal; display: flex; align-items: baseline; gap: 4px; }
+  .toc .toc-num-link { color: var(--accent-color); font-weight: normal; text-decoration: none; cursor: pointer; flex-shrink: 0; }
+  .toc .toc-num-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  .toc .toc-sec-link { color: inherit; font-weight: normal; text-decoration: none; cursor: pointer; }
+  .toc .toc-sec-link:hover { text-decoration: underline; }
 
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -446,8 +450,8 @@
         <span id="tocArrow">⌄</span>
       </div>
       <ul id="tocList">
-        <li><a href="#s-1">1.</a> <a href="#s-1">개요</a></li>
-        <li><a href="#s-2">2.</a> <a href="#s-2">넘버스 도감</a></li>
+        <li><a href="#s-1" class="toc-num-link">1.</a><a href="#s-1" class="toc-sec-link">개요</a></li>
+        <li><a href="#s-2" class="toc-num-link">2.</a><a href="#s-2" class="toc-sec-link">넘버스 도감</a></li>
       </ul>
     </div>
 
