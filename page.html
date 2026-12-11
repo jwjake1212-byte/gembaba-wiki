@@ -1156,7 +1156,8 @@
   .visual-editor .ve-block:hover .ve-tools { display: block; }
   .visual-editor .ve-del { background: #7f2424; color: #fff; border: none; border-radius: 5px; font-size: 12px; padding: 3px 8px; cursor: pointer; }
   .visual-editor .wiki-figure img { cursor: default; }
-  .visual-editor .footnote-ref { cursor: default; }
+  .visual-editor .footnote-ref { cursor: pointer; background: rgba(230, 157, 53, 0.14); border-radius: 4px; padding: 0 3px; }
+  .visual-editor .footnote-ref:hover { background: rgba(230, 157, 53, 0.3); text-decoration: none; }
   .ve-source-hidden { display: none !important; }
   /* 카드 → 세부 문서 연결 */
   .section-body .wiki-figure[data-link] { cursor: pointer; transition: border-color 0.15s ease; }
@@ -1863,7 +1864,7 @@
         <button type="button" class="tool-btn" onclick="openLinkInsertModal('newPageFirstBodyInput', 'link')"><i class=ic-link></i> 링크 넣기</button>
         <button type="button" class="tool-btn green" onclick="openLinkInsertModal('newPageFirstBodyInput', 'badge')">📗 본문 안내 넣기</button>
         <button type="button" class="tool-btn" onclick="openImageInsertModal('newPageFirstBodyInput')"><i class=ic-image></i> 사진 넣기</button>
-        <button type="button" class="tool-btn note-subtle" onclick="openMiniNoteModal('newPageFirstBodyInput', 's1')">+ 주석</button>
+        <button type="button" class="tool-btn" onclick="openMiniNoteModal('newPageFirstBodyInput', 's1')"><i class=ic-note></i> 주석</button>
       </div>
       <textarea id="newPageFirstBodyInput" placeholder="여기에 내용을 편하게 적어주세요."></textarea>
     </div>
@@ -1950,7 +1951,7 @@
       <h3 id="secModalTitle"><i class=ic-pencil></i> 문단 편집하기</h3>
       <button class="modal-close" onclick="closeSectionEditor()">✕</button>
     </div>
-    <div class="helper-tip">문서에 보이는 모양 그대로 편집합니다. 글은 그냥 쓰고, 위 버튼으로 <strong>굵게</strong>·<strong>글자색</strong>·<strong>링크</strong>·<strong>본문 안내</strong>·<strong>사진</strong>·<strong>주석</strong>을 넣으세요. 사진 묶음이나 본문 안내 위에 마우스를 올리면 <strong>✕ 삭제</strong>가 나옵니다.</div>
+    <div class="helper-tip">문서에 보이는 모양 그대로 편집합니다. 글은 그냥 쓰고, 위 버튼으로 <strong>굵게</strong>·<strong>글자색</strong>·<strong>링크</strong>·<strong>본문 안내</strong>·<strong>사진</strong>·<strong>주석</strong>을 넣으세요. 사진 묶음이나 본문 안내 위에 마우스를 올리면 <strong>✕ 삭제</strong>가 나옵니다.<br>주석은 본문에 <strong>[* 내용]</strong>으로 바로 적어도 되고, 넣은 주석 번호를 누르면 고치거나 뺄 수 있어요.</div>
     <input type="hidden" id="editingSecId">
     <div class="form-row">
       <label>문단 제목 *</label>
@@ -1977,7 +1978,7 @@
         <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput', 'link')"><i class=ic-link></i> 링크 넣기</button>
         <button type="button" class="tool-btn green" onclick="openLinkInsertModal('secContentInput', 'badge')">📗 본문 안내 넣기</button>
         <button type="button" class="tool-btn" onclick="openImageInsertModal('secContentInput')"><i class=ic-image></i> 사진 넣기</button>
-        <button type="button" class="tool-btn note-subtle" onclick="openMiniNoteModal('secContentInput', null)">+ 주석</button>
+        <button type="button" class="tool-btn" onclick="openMiniNoteModal('secContentInput', null)"><i class=ic-note></i> 주석</button>
       </div>
       <textarea id="secContentInput" placeholder="내용을 입력하세요."></textarea>
     </div>
@@ -2168,10 +2169,10 @@
 <div class="wiki-modal-backdrop" id="miniNoteModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3>미니 주석 추가</h3>
+      <h3 id="miniNoteModalTitle">주석 넣기</h3>
       <button class="modal-close" onclick="closeModal('miniNoteModal')">✕</button>
     </div>
-    <div class="helper-tip">본문 커서 위치에 <strong id="nextNoteNumberPreview">[1]</strong> 번호가 들어가고, 문서 아래 주석 목록에 설명이 추가됩니다.</div>
+    <div class="helper-tip" id="miniNoteTip">본문 커서 위치에 <strong id="nextNoteNumberPreview">[1]</strong> 번호가 들어가고, 문서 아래 주석 목록에 설명이 추가됩니다.<br>번호는 저장할 때 <strong>문서에 나오는 순서대로</strong> 자동으로 다시 매겨져요.<br>빠른 방법: 본문에 <strong>[* 주석 내용]</strong>처럼 바로 적어도 저장할 때 주석으로 바뀌어요.</div>
     <input type="hidden" id="noteTargetTextareaId">
     <input type="hidden" id="noteTargetSecId">
     <div class="form-row">
@@ -2179,8 +2180,9 @@
       <input type="text" id="miniNoteTextInput" placeholder="예: 특정 조건에서만 발동하는 효과입니다.">
     </div>
     <div class="modal-actions">
+      <button class="btn-danger" id="miniNoteDeleteBtn" style="display:none; margin-right:auto;" onclick="deleteEditingNote()"><i class=ic-trash></i> 이 주석 빼기</button>
       <button class="btn-secondary" onclick="closeModal('miniNoteModal')">취소</button>
-      <button class="btn-primary" onclick="insertMiniNote()">주석 넣기</button>
+      <button class="btn-primary" id="miniNoteSubmitBtn" onclick="insertMiniNote()">주석 넣기</button>
     </div>
   </div>
 </div>
@@ -2781,26 +2783,118 @@
     docState.footnotes = docState.footnotes.filter(n => referenced.has(parseInt(n.num, 10)));
   }
 
-  function getNextFootnoteNumber() {
-    syncFootnotesWithBody();
+  // 다음 주석 번호: 저장된 주석 + 지금 편집 중인 칸에 들어 있는 번호까지 모두 피해서 정함
+  // (예전에는 한 번에 주석을 두 개 넣으면 같은 번호가 붙는 문제가 있었음)
+  function getNextFootnoteNumber(textareaId) {
     const notes = Array.isArray(docState && docState.footnotes) ? docState.footnotes : [];
-    const maxNum = notes.reduce((acc, item) => Math.max(acc, parseInt(item.num, 10) || 0), 0);
+    let maxNum = notes.reduce((acc, item) => Math.max(acc, parseInt(item.num, 10) || 0), 0);
+    collectReferencedNoteNumbers().forEach(n => { maxNum = Math.max(maxNum, n); });
+    const ta = textareaId && document.getElementById(textareaId);
+    if (ta) { const re = /\[(\d+)\]/g; let m; while ((m = re.exec(ta.value))) maxNum = Math.max(maxNum, parseInt(m[1], 10)); }
     return maxNum + 1;
   }
 
+  const makeNoteRefTag = num => `<a href="#fn-${num}" class="footnote-ref" data-target="fn-${num}">[${num}]</a>`;
+
+  // 본문에 [* 내용] 으로 적은 것을 주석으로 바꿈 (나무위키 방식)
+  function convertNoteShorthand(html, anchor, notes) {
+    notes = notes || docState.footnotes || [];
+    let next = notes.reduce((a, n) => Math.max(a, parseInt(n.num, 10) || 0), 0);
+    collectReferencedNoteNumbers().forEach(n => { next = Math.max(next, n); });
+    String(html || "").replace(/\[(\d+)\]/g, (m, d) => { next = Math.max(next, parseInt(d, 10)); return m; });
+    return String(html || "").replace(/\[\*\s*([^\]]*?)\s*\]/g, (m, inner) => {
+      const box = document.createElement("template");
+      box.innerHTML = inner;
+      const text = box.content.textContent.replace(/\s+/g, " ").trim();
+      if (!text) return m;
+      next++;
+      notes.push({ num: next, anchor: anchor || "#s-1", text });
+      return makeNoteRefTag(next);
+    });
+  }
+
+  // 저장할 때: 주석 번호를 문서에 나오는 순서대로 1, 2, 3 … 다시 매김
+  function renumberFootnotes() {
+    if (!docState || !Array.isArray(docState.sections)) return;
+    const notes = Array.isArray(docState.footnotes) ? docState.footnotes : [];
+    const byNum = new Map(notes.map(n => [parseInt(n.num, 10), n]));
+    const map = new Map(), out = [];
+    let next = 1;
+    docState.sections.forEach((sec, idx) => {
+      if (!sec.body || !sec.body.includes("footnote-ref")) return;
+      const t = document.createElement("template");
+      t.innerHTML = sec.body;
+      t.content.querySelectorAll("a.footnote-ref").forEach(a => {
+        const old = parseInt((a.getAttribute("data-target") || "").replace(/\D/g, ""), 10) || parseInt(a.textContent.replace(/\D/g, ""), 10);
+        if (!old) return;
+        if (!map.has(old)) {
+          map.set(old, next);
+          const n = byNum.get(old);
+          if (n) out.push({ ...n, num: next, anchor: `#s-${idx + 1}` });
+          next++;
+        }
+        const nn = map.get(old);
+        a.setAttribute("href", `#fn-${nn}`);
+        a.setAttribute("data-target", `fn-${nn}`);
+        a.textContent = `[${nn}]`;
+      });
+      sec.body = t.innerHTML;
+    });
+    docState.footnotes = out;
+  }
+
+  // 편집 칸 안의 [번호]를 누르면 그 주석을 고치거나 뺄 수 있음
+  let editingNote = null;
+  function openNoteEditor(textareaId, refEl) {
+    const num = parseInt((refEl.getAttribute("data-target") || "").replace(/\D/g, ""), 10) || parseInt(refEl.textContent.replace(/\D/g, ""), 10);
+    const note = (docState.footnotes || []).find(n => parseInt(n.num, 10) === num);
+    editingNote = { textareaId, refEl, num };
+    document.getElementById("noteTargetTextareaId").value = textareaId;
+    document.getElementById("miniNoteModalTitle").textContent = `주석 [${num}] 고치기`;
+    document.getElementById("miniNoteTip").innerHTML = "내용을 고치고 <strong>고치기</strong>를 누르세요. <strong>이 주석 빼기</strong>를 누르면 본문의 번호도 같이 빠집니다.";
+    document.getElementById("miniNoteSubmitBtn").textContent = "고치기";
+    document.getElementById("miniNoteDeleteBtn").style.display = "inline-block";
+    document.getElementById("miniNoteTextInput").value = note ? note.text : "";
+    openModal("miniNoteModal");
+    setTimeout(() => document.getElementById("miniNoteTextInput").focus(), 30);
+  }
+  function deleteEditingNote() {
+    if (!editingNote) return;
+    const { textareaId, refEl, num } = editingNote;
+    refEl.remove();
+    veSync(textareaId);
+    const stillUsed = new RegExp(`fn-${num}["']`).test(document.getElementById(textareaId).value);
+    if (!stillUsed) docState.footnotes = (docState.footnotes || []).filter(n => parseInt(n.num, 10) !== num);
+    editingNote = null;
+    closeModal("miniNoteModal");
+  }
+  function resetMiniNoteModal() {
+    editingNote = null;
+    document.getElementById("miniNoteModalTitle").textContent = "주석 넣기";
+    document.getElementById("miniNoteTip").innerHTML = `본문 커서 위치에 <strong id="nextNoteNumberPreview">[1]</strong> 번호가 들어가고, 문서 아래 주석 목록에 설명이 추가됩니다.<br>번호는 저장할 때 <strong>문서에 나오는 순서대로</strong> 자동으로 다시 매겨져요.<br>빠른 방법: 본문에 <strong>[* 주석 내용]</strong>처럼 바로 적어도 저장할 때 주석으로 바뀌어요.`;
+    document.getElementById("miniNoteSubmitBtn").textContent = "주석 넣기";
+    document.getElementById("miniNoteDeleteBtn").style.display = "none";
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    const inp = document.getElementById("miniNoteTextInput");
+    if (inp) inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); insertMiniNote(); } });
+  });
+
   function openMiniNoteModal(textareaId, forcedSecId) {
+    resetMiniNoteModal();
     const ta = document.getElementById(textareaId);
     savedSelectionRange = {
       start: ta ? ta.selectionStart : 0,
       end: ta ? ta.selectionEnd : 0
     };
     const activeSecId = forcedSecId || (document.getElementById("editingSecId") ? document.getElementById("editingSecId").value : "");
-    const nextNum = getNextFootnoteNumber();
+    const nextNum = getNextFootnoteNumber(textareaId);
     document.getElementById("noteTargetTextareaId").value = textareaId;
     document.getElementById("noteTargetSecId").value = activeSecId;
     document.getElementById("nextNoteNumberPreview").textContent = `[${nextNum}]`;
     document.getElementById("miniNoteTextInput").value = "";
     openModal("miniNoteModal");
+    setTimeout(() => document.getElementById("miniNoteTextInput").focus(), 30);
   }
 
   function insertMiniNote() {
@@ -2813,7 +2907,15 @@
       docState.footnotes = [];
     }
 
-    const nextNum = getNextFootnoteNumber();
+    if (editingNote) {
+      const n = docState.footnotes.find(x => parseInt(x.num, 10) === editingNote.num);
+      if (n) n.text = noteText; else docState.footnotes.push({ num: editingNote.num, anchor: "#s-1", text: noteText });
+      editingNote = null;
+      closeModal("miniNoteModal");
+      return;
+    }
+
+    const nextNum = getNextFootnoteNumber(document.getElementById("noteTargetTextareaId").value);
     const secId = document.getElementById("noteTargetSecId").value;
     const secIdx = (docState.sections || []).findIndex(s => s.id === secId);
     const anchor = secIdx >= 0 ? `#s-${secIdx + 1}` : "#s-1";
@@ -3016,11 +3118,14 @@
   function openModal(id) { const m = document.getElementById(id); m.classList.add("open"); fillSavedNick(m); }
   // 문단 편집 창: 저장하지 않은 변경이 있으면 닫기 전에 묻기
   let sectionEditSnapshot = null;
-  const sectionEditState = () => JSON.stringify([document.getElementById("secHeadingInput").value, document.getElementById("secContentInput").value, document.getElementById("secLevelInput").value]);
+  const sectionEditState = () => JSON.stringify([document.getElementById("secHeadingInput").value, document.getElementById("secContentInput").value, document.getElementById("secLevelInput").value, (docState && docState.footnotes) || []]);
+  let footnotesBeforeEdit = null;
   function closeSectionEditor() {
     if (sectionEditSnapshot !== null && sectionEditState() !== sectionEditSnapshot
         && !confirm("저장하지 않은 변경 내용이 있어요.\n저장하지 않고 닫을까요? (카드 연결도 '저장하기'를 눌러야 반영됩니다)")) return;
     sectionEditSnapshot = null;
+    if (footnotesBeforeEdit !== null && docState) docState.footnotes = JSON.parse(footnotesBeforeEdit); // 저장 안 하고 닫으면 주석도 원래대로
+    footnotesBeforeEdit = null;
     closeModal("sectionEditModal");
   }
 
@@ -3184,7 +3289,8 @@
 
     const targetSlug = `doc-${Date.now().toString(36)}`;
     const firstHeading = document.getElementById("newPageFirstHeadingInput").value.trim() || typeMeta.defaultHeading;
-    const firstBody = document.getElementById("newPageFirstBodyInput").value;
+    const createNotes = Array.isArray(docState && docState.footnotes) ? JSON.parse(JSON.stringify(docState.footnotes)) : [];
+    const firstBody = convertNoteShorthand(document.getElementById("newPageFirstBodyInput").value, "#s-1", createNotes);
     const editor = document.getElementById("newPageEditorInput").value || "익명 편집자";
     const ts = nowStr();
 
@@ -3201,7 +3307,7 @@
       sections: [{ id: "s1", heading: firstHeading, body: firstBody }],
       items: initialItems,
       mapData,
-      footnotes: Array.isArray(docState && docState.footnotes) ? JSON.parse(JSON.stringify(docState.footnotes)) : [],
+      footnotes: createNotes,
       images: pickImagesFor([firstBody])
     };
 
@@ -5846,6 +5952,7 @@
     editor = nickOr(editor);
 
     docState.updatedAt = nowStr();
+    renumberFootnotes();
     syncFootnotesWithBody();
     syncDocImages();
     const snap = JSON.parse(JSON.stringify(docState));
@@ -5957,6 +6064,7 @@
     document.getElementById("secEditorInput").value = "";
     if (VE.secContentInput && VE.secContentInput.raw) veToggleRaw("secContentInput");
     veLoad("secContentInput");
+    footnotesBeforeEdit = JSON.stringify(docState.footnotes || []);
     sectionEditSnapshot = sectionEditState();
     openModal("sectionEditModal");
   }
@@ -5965,7 +6073,9 @@
     const secId = document.getElementById("editingSecId").value;
     const heading = document.getElementById("secHeadingInput").value.trim().replace(/^(\d+(\.\d+)+\.?|\d+\.)\s*/, ""); // 직접 쓴 "2.1." 같은 번호는 빼기 (번호는 자동)
     if (!heading) { alert("문단 제목을 입력해주세요."); return; }
-    const body = document.getElementById("secContentInput").value;
+    if (!Array.isArray(docState.footnotes)) docState.footnotes = [];
+    const editIdx = secId ? docState.sections.findIndex(s => s.id === secId) : docState.sections.length;
+    const body = convertNoteShorthand(document.getElementById("secContentInput").value, `#s-${editIdx + 1}`);
     const editor = document.getElementById("secEditorInput").value;
     let summary = "";
 
@@ -5987,6 +6097,7 @@
       summary = `'${heading}' 문단 수정`;
     }
 
+    footnotesBeforeEdit = null;
     await persistCurrentDoc(editor, summary);
     closeModal("sectionEditModal");
   }
@@ -6792,6 +6903,8 @@
       if (linkBtn) { e.preventDefault(); openCardLinkModal(taId, linkBtn.closest(".wiki-figure")); return; }
       const del = e.target.closest(".ve-del");
       if (del) { e.preventDefault(); del.closest(".ve-block").remove(); veSync(taId); return; }
+      const fnRef = e.target.closest(".footnote-ref");
+      if (fnRef) { e.preventDefault(); openNoteEditor(taId, fnRef); return; }
       if (e.target.closest("a")) e.preventDefault();
     });
   }
