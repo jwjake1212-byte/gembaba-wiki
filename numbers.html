@@ -268,6 +268,8 @@
   .card-locked .lk-bars span { display: block; height: 8px; border-radius: 4px; background: rgba(128,128,128,0.22); }
   .card-locked .lk-bars span:nth-child(1) { width: 78%; } .card-locked .lk-bars span:nth-child(2) { width: 62%; } .card-locked .lk-bars span:nth-child(3) { width: 70%; }
   .card-locked .lk-text { font-size: 12.5px; }
+  .card-locked.big { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 170px; padding: 0; margin: 4px 0 10px; overflow: hidden; }
+  .card-locked .lk-big { font-size: 150px; font-weight: 900; line-height: 1; opacity: 0.55; user-select: none; }
   .card-locked.small { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; font-size: 12.5px; margin-top: 2px; }
   .card-locked.small .ic-lock { font-size: 14px; }
   .card-locked.small b { letter-spacing: 2px; }
@@ -344,6 +346,28 @@
   .gacha-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); pointer-events: none; }
   .gacha-ov.ph-result .gacha-hint { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .gacha-neck, .gacha-rays, .gem-swirl { animation: none !important; } }
+  /* 2. 가르파스의 목걸이 문단 */
+  .garpas-sec { display: flex; gap: 22px; align-items: center; border: 1px solid var(--border-box); border-radius: var(--radius-md); background: radial-gradient(circle at 18% 50%, rgba(95, 208, 216, 0.10), transparent 55%), var(--bg-card); padding: 18px 20px; margin-bottom: 8px; }
+  .garpas-sec-art { flex-shrink: 0; width: 170px; height: 187px; padding: 0; border: none; background: none; cursor: pointer; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.35)); transition: transform 0.2s ease, filter 0.2s ease; }
+  .garpas-sec-art svg { width: 100%; height: 100%; display: block; }
+  .garpas-sec-art:hover { transform: translateY(-4px) rotate(-3deg); filter: drop-shadow(0 0 18px rgba(95, 208, 216, 0.6)); }
+  .garpas-sec-body { flex: 1; min-width: 0; }
+  .garpas-sec-body p { margin: 0 0 8px; }
+  .garpas-note { font-size: 13px; color: var(--text-muted); }
+  .garpas-odds { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .garpas-odds span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 12%, transparent); }
+  .garpas-odds span.secret { color: var(--text-title); }
+  .garpas-go { background: var(--accent-color); color: #111; border: none; border-radius: 6px; padding: 9px 18px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .garpas-go:hover { background: var(--accent-hover); }
+  .garpas-log-wrap { margin-top: 14px; }
+  .garpas-log-title { font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; }
+  .garpas-log { display: flex; flex-wrap: wrap; gap: 6px; }
+  .garpas-log a { font-size: 12.5px; padding: 3px 9px; border-radius: 5px; border: 1px solid var(--border-box); background: var(--hover-bg); text-decoration: none; cursor: pointer; }
+  @media (max-width: 600px) {
+    .garpas-sec { flex-direction: column; text-align: center; padding: 16px 14px; gap: 10px; }
+    .garpas-sec-art { width: 140px; height: 154px; }
+    .garpas-odds, .garpas-log { justify-content: center; }
+  }
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
   .widget-list { list-style: none; }
@@ -408,18 +432,6 @@
   .history-meta { font-size: 12.5px; color: var(--text-muted); }
   .history-summary { font-size: 13.5px; color: var(--text-title); font-weight: 600; margin-top: 2px; }
 
-  /* 모바일: 가르파스의 목걸이를 화면 왼쪽 아래에 띄워 두기 (사이드바가 맨 아래로 내려가니까) */
-  .garpas-fab { display: none; position: fixed; left: 12px; bottom: 14px; z-index: 998; width: 58px; height: 58px; padding: 0; border-radius: 50%; border: 1.5px solid #d4a447;
-    background: radial-gradient(circle at 50% 40%, #1f3a40, #0e1416); box-shadow: 0 4px 14px rgba(0,0,0,0.45), 0 0 12px rgba(95,208,216,0.35); cursor: pointer; overflow: visible; }
-  .garpas-fab-clip { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; pointer-events: none; }
-  .garpas-fab-art { position: absolute; left: -33px; top: -63px; width: 124px; height: 136px; pointer-events: none; }
-  .garpas-fab-art svg { width: 100%; height: 100%; display: block; }
-  .garpas-fab-tag { position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%); background: #d4a447; color: #1a1205; font-size: 10.5px; font-weight: 800; padding: 1px 7px; border-radius: 999px; white-space: nowrap; }
-  .garpas-fab:active { transform: scale(0.94); }
-  @media (max-width: 850px) {
-    .garpas-fab { display: block; animation: fabBob 2.6s ease-in-out infinite; }
-  }
-  @keyframes fabBob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
   .floating-nav { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; opacity: 0.92; }
   .floating-nav button { width: 36px; height: 36px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 14px; cursor: pointer; }
   .floating-nav button:last-child { border-bottom: none; }
@@ -595,7 +607,8 @@
       </div>
       <ul id="tocList">
         <li><a href="#s-1" class="toc-num-link">1.</a><a href="#s-1" class="toc-sec-link">개요</a></li>
-        <li><a href="#s-2" class="toc-num-link">2.</a><a href="#s-2" class="toc-sec-link">넘버스 도감</a></li>
+        <li><a href="#s-2" class="toc-num-link">2.</a><a href="#s-2" class="toc-sec-link">가르파스의 목걸이</a></li>
+        <li><a href="#s-3" class="toc-num-link">3.</a><a href="#s-3" class="toc-sec-link">넘버스 도감</a></li>
       </ul>
     </div>
 
@@ -607,7 +620,24 @@
     <div class="overview-note" id="overviewNote">※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.</div>
 
     <h2 id="s-2">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 넘버스 도감</span>
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 가르파스의 목걸이</span>
+    </h2>
+    <div class="garpas-sec">
+      <button type="button" class="garpas-sec-art" id="garpasSecArt" onclick="startGacha()" title="눌러서 넘버스 뽑기" aria-label="가르파스의 목걸이로 넘버스 뽑기"></button>
+      <div class="garpas-sec-body">
+        <p><strong>No. 7777 가르파스의 목걸이</strong>는 마석을 바치면 넘버스를 만들어 낸다는 쿼드 넘버스다. 여기서는 <strong>재미로</strong> 그 흉내를 내 볼 수 있다. 목걸이를 누르면 아래 도감에 모인 넘버스 중 하나가 무작위로 나온다.</p>
+        <p class="garpas-note">번호가 작을수록, 번호가 없을수록 귀하다. 연출 중에 한 번 더 누르면 바로 결과로 넘어간다.</p>
+        <div class="garpas-odds" id="garpasOdds"></div>
+        <button type="button" class="garpas-go" onclick="startGacha()"><i class=ic-sparkle></i> 마석 바치고 뽑기</button>
+        <div class="garpas-log-wrap" id="garpasLogWrap" style="display:none;">
+          <div class="garpas-log-title">방금 뽑은 넘버스</div>
+          <div class="garpas-log" id="garpasLog"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2 id="s-3">
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-3">3.</a> 넘버스 도감</span>
       <span class="edit-link edit-only" onclick="openItemEditor(null)">[+ 항목 추가]</span>
     </h2>
 
@@ -682,10 +712,6 @@
   겜바바 팬위키 | 본 페이지는 팬메이드 위키 템플릿입니다.
 </footer>
 
-<button type="button" class="garpas-fab" onclick="startGacha()" title="가르파스의 목걸이 · 넘버스 뽑기" aria-label="가르파스의 목걸이로 넘버스 뽑기">
-  <span class="garpas-fab-clip"><span class="garpas-fab-art" id="garpasFabArt"></span></span>
-  <span class="garpas-fab-tag">뽑기</span>
-</button>
 <div class="floating-nav">
   <button onclick="document.getElementById('tocBox').scrollIntoView({behavior: 'smooth'})" title="목차로 이동">☰</button>
   <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="맨 위로">↑</button>
@@ -1438,7 +1464,7 @@
   /* 이름만 알고 나머지를 모를 때: ? 로 잠긴 칸 보여주기 */
   function lockedInfoHtml(small, what) {
     if (small) return `<div class="card-locked small"><i class=ic-lock></i> ${what || "능력치 · 효과"} <b>???</b></div>`;
-    return `<div class="card-locked"><i class=ic-lock></i><div class="lk-q">???</div><div class="lk-bars"><span></span><span></span><span></span></div><div class="lk-text">아직 밝혀지지 않은 정보예요 · 아시는 분은 채워 주세요</div></div>`;
+    return `<div class="card-locked big" title="아직 밝혀지지 않은 정보예요 · 아시는 분은 채워 주세요"><span class="lk-big">?</span></div>`;
   }
   function numbersCardHtml(item, idx, nowMs, DAY_MS) {
     const isNew = item.createdAt && (nowMs - Number(item.createdAt) <= DAY_MS);
@@ -1571,6 +1597,7 @@
       card.innerHTML = numbersCardHtml(item, idx, nowMs, DAY_MS);
       grid.appendChild(card);
     });
+    if (typeof renderGarpasOdds === "function") renderGarpasOdds();
   }
 
   /* ===== 가르파스의 목걸이: 넘버스 뽑기 (재미용) ===== */
@@ -1616,7 +1643,7 @@
   }
   (function () {
     const el = document.getElementById("garpasSideArt"); if (el) el.innerHTML = garpasSvg("side");
-    const fab = document.getElementById("garpasFabArt"); if (fab) fab.innerHTML = garpasSvg("fab");
+    const sec = document.getElementById("garpasSecArt"); if (sec) sec.innerHTML = garpasSvg("sec");
   })();
 
   // 등급별 연출 색 (단계가 오를수록 희귀)
@@ -1658,6 +1685,44 @@
     return pool[pool.length - 1];
   }
 
+  // 등급별 확률 (도감 내용이 바뀌면 다시 계산)
+  function renderGarpasOdds() {
+    const box = document.getElementById("garpasOdds");
+    if (!box) return;
+    const sum = [0, 0, 0, 0, 0];
+    gachaPool().forEach(p => { sum[gachaLevel(p.item)] += p.rate * 100; });
+    box.innerHTML = GACHA_STEPS.map((st, i) => {
+      if (!sum[i]) return "";
+      const v = sum[i] >= 1 ? sum[i].toFixed(1) : sum[i].toFixed(2);
+      return `<span class="${st.key === "secret" ? "secret" : ""}" style="${st.key === "secret" ? "" : `color:${st.c}`}">${st.key === "secret" ? "시크릿 · 번호 없음" : st.label} ${v}%</span>`;
+    }).join("");
+  }
+  const gachaLog = [];
+  function addGachaLog(pick) {
+    gachaLog.unshift(pick);
+    if (gachaLog.length > 10) gachaLog.pop();
+    const wrap = document.getElementById("garpasLogWrap"), box = document.getElementById("garpasLog");
+    if (!wrap || !box) return;
+    wrap.style.display = "";
+    box.innerHTML = gachaLog.map((p, i) => {
+      const st = GACHA_STEPS[gachaLevel(p.item)];
+      const no = p.item.no ? `No. ${p.item.no} ` : "";
+      return `<a data-i="${i}" style="color:${st.key === "secret" ? "var(--text-title)" : st.c}" title="눌러서 다시 보기">${no}${escapeGachaText(p.item.name)}</a>`;
+    }).join("");
+  }
+  function escapeGachaText(t) { return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("#garpasLog a");
+    if (!a) return;
+    const p = gachaLog[Number(a.dataset.i)];
+    if (!p) return;
+    gachaState = { pick: p, level: gachaLevel(p.item), done: false, replay: true };
+    const ov = document.getElementById("gachaOv");
+    ov.className = "gacha-ov open";
+    document.body.style.overflow = "hidden";
+    gachaShowResult(false);
+  });
+
   let gachaTimers = [], gachaState = null;
   function gachaLater(ms, fn) { gachaTimers.push(setTimeout(fn, ms)); }
   function gachaClearTimers() { gachaTimers.forEach(clearTimeout); gachaTimers = []; }
@@ -1678,6 +1743,7 @@
     const pick = gachaPick();
     const level = gachaLevel(pick.item);
     gachaState = { pick, level, done: false };
+    addGachaLog(pick);
     const ov = document.getElementById("gachaOv");
     gachaClearTimers();
     ov.className = "gacha-ov open";
