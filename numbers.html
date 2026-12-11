@@ -348,6 +348,8 @@
   @media (prefers-reduced-motion: reduce) { .gacha-neck, .gacha-rays, .gem-swirl { animation: none !important; } }
   /* 2. 가르파스의 목걸이 문단 */
   .garpas-sec { display: flex; gap: 22px; align-items: center; border: 1px solid var(--border-box); border-radius: var(--radius-md); background: radial-gradient(circle at 18% 50%, rgba(95, 208, 216, 0.10), transparent 55%), var(--bg-card); padding: 18px 20px; margin-bottom: 8px; }
+  .garpas-fold { cursor: pointer; user-select: none; }
+  .garpas-sec.folded { display: none; }
   .garpas-sec-art { flex-shrink: 0; width: 170px; height: 187px; padding: 0; border: none; background: none; cursor: pointer; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.35)); transition: transform 0.2s ease, filter 0.2s ease; }
   .garpas-sec-art svg { width: 100%; height: 100%; display: block; }
   .garpas-sec-art:hover { transform: translateY(-4px) rotate(-3deg); filter: drop-shadow(0 0 18px rgba(95, 208, 216, 0.6)); }
@@ -620,7 +622,7 @@
     <div class="overview-note" id="overviewNote">※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.</div>
 
     <h2 id="s-2">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-2">2.</a> 가르파스의 목걸이</span>
+      <span class="sec-title garpas-fold" onclick="toggleGarpasSec(event)" title="접기 / 펼치기"><span class="toggle-arrow" id="garpasArrow">⌄</span> <a href="#s-2">2.</a> 가르파스의 목걸이</span>
     </h2>
     <div class="garpas-sec">
       <button type="button" class="garpas-sec-art" id="garpasSecArt" onclick="startGacha()" title="눌러서 넘버스 뽑기" aria-label="가르파스의 목걸이로 넘버스 뽑기"></button>
@@ -1597,7 +1599,7 @@
       card.innerHTML = numbersCardHtml(item, idx, nowMs, DAY_MS);
       grid.appendChild(card);
     });
-    if (typeof renderGarpasOdds === "function") renderGarpasOdds();
+    if (typeof renderGarpasOdds === "function") { renderGarpasOdds(); restoreGachaLog(); }
   }
 
   /* ===== 가르파스의 목걸이: 넘버스 뽑기 (재미용) ===== */
@@ -1664,7 +1666,7 @@
   }
   // 뽑기 후보: 도감에 모은 넘버스 전부 (목걸이 자신은 빼고)
   // 희귀한 순서: 번호가 클수록 흔하고, 작을수록 · 번호가 없을수록 귀하다 (도감 '번호순'에서 아래로 갈수록 흔함)
-  const GACHA_RAREST_RATIO = 1 / 120; // 가장 흔한 것 대비 가장 귀한 것의 확률
+  const GACHA_RAREST_RATIO = 1 / 40; // 가장 흔한 것 대비 가장 귀한 것의 확률
   function gachaPool() {
     const pool = numbersData.map((item, idx) => ({ item, idx })).filter(({ item }) => item && item.name && !/가르파스의 목걸이/.test(item.name));
     const rank = it => { const n = parseInt(it.no, 10); return isNaN(n) ? -1 : n; };
@@ -1697,13 +1699,50 @@
       return `<span class="${st.key === "secret" ? "secret" : ""}" style="${st.key === "secret" ? "" : `color:${st.c}`}">${st.key === "secret" ? "시크릿 · 번호 없음" : st.label} ${v}%</span>`;
     }).join("");
   }
+  // 문단 접기 (이 브라우저에 기억)
+  const GARPAS_FOLD_KEY = "gembaba_garpas_folded";
+  const GARPAS_LOG_KEY = "gembaba_garpas_log";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function applyGarpasFold(folded) {
+    const sec = document.querySelector(".garpas-sec"), arrow = document.getElementById("garpasArrow");
+    if (sec) sec.classList.toggle("folded", folded);
+    if (arrow) arrow.textContent = folded ? "›" : "⌄";
+  }
+  function toggleGarpasSec(e) {
+    if (e && e.target.closest("a")) return; // '2.' 링크는 그대로 이동
+    const folded = !document.querySelector(".garpas-sec").classList.contains("folded");
+    applyGarpasFold(folded);
+    lsSet(GARPAS_FOLD_KEY, folded ? "1" : "0");
+  }
+  applyGarpasFold(lsGet(GARPAS_FOLD_KEY) === "1");
+
   const gachaLog = [];
+  let gachaLogRestored = false;
+  // 저장해 둔 뽑기 기록을 도감 항목과 다시 이어 붙이기
+  function restoreGachaLog() {
+    if (gachaLogRestored || !Array.isArray(numbersData) || !numbersData.length) return;
+    gachaLogRestored = true;
+    let saved = [];
+    try { saved = JSON.parse(lsGet(GARPAS_LOG_KEY) || "[]"); } catch (e) { saved = []; }
+    if (!Array.isArray(saved)) return;
+    const pool = gachaPool();
+    saved.slice(0, 10).forEach(s => {
+      const p = pool.find(x => x.item.name === s.name && String(x.item.no || "") === String(s.no || ""));
+      if (p) gachaLog.push(p);
+    });
+    renderGachaLog();
+  }
   function addGachaLog(pick) {
     gachaLog.unshift(pick);
     if (gachaLog.length > 10) gachaLog.pop();
+    lsSet(GARPAS_LOG_KEY, JSON.stringify(gachaLog.map(p => ({ no: p.item.no || "", name: p.item.name }))));
+    renderGachaLog();
+  }
+  function renderGachaLog() {
     const wrap = document.getElementById("garpasLogWrap"), box = document.getElementById("garpasLog");
     if (!wrap || !box) return;
-    wrap.style.display = "";
+    wrap.style.display = gachaLog.length ? "" : "none";
     box.innerHTML = gachaLog.map((p, i) => {
       const st = GACHA_STEPS[gachaLevel(p.item)];
       const no = p.item.no ? `No. ${p.item.no} ` : "";
