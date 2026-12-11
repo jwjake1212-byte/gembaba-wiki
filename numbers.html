@@ -1728,7 +1728,7 @@
     try { saved = JSON.parse(lsGet(GARPAS_LOG_KEY) || "[]"); } catch (e) { saved = []; }
     if (!Array.isArray(saved)) return;
     const pool = gachaPool();
-    saved.slice(0, 10).forEach(s => {
+    saved.slice(0, 1).forEach(s => {
       const p = pool.find(x => x.item.name === s.name && String(x.item.no || "") === String(s.no || ""));
       if (p) gachaLog.push(p);
     });
@@ -1736,7 +1736,7 @@
   }
   function addGachaLog(pick) {
     gachaLog.unshift(pick);
-    if (gachaLog.length > 10) gachaLog.pop();
+    gachaLog.length = 1; // 방금 뽑은 것 하나만
     lsSet(GARPAS_LOG_KEY, JSON.stringify(gachaLog.map(p => ({ no: p.item.no || "", name: p.item.name }))));
     renderGachaLog();
   }
