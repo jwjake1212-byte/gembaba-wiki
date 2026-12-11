@@ -363,6 +363,19 @@
   .garpas-go { background: var(--accent-color); color: #111; border: none; border-radius: 6px; padding: 9px 18px; font-size: 14px; font-weight: 800; cursor: pointer; }
   .garpas-go:hover { background: var(--accent-hover); }
   .garpas-log-wrap { margin-top: 14px; }
+  .garpas-sec { position: relative; }
+  .garpas-admin-link { position: absolute; right: 10px; bottom: 8px; background: none; border: none; padding: 2px 4px; font-size: 11px; color: var(--text-muted); opacity: 0.35; cursor: pointer; }
+  .garpas-admin-link:hover { opacity: 0.9; text-decoration: underline; }
+  .garpas-admin-msg { min-height: 18px; font-size: 12.5px; color: #e5484d; margin: -4px 0 6px; }
+  .ga-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .ga-box { border: 1px solid var(--border-box); border-radius: 6px; padding: 10px 12px; background: var(--hover-bg); }
+  .ga-box .ga-k { font-size: 12px; color: var(--text-muted); }
+  .ga-box .ga-v { font-size: 22px; font-weight: 800; color: var(--text-title); line-height: 1.3; }
+  .ga-box .ga-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .ga-h { font-size: 13px; font-weight: 800; margin: 10px 0 6px; color: var(--text-title); }
+  .ga-list { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .ga-list li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border-box); }
+  .ga-note { font-size: 11.5px; color: var(--text-muted); margin-top: 10px; }
   .garpas-log-title { font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; }
   .garpas-log { display: flex; flex-wrap: wrap; gap: 6px; }
   .garpas-log a { font-size: 12.5px; padding: 3px 9px; border-radius: 5px; border: 1px solid var(--border-box); background: var(--hover-bg); text-decoration: none; cursor: pointer; }
@@ -637,6 +650,7 @@
           <div class="garpas-log" id="garpasLog"></div>
         </div>
       </div>
+      <button type="button" class="garpas-admin-link" onclick="openGarpasAdmin()" title="관리자 전용">관리자</button>
     </div>
 
     <h2 id="s-3">
@@ -720,6 +734,33 @@
   <button onclick="document.getElementById('tocBox').scrollIntoView({behavior: 'smooth'})" title="목차로 이동">☰</button>
   <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="맨 위로">↑</button>
   <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="맨 아래로">↓</button>
+</div>
+
+<div class="wiki-modal-backdrop" id="garpasAdminModal">
+  <div class="wiki-modal" style="max-width:460px;">
+    <div class="modal-head">
+      <h3><i class=ic-lock></i> 가르파스 뽑기 통계 (관리자)</h3>
+      <button class="modal-close" onclick="closeModal('garpasAdminModal')">✕</button>
+    </div>
+    <div id="garpasAdminLogin">
+      <div class="form-row">
+        <label>관리자 키</label>
+        <input type="password" id="garpasAdminKeyInput" placeholder="Supabase에 정해 둔 관리자 키" onkeydown="if(event.key==='Enter') loadGarpasStats(true)">
+      </div>
+      <div class="garpas-admin-msg" id="garpasAdminMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('garpasAdminModal')">취소</button>
+        <button class="btn-primary" onclick="loadGarpasStats(true)">확인</button>
+      </div>
+    </div>
+    <div id="garpasAdminView" style="display:none;">
+      <div id="garpasAdminStats"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="forgetGarpasAdmin()">이 기기에서 키 지우기</button>
+        <button class="btn-primary" onclick="loadGarpasStats(false)">새로고침</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 <div class="wiki-modal-backdrop" id="titleEditModal">
@@ -1786,6 +1827,99 @@
     gachaShowResult(false);
   });
 
+  /* ===== 가르파스 뽑기 통계: 뽑을 때마다 Supabase 에 한 줄 기록 (방문자는 쓰기만, 읽기는 관리자 키로만) ===== */
+  const GARPAS_VISITOR_KEY = "gembaba_visitor_id";
+  const GARPAS_ADMIN_KEY = "gembaba_garpas_admin_key";
+  function garpasVisitorId() {
+    let id = lsGet(GARPAS_VISITOR_KEY);
+    if (!id || id.length < 8) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+      lsSet(GARPAS_VISITOR_KEY, id);
+    }
+    return id;
+  }
+  function garpasApi(path, body, prefer) {
+    if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined") return Promise.reject(new Error("no-supabase"));
+    return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Prefer: prefer || "return=minimal" },
+      body: JSON.stringify(body)
+    });
+  }
+  function recordGarpasPull(item) {
+    try {
+      garpasApi("garpas_pulls", {
+        visitor_id: garpasVisitorId(),
+        item_no: String(item.no || "").slice(0, 16),
+        item_name: String(item.name || "").slice(0, 80),
+        tier: String(item.tier || "").slice(0, 30)
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  function openGarpasAdmin() {
+    openModal("garpasAdminModal");
+    document.getElementById("garpasAdminMsg").textContent = "";
+    const saved = lsGet(GARPAS_ADMIN_KEY);
+    if (saved) { document.getElementById("garpasAdminKeyInput").value = saved; loadGarpasStats(false); }
+    else {
+      document.getElementById("garpasAdminLogin").style.display = "";
+      document.getElementById("garpasAdminView").style.display = "none";
+      setTimeout(() => document.getElementById("garpasAdminKeyInput").focus(), 50);
+    }
+  }
+  function forgetGarpasAdmin() {
+    try { localStorage.removeItem(GARPAS_ADMIN_KEY); } catch (e) {}
+    document.getElementById("garpasAdminKeyInput").value = "";
+    closeModal("garpasAdminModal");
+  }
+  async function loadGarpasStats(fromInput) {
+    const key = document.getElementById("garpasAdminKeyInput").value.trim() || lsGet(GARPAS_ADMIN_KEY) || "";
+    const msg = document.getElementById("garpasAdminMsg");
+    const showLogin = text => {
+      document.getElementById("garpasAdminLogin").style.display = "";
+      document.getElementById("garpasAdminView").style.display = "none";
+      msg.textContent = text || "";
+    };
+    if (!key) { showLogin("관리자 키를 입력해 주세요."); return; }
+    msg.style.color = "var(--text-muted)"; msg.textContent = "불러오는 중...";
+    let data = null;
+    try {
+      const res = await garpasApi("rpc/garpas_stats", { p_key: key }, "return=representation");
+      if (!res.ok) throw new Error("http " + res.status);
+      data = await res.json();
+    } catch (e) {
+      msg.style.color = "#e5484d";
+      showLogin("통계를 불러오지 못했어요. Supabase에 통계용 SQL을 먼저 실행했는지 확인해 주세요.");
+      return;
+    }
+    msg.style.color = "#e5484d";
+    if (!data) {
+      try { localStorage.removeItem(GARPAS_ADMIN_KEY); } catch (e) {}
+      showLogin("관리자 키가 맞지 않아요.");
+      return;
+    }
+    lsSet(GARPAS_ADMIN_KEY, key);
+    msg.textContent = "";
+    const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const fmtDate = d => { if (!d) return "-"; const x = new Date(d); return isNaN(x) ? "-" : x.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); };
+    const tiers = Array.isArray(data.by_tier) ? data.by_tier : [];
+    const tops = Array.isArray(data.top_items) ? data.top_items : [];
+    document.getElementById("garpasAdminStats").innerHTML = `
+      <div class="ga-grid">
+        <div class="ga-box"><div class="ga-k">뽑은 사람 (전체)</div><div class="ga-v">${Number(data.total_people || 0).toLocaleString()}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">뽑기 횟수 (전체)</div><div class="ga-v">${Number(data.total_pulls || 0).toLocaleString()}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 뽑은 사람</div><div class="ga-v">${Number(data.today_people || 0).toLocaleString()}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 뽑기 횟수</div><div class="ga-v">${Number(data.today_pulls || 0).toLocaleString()}<small> 번</small></div></div>
+      </div>
+      <div class="ga-h">등급별로 나온 횟수</div>
+      <ul class="ga-list">${tiers.length ? tiers.map(t => `<li><span>${esc(t.tier)}</span><b>${Number(t.cnt).toLocaleString()}번</b></li>`).join("") : "<li><span>아직 기록이 없어요</span></li>"}</ul>
+      <div class="ga-h">가장 많이 나온 넘버스</div>
+      <ul class="ga-list">${tops.length ? tops.map(t => `<li><span>${t.item_no ? "No. " + esc(t.item_no) + " " : ""}${esc(t.item_name)}</span><b>${Number(t.cnt).toLocaleString()}번</b></li>`).join("") : "<li><span>아직 기록이 없어요</span></li>"}</ul>
+      <div class="ga-note">첫 뽑기 ${fmtDate(data.first_pull)} · 마지막 뽑기 ${fmtDate(data.last_pull)}<br>'사람 수'는 브라우저 기준이에요. 같은 사람이 폰과 PC에서 하면 2명으로 세요.</div>`;
+    document.getElementById("garpasAdminLogin").style.display = "none";
+    document.getElementById("garpasAdminView").style.display = "";
+  }
+
   let gachaTimers = [], gachaState = null;
   function gachaLater(ms, fn) { gachaTimers.push(setTimeout(fn, ms)); }
   function gachaClearTimers() { gachaTimers.forEach(clearTimeout); gachaTimers = []; }
@@ -1807,6 +1941,7 @@
     const level = gachaLevel(pick.item);
     gachaState = { pick, level, done: false };
     addGachaLog(pick);
+    recordGarpasPull(pick.item);
     const ov = document.getElementById("gachaOv");
     gachaClearTimers();
     ov.className = "gacha-ov open";
