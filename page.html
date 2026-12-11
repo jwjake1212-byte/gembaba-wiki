@@ -1717,7 +1717,7 @@
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<s>', '</s>')"><s>취소선</s></button>
-        <button type="button" class="tool-btn" onclick="insertBullet('secContentInput')">• 목록 추가</button>
+        <button type="button" class="tool-btn" onclick="insertBullet('secContentInput')">· 목록 추가</button>
         <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput', 'link')">🔗 링크 넣기</button>
         <button type="button" class="tool-btn green" onclick="openLinkInsertModal('secContentInput', 'badge')">📗 본문 안내 넣기</button>
         <button type="button" class="tool-btn" onclick="openImageInsertModal('secContentInput')">🖼️ 사진 넣기</button>
@@ -2047,6 +2047,16 @@
 </div>
 
 <script>
+  /* 사용자가 입력하는 모든 칸: '•'는 자동으로 '·'로 바꿈 (입력·붙여넣기 모두) */
+  function normalizeBulletChar(el) {
+    if (!el || typeof el.value !== "string" || el.type === "file" || !el.value.includes("•")) return;
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.replace(/•/g, "·");
+    try { if (start !== null) el.setSelectionRange(start, end); } catch (err) {}
+  }
+  document.addEventListener("input", e => { if (!e.isComposing) normalizeBulletChar(e.target); }, true);
+  document.addEventListener("compositionend", e => normalizeBulletChar(e.target), true);
+
   const GREEN_BADGE_ICON_SVG = `<svg width="13" height="13" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="2" y="2.5" width="5" height="5" rx="0.8" stroke="white" stroke-width="1.5"/><line x1="9" y1="3.5" x2="14" y2="3.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="9" y1="6.5" x2="14" y2="6.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="10" x2="14" y2="10" stroke="white" stroke-width="1.5" stroke-linecap="round"/><line x1="2" y1="13" x2="14" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>`;
 
   const DEFAULT_CATEGORIES = ["정수", "등장인물", "종족", "지역", "장비", "기타"];
@@ -2506,7 +2516,7 @@
   function insertBullet(textareaId) {
     const el = document.getElementById(textareaId);
     const pos = el.selectionStart;
-    const prefix = (pos > 0 && el.value[pos - 1] !== "\n") ? "\n• " : "• ";
+    const prefix = (pos > 0 && el.value[pos - 1] !== "\n") ? "\n· " : "· ";
     el.value = el.value.substring(0, pos) + prefix + el.value.substring(pos);
     el.focus();
   }
