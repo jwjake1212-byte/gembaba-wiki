@@ -6,6 +6,34 @@
 <title>던전 앤 스톤/넘버스 정보 - 겜바바 팬위키</title>
 <script src="wiki-sync.js"></script>
 <script>
+/* ===== 방문 기록: 사이트에 들어온 사람 수 · 횟수 통계용 (기록만 하고, 보는 건 관리자 키로만) =====
+   사람 = 브라우저 하나 / 방문 = 30분 넘게 쉬었다가 다시 오면 1번 / 페이지 = 문서를 연 횟수 */
+(function () {
+  try {
+    if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined") return;
+    const rid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    let visitor = get("gembaba_visitor_id");
+    if (!visitor || visitor.length < 8) { visitor = rid(); set("gembaba_visitor_id", visitor); }
+    let sess = null;
+    try { sess = JSON.parse(get("gembaba_visit_session") || "null"); } catch (e) {}
+    const now = Date.now();
+    if (!sess || !sess.id || now - (sess.t || 0) > 30 * 60 * 1000) sess = { id: rid() };
+    sess.t = now;
+    set("gembaba_visit_session", JSON.stringify(sess));
+    const q = new URLSearchParams(location.search);
+    const file = decodeURIComponent(location.pathname.split("/").pop() || "") || "index.html";
+    const page = (file + (q.get("doc") ? "?doc=" + q.get("doc") : "")).slice(0, 120);
+    fetch(`${SUPABASE_URL}/rest/v1/site_visits`, {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Prefer: "return=minimal" },
+      body: JSON.stringify({ visitor_id: visitor, session_id: sess.id, page })
+    }).catch(() => {});
+  } catch (e) {}
+})();
+</script>
+<script>
 /* ===== 안전 필터: 서버에서 불러온 문서 내용 속 숨은 스크립트·위험한 링크를 지움 =====
    굵게·색·사진·표·링크 같은 보통 서식은 그대로 둠. 모든 방문자에게 적용됨. */
 (function () {
@@ -421,6 +449,16 @@
   .ga-list { margin: 0; padding: 0; list-style: none; font-size: 13px; }
   .ga-list li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border-box); }
   .ga-note { font-size: 11.5px; color: var(--text-muted); margin-top: 10px; }
+  .ga-sec { font-size: 14.5px; font-weight: 800; color: var(--accent-color); margin: 4px 0 8px; }
+  .ga-sec + .ga-grid { margin-top: 0; }
+  .ga-divider { border: none; border-top: 1px solid var(--border-box); margin: 16px 0 12px; }
+  .ga-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .ga-days { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ga-days th, .ga-days td { padding: 5px 6px; border-bottom: 1px dashed var(--border-box); text-align: right; }
+  .ga-days th { color: var(--text-muted); font-weight: 600; font-size: 12px; }
+  .ga-days th:first-child, .ga-days td:first-child { text-align: left; }
+  .ga-days tr.today td { color: var(--accent-color); font-weight: 700; }
+  @media (max-width: 520px) { .ga-grid.three { grid-template-columns: 1fr 1fr; } }
   .garpas-log-title { font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; }
   .garpas-log { display: flex; flex-wrap: wrap; gap: 6px; }
   .garpas-log a { font-size: 12.5px; padding: 3px 9px; border-radius: 5px; border: 1px solid var(--border-box); background: var(--hover-bg); text-decoration: none; cursor: pointer; }
@@ -782,9 +820,9 @@
 </div>
 
 <div class="wiki-modal-backdrop" id="garpasAdminModal">
-  <div class="wiki-modal" style="max-width:460px;">
+  <div class="wiki-modal" style="max-width:520px;">
     <div class="modal-head">
-      <h3><i class=ic-lock></i> 가르파스 뽑기 통계 (관리자)</h3>
+      <h3><i class=ic-lock></i> 사이트 · 뽑기 통계 (관리자)</h3>
       <button class="modal-close" onclick="closeModal('garpasAdminModal')">✕</button>
     </div>
     <div id="garpasAdminLogin">
@@ -1950,9 +1988,50 @@
     msg.textContent = "";
     const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const fmtDate = d => { if (!d) return "-"; const x = new Date(d); return isNaN(x) ? "-" : x.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); };
+    // 사이트 방문 통계 (Supabase에 site_stats 함수가 있어야 나옴)
+    let site = null;
+    try {
+      const sr = await garpasApi("rpc/site_stats", { p_key: key }, "return=representation");
+      if (sr.ok) site = await sr.json();
+    } catch (e) {}
+    let docTitles = {};
+    try {
+      const idx = (typeof WikiSync !== "undefined" && WikiSync.loadDoc) ? await WikiSync.loadDoc("wiki_doc_index", []) : [];
+      (Array.isArray(idx) ? idx : []).forEach(it => { if (it && it.slug) docTitles[it.slug] = it.title; });
+    } catch (e) {}
+    const pageName = p => {
+      const s = String(p || "");
+      if (s === "index.html" || s === "") return "대문 (던전 앤 스톤)";
+      if (s === "numbers.html") return "던전 앤 스톤/넘버스 정보";
+      const m = s.match(/doc=([^&]+)/);
+      if (m) { let slug = m[1]; try { slug = decodeURIComponent(slug); } catch (e) {} return docTitles[slug] || slug; }
+      return s;
+    };
+    const n = v => Number(v || 0).toLocaleString();
+    const days = site && Array.isArray(site.daily) ? site.daily : [];
+    const tpages = site && Array.isArray(site.top_pages) ? site.top_pages : [];
+    const todayKey = site && site.today ? String(site.today) : "";
+    const siteHtml = site ? `
+      <div class="ga-sec">사이트 방문</div>
+      <div class="ga-grid three">
+        <div class="ga-box"><div class="ga-k">들어온 사람 (전체)</div><div class="ga-v">${n(site.total_people)}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">들어온 횟수 (전체)</div><div class="ga-v">${n(site.total_visits)}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">문서 본 횟수 (전체)</div><div class="ga-v">${n(site.total_views)}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 들어온 사람</div><div class="ga-v">${n(site.today_people)}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 들어온 횟수</div><div class="ga-v">${n(site.today_visits)}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 문서 본 횟수</div><div class="ga-v">${n(site.today_views)}<small> 번</small></div></div>
+      </div>
+      <div class="ga-h">최근 7일</div>
+      ${days.length ? `<table class="ga-days"><tr><th>날짜</th><th>사람</th><th>들어온 횟수</th><th>문서 본 횟수</th></tr>${days.map(d => `<tr class="${String(d.day) === todayKey ? "today" : ""}"><td>${esc(String(d.day).slice(5).replace("-", "/"))}${String(d.day) === todayKey ? " (오늘)" : ""}</td><td>${n(d.people)}</td><td>${n(d.visits)}</td><td>${n(d.views)}</td></tr>`).join("")}</table>` : `<ul class="ga-list"><li><span>아직 기록이 없어요</span></li></ul>`}
+      <div class="ga-h">많이 본 문서</div>
+      <ul class="ga-list">${tpages.length ? tpages.map(t => `<li><span>${esc(pageName(t.page))}</span><b>${n(t.cnt)}번</b></li>`).join("") : "<li><span>아직 기록이 없어요</span></li>"}</ul>
+      <div class="ga-note">'사람'은 브라우저 기준이에요(같은 사람이 폰과 PC로 오면 2명). '들어온 횟수'는 30분 넘게 쉬었다가 다시 오면 1번 더 세요. 날짜는 한국 시간 기준.${site.first_visit ? "<br>기록 시작: " + fmtDate(site.first_visit) : ""}</div>
+      <hr class="ga-divider">
+      <div class="ga-sec">가르파스 뽑기</div>`
+      : `<div class="ga-note" style="margin:0 0 10px;">사이트 방문 통계는 Supabase에 방문 통계용 SQL(site_stats)을 실행하면 여기 같이 나와요.</div><div class="ga-sec">가르파스 뽑기</div>`;
     const tiers = Array.isArray(data.by_tier) ? data.by_tier : [];
     const tops = Array.isArray(data.top_items) ? data.top_items : [];
-    document.getElementById("garpasAdminStats").innerHTML = `
+    document.getElementById("garpasAdminStats").innerHTML = siteHtml + `
       <div class="ga-grid">
         <div class="ga-box"><div class="ga-k">뽑은 사람 (전체)</div><div class="ga-v">${Number(data.total_people || 0).toLocaleString()}<small> 명</small></div></div>
         <div class="ga-box"><div class="ga-k">뽑기 횟수 (전체)</div><div class="ga-v">${Number(data.total_pulls || 0).toLocaleString()}<small> 번</small></div></div>
