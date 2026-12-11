@@ -673,6 +673,7 @@
         <button class="pill-btn" data-slot="부적" onclick="setSlotFilter('부적', this)">부적</button>
         <button class="pill-btn" data-slot="도구" onclick="setSlotFilter('도구', this)">도구</button>
         <button class="pill-btn" data-slot="소모품" onclick="setSlotFilter('소모품', this)">소모품</button>
+        <button class="pill-btn" data-slot="모름" onclick="setSlotFilter('모름', this)">모름</button>
       </div>
     </div>
 
@@ -791,7 +792,7 @@
         <input type="text" id="itemNoInput" placeholder="예: 24, 187, ???">
       </div>
       <div class="form-row">
-        <label>아이템 이름 *<span style="font-weight:normal; color:var(--text-muted); font-size:12px;"> · 이름만 알아도 OK, 모르는 칸은 비우면 ?로 잠겨 보여요</span></label>
+        <label>아이템 이름 *</label>
         <input type="text" id="itemNameInput" required placeholder="예: 노을 사냥꾼의 장궁">
       </div>
       <div class="form-row">
@@ -802,6 +803,7 @@
           <option value="신발">신발</option><option value="팔목">팔목</option><option value="허리띠">허리띠</option>
           <option value="목걸이">목걸이</option><option value="귀걸이">귀걸이</option><option value="반지">반지</option>
           <option value="부적">부적</option><option value="도구">도구</option><option value="소모품">소모품</option>
+          <option value="모름">모름</option>
         </select>
       </div>
       <div class="form-row">
@@ -1315,7 +1317,7 @@
       document.getElementById("editItemIndex").value = String(dataIndex);
       document.getElementById("itemNoInput").value = it.no || "";
       document.getElementById("itemNameInput").value = it.name || "";
-      document.getElementById("itemSlotInput").value = it.slot || "기타";
+      document.getElementById("itemSlotInput").value = it.slot || "모름";
       document.getElementById("itemTierInput").value = it.tier || "";
       document.getElementById("itemSubSlotInput").value = it.subSlot || "";
       document.getElementById("itemIndestructibleInput").checked = Boolean(it.indestructible);
@@ -1474,7 +1476,8 @@
     const newBadgeHtml = isNew ? `<span class="new-badge">NEW</span>` : '';
     const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
     const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
-    const slotDisplay = (item.slot ? (item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot) : (item.subSlot || "???"));
+    const slotKnown = item.slot && item.slot !== "모름" ? item.slot : "";
+    const slotDisplay = slotKnown ? (item.subSlot ? `${slotKnown} · ${item.subSlot}` : slotKnown) : (item.subSlot ? `??? · ${item.subSlot}` : "???");
     const hasDetail = (item.stats || []).length || (item.extraStats || []).length || (item.effects || []).length || item.weaponTags
       || (item.active && (item.active.name || item.active.desc)) || (item.activeAfterSubnote && (item.activeAfterSubnote.name || item.activeAfterSubnote.desc));
     const loreHtml = item.lore ? `<div class="card-lore">${item.lore}</div>` : "";
@@ -1529,7 +1532,7 @@
 
     const indexed = numbersData.map((item, idx) => ({ item, idx }));
     const filtered = indexed.filter(({ item }) => {
-      const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot);
+      const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot) || (currentSlot === "모름" && !item.slot);
       const activeText = item.active ? `${item.active.name} ${item.active.desc}` : "";
       const activeAfterText = item.activeAfterSubnote ? `${item.activeAfterSubnote.name} ${item.activeAfterSubnote.desc}` : "";
       const searchableText = [
