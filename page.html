@@ -5,6 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>새 문서 - 겜바바 팬위키</title>
 <script src="wiki-sync.js"></script>
+<script>
+/* ===== 안전 필터: 서버에서 불러온 문서 내용 속 숨은 스크립트·위험한 링크를 지움 =====
+   굵게·색·사진·표·링크 같은 보통 서식은 그대로 둠. 모든 방문자에게 적용됨. */
+(function () {
+  const DROP_TAGS = new Set(["script", "iframe", "frame", "frameset", "object", "embed", "applet", "link", "meta", "base",
+    "form", "input", "textarea", "select", "option", "style", "template", "portal", "math", "foreignobject",
+    "animate", "animatemotion", "animatetransform", "set", "handler", "noembed", "noframes", "xmp", "plaintext"]);
+  const URL_ATTRS = new Set(["href", "src", "xlink:href", "action", "formaction", "background", "poster", "data", "codebase", "cite", "data-link", "srcset", "ping"]);
+  const BAD_URL = /^(javascript|vbscript|livescript|mocha|data:(?!image\/(png|jpe?g|gif|webp|svg\+xml)[;,]))/i;
+  function badUrl(v) { return BAD_URL.test(String(v || "").replace(/[\u0000- \u007f-\u009f]+/g, "").replace(/&#?[a-z0-9]+;?/gi, "x")); }
+  function cleanHtml(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html; // template 안은 실행되지 않음
+    t.content.querySelectorAll("*").forEach(el => {
+      if (!el.isConnected && !t.content.contains(el)) return;
+      const tag = el.localName.toLowerCase();
+      if (DROP_TAGS.has(tag)) { el.remove(); return; }
+      [...el.attributes].forEach(a => {
+        const n = a.name.toLowerCase();
+        if (n.startsWith("on") || n === "srcdoc" || n === "formaction" || n === "is") { el.removeAttribute(a.name); return; }
+        if (URL_ATTRS.has(n) && badUrl(a.value)) { el.removeAttribute(a.name); return; }
+        if (n === "style" && /expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding|@import/i.test(a.value)) el.removeAttribute(a.name);
+      });
+    });
+    return t.innerHTML;
+  }
+  function cleanValue(v, depth) {
+    if (depth > 40) return v;
+    if (typeof v === "string") {
+      if (badUrl(v.trim())) return "";
+      return /<[a-zA-Z!\/?]/.test(v) ? cleanHtml(v) : v;
+    }
+    if (Array.isArray(v)) return v.map(x => cleanValue(x, depth + 1));
+    if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[k] = cleanValue(v[k], depth + 1); return o; }
+    return v;
+  }
+  window.wikiCleanHtml = cleanHtml;
+  window.wikiCleanValue = v => cleanValue(v, 0);
+  if (typeof WikiSync !== "undefined" && WikiSync) {
+    const origLoad = WikiSync.loadDoc, origRevs = WikiSync.loadRevisions;
+    if (origLoad) WikiSync.loadDoc = async function () { return cleanValue(await origLoad.apply(this, arguments), 0); };
+    if (origRevs) WikiSync.loadRevisions = async function () { return cleanValue(await origRevs.apply(this, arguments), 0); };
+  }
+})();
+</script>
 <style>
   :root {
     --bg-body: #141517; --bg-card: #1c1d1f; --header-bg: #242629;
