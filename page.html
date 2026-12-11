@@ -992,6 +992,9 @@
   .card-locked .lk-bars span { display: block; height: 8px; border-radius: 4px; background: rgba(128,128,128,0.22); }
   .card-locked .lk-bars span:nth-child(1) { width: 78%; } .card-locked .lk-bars span:nth-child(2) { width: 62%; } .card-locked .lk-bars span:nth-child(3) { width: 70%; }
   .card-locked .lk-text { font-size: 12.5px; }
+  .card-locked.big { flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; min-height: 190px; padding: 16px 10px; margin: 4px 0 10px; overflow: hidden; }
+  .card-locked .lk-big { font-size: 150px; font-weight: 900; line-height: 1; opacity: 0.55; user-select: none; }
+  .card-locked .lk-small { font-size: 12px; opacity: 0.75; letter-spacing: 0.2px; }
   .card-locked.small { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; font-size: 12.5px; margin-top: 2px; }
   .card-locked.small .ic-lock { font-size: 14px; }
   .card-locked.small b { letter-spacing: 2px; }
@@ -6809,7 +6812,7 @@
   /* 이름만 알고 나머지를 모를 때: ? 로 잠긴 칸 보여주기 */
   function lockedInfoHtml(small, what) {
     if (small) return `<div class="card-locked small"><i class=ic-lock></i> ${what || "능력치 · 효과"} <b>???</b></div>`;
-    return `<div class="card-locked"><i class=ic-lock></i><div class="lk-q">???</div><div class="lk-bars"><span></span><span></span><span></span></div><div class="lk-text">아직 밝혀지지 않은 정보예요 · 아시는 분은 채워 주세요</div></div>`;
+    return `<div class="card-locked big"><span class="lk-big">?</span><span class="lk-small">아직 밝혀지지 않은 정보입니다</span></div>`;
   }
   function essenceCardHtml(item) {
     const e = item.essence || {};
