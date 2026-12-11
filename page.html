@@ -5130,7 +5130,8 @@
     renderFilterGroups();
     const cats = getDocCategories();
     const items = Array.isArray(docState.items) ? docState.items : [];
-    const query = document.getElementById("cardSearchInput").value.trim().toLowerCase();
+    let query = document.getElementById("cardSearchInput").value.trim().toLowerCase();
+    { const nm = query.match(/^no\.?\s*(\d+|\?\?\?)$/); if (nm) query = nm[1]; } // "No. 24" → "24"
     const grid = document.getElementById("cardsGrid");
     const countEl = document.getElementById("resultCount");
 
@@ -5211,6 +5212,17 @@
       }
       return a.idx - b.idx;
     });
+
+    // 검색칸에 번호만 적으면 (예: 24, No.24) 그 번호의 항목을 맨 앞에
+    {
+      const m = query.match(/^(?:no\.?\s*)?(\d+|\?\?\?)$/i);
+      if (m) {
+        const want = m[1];
+        const isHit = it => { const no = String(it.no || "").trim(); return want === "???" ? no === "???" : (no !== "" && /^\d+$/.test(no) && Number(no) === Number(want)); };
+        const hits = filtered.filter(x => isHit(x.item));
+        if (hits.length) { const rest = filtered.filter(x => !isHit(x.item)); filtered.length = 0; filtered.push(...hits, ...rest); }
+      }
+    }
 
     // 층순일 때 편집 모드에서 같은 층 안 순서를 바꾸는 ◀ ▶ 버튼
     // 화면에 실제로 보이는 순서 기준으로, 같은 층 안의 바로 앞·뒤 카드를 찾음
