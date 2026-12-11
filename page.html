@@ -242,6 +242,21 @@
   body.light-mode .section-body .chip.blue { color: #1864ab; }
   body.light-mode .section-body .chip.green { color: #2b8a3e; }
   body.light-mode .section-body .chip.purple { color: #862e9c; }
+  .section-body .chip.gold { color: #fcc419; background: rgba(252, 196, 25, 0.12); font-weight: 700; }
+  body.light-mode .section-body .chip.gold { color: #b07800; }
+  /* 단계표 (각인 1~8단계 같은 성장표) */
+  .section-body table.stage-table td { text-align: left; }
+  .section-body table.stage-table th.c-blue { box-shadow: inset 0 -2px 0 #1c7ed6; }
+  .section-body table.stage-table th.c-red { box-shadow: inset 0 -2px 0 #e03131; }
+  .section-body table.stage-table th.c-purple { box-shadow: inset 0 -2px 0 #9c36b5; }
+  .section-body table.stage-table th.c-green { box-shadow: inset 0 -2px 0 #2f9e44; }
+  .section-body table.stage-table td.step { width: 64px; text-align: center; white-space: nowrap; }
+  .section-body .step-no { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: var(--hover-bg); color: var(--text-title); font-weight: 800; font-size: 13px; }
+  .section-body tr.milestone td { background: rgba(252, 196, 25, 0.06); }
+  .section-body tr.milestone .step-no { background: rgba(252, 196, 25, 0.2); color: #fcc419; }
+  body.light-mode .section-body tr.milestone .step-no { color: #b07800; }
+  .section-body td.span-note { text-align: center !important; color: var(--text-muted); }
+  .section-body td.span-note b { color: var(--text-title); }
   .section-body .role { font-size: 13px; color: var(--text-muted); }
   .section-body .role b { color: var(--text-title); font-size: 14px; }
   @media (max-width: 850px) { .section-body table { display: block; overflow-x: auto; } .section-body th, .section-body td { padding: 8px 9px; } }
