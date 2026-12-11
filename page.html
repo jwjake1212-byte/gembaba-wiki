@@ -1749,7 +1749,7 @@
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="openLinkInsertModal('newPageFirstBodyInput', 'link')"><i class=ic-link></i> 링크 넣기</button>
-        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('newPageFirstBodyInput', 'badge')"><i class=ic-doclink></i> 본문 안내 넣기</button>
+        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('newPageFirstBodyInput', 'badge')">📗 본문 안내 넣기</button>
         <button type="button" class="tool-btn" onclick="openImageInsertModal('newPageFirstBodyInput')"><i class=ic-image></i> 사진 넣기</button>
         <button type="button" class="tool-btn note-subtle" onclick="openMiniNoteModal('newPageFirstBodyInput', 's1')">+ 주석</button>
       </div>
@@ -1852,7 +1852,7 @@
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<s>', '</s>')"><s>취소선</s></button>
         <button type="button" class="tool-btn" onclick="insertBullet('secContentInput')">· 목록 추가</button>
         <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput', 'link')"><i class=ic-link></i> 링크 넣기</button>
-        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('secContentInput', 'badge')"><i class=ic-doclink></i> 본문 안내 넣기</button>
+        <button type="button" class="tool-btn green" onclick="openLinkInsertModal('secContentInput', 'badge')">📗 본문 안내 넣기</button>
         <button type="button" class="tool-btn" onclick="openImageInsertModal('secContentInput')"><i class=ic-image></i> 사진 넣기</button>
         <button type="button" class="tool-btn note-subtle" onclick="openMiniNoteModal('secContentInput', null)">+ 주석</button>
       </div>
@@ -2748,7 +2748,7 @@
     document.getElementById("linkTargetTextareaId").value = textareaId;
     document.getElementById("linkInsertMode").value = mode;
     if (mode === "badge") {
-      document.getElementById("linkModalTitle").innerHTML = "<i class=ic-doclink></i> 본문 안내(초록 아이콘) 넣기";
+      document.getElementById("linkModalTitle").innerHTML = "📗 본문 안내(초록 아이콘) 넣기";
       document.getElementById("linkModalTip").innerHTML = "선택한 문서로 연결되는 <strong>초록색 문서 아이콘 + '자세한 내용은 ~ 문서를 참고하십시오.'</strong> 줄을 넣습니다.";
     } else {
       document.getElementById("linkModalTitle").innerHTML = "<i class=ic-link></i> 링크 넣기";
