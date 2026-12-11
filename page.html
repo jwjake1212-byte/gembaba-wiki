@@ -4844,14 +4844,19 @@
       `;
       if (item.essence && isEssenceCategory(displayCat)) {
         const view = essenceCardHtml(item);
-        const skipIds = [findColorGroup(), findGradeGroup()].filter(Boolean).map(g => g.id);
-        // '없음' 같은 빈 값은 빼고, 층이 있으면 층 → 없으면 등급을 태그로
-        const isEmptyVal = v => /없음|미상|^\s*-\s*$/.test(v);
-        let essenceTags = attrGroups.filter(g => !skipIds.includes(g.id))
-          .map(g => getItemGroupValue(item, g)).filter(v => !isEmptyVal(v));
-        // 등급도 뒤에 붙임 (예: 1층 · 9등급)
-        const gt = effectiveTier(item);
-        if (gt && !isEmptyVal(gt)) essenceTags.push(/^\d+$/.test(gt) ? `${gt}등급` : gt);
+        // 아래쪽 회색 줄: '색깔: 빨강 · 등급: 9등급 · 층: 3층' ('없음' 같은 빈 값은 뺌)
+        const isEmptyVal = v => !v || /없음|미상|^\s*-\s*$/.test(v);
+        const gradeText = v => /^\d+$/.test(v) ? `${v}등급` : v;
+        const cGroup = findColorGroup(), gGroup = findGradeGroup();
+        const essenceTags = [];
+        (docState.filterGroups || []).forEach(g => {
+          let v = getItemGroupValue(item, g);
+          if (cGroup && g.id === cGroup.id) v = essenceColorOf(item);
+          if (gGroup && g.id === gGroup.id) v = gradeText(effectiveTier(item));
+          if (!isEmptyVal(v)) essenceTags.push(`${g.label}: ${v}`);
+        });
+        if (!cGroup && !isEmptyVal(essenceColorOf(item))) essenceTags.unshift(`색깔: ${essenceColorOf(item)}`);
+        if (!gGroup && !isEmptyVal(effectiveTier(item))) essenceTags.push(`등급: ${gradeText(effectiveTier(item))}`);
         card.classList.add("essence-card");
         card.innerHTML = `
           <div class="card-title">${item.name}${newBadgeHtml}</div>
