@@ -1100,7 +1100,28 @@
   .toc-media-wrapper .toc { margin-bottom: 0; }
   #topMediaSlot { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
   #topMediaSlot:empty { display: none; }
-  .top-media { border: 2px solid var(--accent-color); border-radius: var(--radius-sm); overflow: hidden; width: 340px; max-width: 100%; background: var(--bg-card); }
+  .top-media { border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: hidden; width: 340px; max-width: 100%; background: var(--bg-card); }
+  /* 정보 상자 (나무위키식) */
+  .top-media.infobox { width: 360px; }
+  .ib-head { background: var(--header-bg); color: #fff; text-align: center; padding: 9px 12px; border-bottom: 1px solid var(--border-box); }
+  .ib-title { font-size: 15px; font-weight: 800; line-height: 1.4; }
+  .ib-sub { font-size: 12px; opacity: 0.8; margin-top: 1px; }
+  .ib-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ib-table th, .ib-table td { border-top: 1px solid var(--border-box); padding: 7px 10px; vertical-align: middle; line-height: 1.5; }
+  .ib-table th { width: 32%; background: var(--hover-bg); color: var(--text-title); font-weight: 700; text-align: center; border-right: 1px solid var(--border-box); }
+  .ib-table td { color: var(--text-main); word-break: keep-all; }
+  .ib-table tr.ib-section th { width: auto; text-align: center; background: var(--header-bg); color: #fff; border-right: none; }
+  /* 정보 상자 편집 줄 */
+  .tm-mode { display: flex; gap: 6px; margin-bottom: 12px; }
+  .tm-mode button { flex: 1; }
+  .ib-rows-edit { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; }
+  .ib-row-edit { display: grid; grid-template-columns: 1fr 2fr auto auto auto; gap: 5px; align-items: start; }
+  .ib-row-edit input, .ib-row-edit textarea { width: 100%; min-width: 0; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 9px; color: var(--text-main); font-size: 13.5px; }
+  .ib-row-edit textarea { min-height: 36px; height: 36px; resize: vertical; }
+  .ib-row-edit.is-section { grid-template-columns: 3fr auto auto auto; }
+  .ib-row-edit.is-section input { font-weight: 700; text-align: center; }
+  .ib-row-edit .tool-btn { padding: 4px 8px; min-height: 36px; }
+  @media (max-width: 850px) { .ib-row-edit input, .ib-row-edit textarea { font-size: 16px; } }
   .top-media .top-media-screen { background: var(--bg-body); display: flex; align-items: center; justify-content: center; }
   .top-media img { display: block; max-width: 100%; max-height: 260px; object-fit: contain; cursor: zoom-in; }
   .top-media .media-caption { padding: 8px 12px; text-align: center; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border-box); }
@@ -2197,10 +2218,27 @@
 <div class="wiki-modal-backdrop" id="topMediaModal">
   <div class="wiki-modal" style="max-width:500px;">
     <div class="modal-head">
-      <h3><i class=ic-image></i> 목차 옆 사진</h3>
+      <h3><i class=ic-image></i> 목차 옆 사진 · 정보 상자</h3>
       <button class="modal-close" onclick="closeModal('topMediaModal')">✕</button>
     </div>
-    <div class="helper-tip">문서 맨 위, 목차 오른쪽에 보이는 대표 사진입니다. 사진 파일을 고르거나 이미지 주소(URL)를 넣으세요.</div>
+    <div class="helper-tip">문서 맨 위, 목차 오른쪽에 보이는 상자입니다. <strong>사진만</strong> 넣거나, 나무위키처럼 제목·사진·정보 줄이 있는 <strong>정보 상자</strong>로 만들 수 있어요.</div>
+    <div class="tm-mode">
+      <button type="button" class="tool-btn" data-mode="photo" onclick="setTopMediaMode('photo')"><i class=ic-image></i> 사진만</button>
+      <button type="button" class="tool-btn" data-mode="box" onclick="setTopMediaMode('box')"><i class=ic-grid></i> 정보 상자</button>
+    </div>
+    <div class="modal-subbox" id="tmBoxFields">
+      <div class="modal-subbox-title">정보 상자 머리 줄</div>
+      <div class="form-grid-2">
+        <div class="form-row" style="margin-bottom:8px;">
+          <label>제목</label>
+          <input type="text" id="tmTitleInput" placeholder="예: 바바리안">
+        </div>
+        <div class="form-row" style="margin-bottom:8px;">
+          <label>부제 (선택)</label>
+          <input type="text" id="tmSubInput" placeholder="예: Barbarian">
+        </div>
+      </div>
+    </div>
     <div class="img-row">
       <div class="img-row-thumb" id="topMediaThumb"><img alt=""><span>미리보기</span></div>
       <div class="img-row-fields">
@@ -2218,8 +2256,16 @@
       <summary><i class=ic-folder></i> 예시 사진 <span>(누르면 바로 선택)</span></summary>
       <div class="race-presets" id="topMediaPresetList"></div>
     </details>
+    <div class="modal-subbox" id="tmRowsBox" style="margin-top:12px;">
+      <div class="modal-subbox-title">정보 줄 <span style="color:var(--text-muted); font-weight:normal;">(왼쪽 항목 · 오른쪽 내용, 내용은 엔터로 여러 줄 가능)</span></div>
+      <div class="ib-rows-edit" id="tmRows"></div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="tool-btn" onclick="addTopMediaRow(null, true)"><i class=ic-plus></i> 정보 줄 추가</button>
+        <button type="button" class="tool-btn note-subtle" onclick="addTopMediaRow({ section: true }, true)"><i class=ic-plus></i> 구분 제목 줄</button>
+      </div>
+    </div>
     <div class="modal-actions">
-      <button class="btn-danger" id="topMediaRemoveBtn" style="margin-right:auto;" onclick="saveTopMedia(true)">사진 빼기</button>
+      <button class="btn-danger" id="topMediaRemoveBtn" style="margin-right:auto;" onclick="saveTopMedia(true)">통째로 빼기</button>
       <button class="btn-secondary" onclick="closeModal('topMediaModal')">취소</button>
       <button class="btn-primary" onclick="saveTopMedia(false)">저장</button>
     </div>
@@ -5970,13 +6016,67 @@
     const slot = document.getElementById("topMediaSlot");
     if (!slot || !docState) return;
     const t = docState.topImage;
-    if (t && t.src) {
-      const shown = previewSrcOf(t.src);
-      slot.innerHTML = `<div class="top-media"><div class="top-media-screen"><img src="${escapeHtmlText(shown)}" alt="${escapeHtmlText(t.caption || docState.title)}"></div>${t.caption ? `<div class="media-caption">${escapeHtmlText(t.caption)}</div>` : ""}</div>`
+    const esc = escapeHtmlText;
+    const multi = v => esc(v).replace(/\n/g, "<br>");
+    const hasBox = t && t.mode === "box" && (t.title || t.src || (t.rows || []).length);
+    if (hasBox) {
+      const img = t.src ? `<div class="top-media-screen"><img src="${esc(previewSrcOf(t.src))}" alt="${esc(t.title || docState.title)}"></div>` : "";
+      const rows = (t.rows || []).map(r => r.section
+        ? `<tr class="ib-section"><th colspan="2">${esc(r.label)}</th></tr>`
+        : `<tr><th>${esc(r.label)}</th><td>${multi(r.value)}</td></tr>`).join("");
+      slot.innerHTML = `<div class="top-media infobox">`
+        + (t.title || t.sub ? `<div class="ib-head">${t.title ? `<div class="ib-title">${esc(t.title)}</div>` : ""}${t.sub ? `<div class="ib-sub">${esc(t.sub)}</div>` : ""}</div>` : "")
+        + img
+        + (t.caption ? `<div class="media-caption">${esc(t.caption)}</div>` : "")
+        + (rows ? `<table class="ib-table">${rows}</table>` : "")
+        + `</div><button type="button" class="tool-btn edit-only" onclick="openTopMediaModal()"><i class=ic-pencil></i> 정보 상자 고치기</button>`;
+    } else if (t && t.src) {
+      slot.innerHTML = `<div class="top-media"><div class="top-media-screen"><img src="${esc(previewSrcOf(t.src))}" alt="${esc(t.caption || docState.title)}"></div>${t.caption ? `<div class="media-caption">${esc(t.caption)}</div>` : ""}</div>`
         + `<button type="button" class="tool-btn edit-only" onclick="openTopMediaModal()"><i class=ic-image></i> 사진 바꾸기</button>`;
     } else {
-      slot.innerHTML = `<button type="button" class="top-media-add edit-only" onclick="openTopMediaModal()">+ 목차 옆 사진 넣기</button>`;
+      slot.innerHTML = `<button type="button" class="top-media-add edit-only" onclick="openTopMediaModal()">+ 목차 옆 사진 · 정보 상자 넣기</button>`;
     }
+  }
+
+  /* 정보 상자 편집 */
+  let topMediaMode = "photo";
+  function setTopMediaMode(mode) {
+    topMediaMode = mode;
+    document.querySelectorAll("#topMediaModal .tm-mode button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+    document.getElementById("tmBoxFields").style.display = mode === "box" ? "" : "none";
+    document.getElementById("tmRowsBox").style.display = mode === "box" ? "" : "none";
+  }
+  function addTopMediaRow(data, focus) {
+    const d = data || {};
+    const row = document.createElement("div");
+    row.className = "ib-row-edit" + (d.section ? " is-section" : "");
+    row.dataset.section = d.section ? "1" : "";
+    row.innerHTML = d.section
+      ? `<input type="text" class="ib-l" placeholder="구분 제목 (예: 제작진)">`
+      : `<input type="text" class="ib-l" placeholder="항목 (예: 방송일)"><textarea class="ib-v" placeholder="내용 (예: 2026년 12월 31일)"></textarea>`;
+    row.insertAdjacentHTML("beforeend",
+      `<button type="button" class="tool-btn" title="위로" onclick="moveTopMediaRow(this,-1)">▲</button>`
+      + `<button type="button" class="tool-btn" title="아래로" onclick="moveTopMediaRow(this,1)">▼</button>`
+      + `<button type="button" class="tool-btn" title="이 줄 빼기" onclick="this.closest('.ib-row-edit').remove()">✕</button>`);
+    row.querySelector(".ib-l").value = d.label || "";
+    const v = row.querySelector(".ib-v");
+    if (v) v.value = d.value || "";
+    document.getElementById("tmRows").appendChild(row);
+    if (focus) row.querySelector(".ib-l").focus();
+  }
+  function moveTopMediaRow(btn, dir) {
+    const row = btn.closest(".ib-row-edit");
+    const other = dir < 0 ? row.previousElementSibling : row.nextElementSibling;
+    if (!other) return;
+    if (dir < 0) other.before(row); else other.after(row);
+  }
+  function readTopMediaRows() {
+    return [...document.querySelectorAll("#tmRows .ib-row-edit")].map(r => {
+      const label = r.querySelector(".ib-l").value.trim();
+      if (r.dataset.section) return label ? { section: true, label } : null;
+      const value = (r.querySelector(".ib-v").value || "").trim();
+      return (label || value) ? { label, value } : null;
+    }).filter(Boolean);
   }
   function setTopMediaPreview(stored) {
     topMediaDraft = stored || "";
@@ -6008,9 +6108,15 @@
   function openTopMediaModal() {
     const t = docState.topImage || {};
     setTopMediaPreview(t.src || "");
+    document.getElementById("tmTitleInput").value = t.title || "";
+    document.getElementById("tmSubInput").value = t.sub || "";
+    document.getElementById("tmRows").innerHTML = "";
+    (t.rows || []).forEach(r => addTopMediaRow(r));
+    if (!(t.rows || []).length) { addTopMediaRow({}); addTopMediaRow({}); }
+    setTopMediaMode(t.mode === "box" ? "box" : "photo");
     document.getElementById("topMediaUrlInput").value = /^(img|race):/.test(t.src || "") ? "" : (t.src || "");
     document.getElementById("topMediaCaptionInput").value = t.caption || "";
-    document.getElementById("topMediaRemoveBtn").style.display = t.src ? "" : "none";
+    document.getElementById("topMediaRemoveBtn").style.display = (t.src || t.title || (t.rows || []).length) ? "" : "none";
     renderTopMediaExamples();
     openModal("topMediaModal");
   }
@@ -6032,14 +6138,25 @@
   document.getElementById("topMediaUrlInput").addEventListener("input", e => { setTopMediaPreview(e.target.value.trim()); renderTopMediaExamples(); });
   async function saveTopMedia(remove) {
     if (remove) {
-      if (!confirm("목차 옆 사진을 뺄까요?")) return;
+      if (!confirm("목차 옆 사진 · 정보 상자를 통째로 뺄까요?")) return;
       delete docState.topImage;
       closeModal("topMediaModal");
       await persistCurrentDoc("", "목차 옆 사진 빼기");
       return;
     }
+    const caption = document.getElementById("topMediaCaptionInput").value.trim();
+    if (topMediaMode === "box") {
+      const title = document.getElementById("tmTitleInput").value.trim();
+      const sub = document.getElementById("tmSubInput").value.trim();
+      const rows = readTopMediaRows();
+      if (!title && !topMediaDraft && !rows.length) { alert("제목이나 사진, 정보 줄 중 하나는 넣어주세요!"); return; }
+      docState.topImage = { mode: "box", src: topMediaDraft, caption, title, sub, rows };
+      closeModal("topMediaModal");
+      await persistCurrentDoc("", "목차 옆 정보 상자 변경");
+      return;
+    }
     if (!topMediaDraft) { alert("사진 파일을 고르거나 이미지 주소를 넣어주세요!"); return; }
-    docState.topImage = { src: topMediaDraft, caption: document.getElementById("topMediaCaptionInput").value.trim() };
+    docState.topImage = { mode: "photo", src: topMediaDraft, caption };
     closeModal("topMediaModal");
     await persistCurrentDoc("", "목차 옆 사진 변경");
   }
