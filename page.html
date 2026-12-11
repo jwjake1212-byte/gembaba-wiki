@@ -208,8 +208,14 @@
   ul.wiki-bullets li::before { content: ""; position: absolute; left: 3px; top: 0.72em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-color); }
   /* 세부 문단 (2.1, 2.2 …) */
   .toc li.toc-sub { margin: 3px 0 3px 18px; font-size: 13.5px; }
-  h3.sub-heading { font-size: 18.5px; color: var(--text-title); margin: 22px 0 10px; padding-bottom: 4px; border-bottom: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-  h3.sub-heading .sec-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  h3.sub-heading { font-size: 20px; color: var(--text-title); margin: 26px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border-box); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h3.sub-heading .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  h3.sub-heading .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  /* 문단 접기 */
+  #sectionsContainer .sec-title { cursor: pointer; }
+  #sectionsContainer .toggle-arrow { display: inline-block; transition: transform 0.15s ease; }
+  #sectionsContainer .folded .toggle-arrow { transform: rotate(-90deg); }
+  #sectionsContainer .folded { opacity: 0.85; }
   h3.sub-heading .toc-num-link { color: var(--accent-color); text-decoration: none; }
   .sub-add-link { color: var(--text-muted) !important; }
   .sub-add-link:hover { color: var(--accent-color) !important; }
@@ -5925,7 +5931,7 @@
       h2.id = anchor;
       if (isSub) h2.className = "sub-heading";
       h2.innerHTML = `
-        <span class="sec-title">${isSub ? "" : `<span class="toggle-arrow">⌄</span> `}<a href="#${anchor}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
+        <span class="sec-title"><span class="toggle-arrow" title="접기 / 펴기">⌄</span> <a href="#${anchor}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
         <span class="sec-actions edit-only">
           ${isSub ? "" : `<span class="edit-link sub-add-link" onclick="openSectionEditor(null, { level: 2, parentId: '${sec.id}' })">[+ 세부 문단]</span>`}
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
@@ -5956,6 +5962,7 @@
 
     enhanceSliders(container);
     enhanceBulletParagraphs(container);
+    setupSectionFolding(container);
     renderTopMedia();
     renderRecentWidget();
     renderFootnotes();
@@ -6621,6 +6628,30 @@
     box.querySelector("img").src = img.src;
     box.classList.add("open");
   });
+
+  /* ==================== 문단 접기 (나무위키처럼 제목을 누르면 접힘) ====================
+     큰 문단을 접으면 그 아래 세부 문단까지 같이 접히고, 세부 문단은 자기 내용만 접힘 */
+  function applySectionFolds(container) {
+    let topF = false, subF = false;
+    [...container.children].forEach(el => {
+      if (el.tagName === "H2") { topF = el.classList.contains("folded"); subF = false; el.style.display = ""; return; }
+      if (el.tagName === "H3" && el.classList.contains("sub-heading")) { subF = el.classList.contains("folded"); el.style.display = topF ? "none" : ""; return; }
+      el.style.display = (topF || subF) ? "none" : "";
+    });
+  }
+  function setupSectionFolding(container) {
+    if (!container || container.dataset.foldReady) return;
+    container.dataset.foldReady = "1";
+    container.addEventListener("click", e => {
+      const title = e.target.closest(".sec-title");
+      if (!title || !container.contains(title)) return;
+      if (e.target.closest("a") && !e.target.closest(".toggle-arrow")) return; // 번호 링크는 그대로
+      const head = title.closest("h2, h3.sub-heading");
+      if (!head || head.parentElement !== container) return;
+      head.classList.toggle("folded");
+      applySectionFolds(container);
+    });
+  }
 
   /* ==================== '·' 로 시작하는 줄을 보기 좋게 (화면에서만, 저장 내용은 그대로) ====================
      · 항목 :          → 다음 문단과 묶어서 '제목 + 설명' 상자로
