@@ -5,6 +5,51 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>던전 앤 스톤/넘버스 정보 - 겜바바 팬위키</title>
 <script src="wiki-sync.js"></script>
+<script>
+/* ===== 안전 필터: 서버에서 불러온 문서 내용 속 숨은 스크립트·위험한 링크를 지움 =====
+   굵게·색·사진·표·링크 같은 보통 서식은 그대로 둠. 모든 방문자에게 적용됨. */
+(function () {
+  const DROP_TAGS = new Set(["script", "iframe", "frame", "frameset", "object", "embed", "applet", "link", "meta", "base",
+    "form", "input", "textarea", "select", "option", "style", "template", "portal", "math", "foreignobject",
+    "animate", "animatemotion", "animatetransform", "set", "handler", "noembed", "noframes", "xmp", "plaintext"]);
+  const URL_ATTRS = new Set(["href", "src", "xlink:href", "action", "formaction", "background", "poster", "data", "codebase", "cite", "data-link", "srcset", "ping"]);
+  const BAD_URL = /^(javascript|vbscript|livescript|mocha|data:(?!image\/(png|jpe?g|gif|webp|svg\+xml)[;,]))/i;
+  function badUrl(v) { return BAD_URL.test(String(v || "").replace(/[\u0000- \u007f-\u009f]+/g, "").replace(/&#?[a-z0-9]+;?/gi, "x")); }
+  function cleanHtml(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html; // template 안은 실행되지 않음
+    t.content.querySelectorAll("*").forEach(el => {
+      if (!el.isConnected && !t.content.contains(el)) return;
+      const tag = el.localName.toLowerCase();
+      if (DROP_TAGS.has(tag)) { el.remove(); return; }
+      [...el.attributes].forEach(a => {
+        const n = a.name.toLowerCase();
+        if (n.startsWith("on") || n === "srcdoc" || n === "formaction" || n === "is") { el.removeAttribute(a.name); return; }
+        if (URL_ATTRS.has(n) && badUrl(a.value)) { el.removeAttribute(a.name); return; }
+        if (n === "style" && /expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding|@import/i.test(a.value)) el.removeAttribute(a.name);
+      });
+    });
+    return t.innerHTML;
+  }
+  function cleanValue(v, depth) {
+    if (depth > 40) return v;
+    if (typeof v === "string") {
+      if (badUrl(v.trim())) return "";
+      return /<[a-zA-Z!\/?]/.test(v) ? cleanHtml(v) : v;
+    }
+    if (Array.isArray(v)) return v.map(x => cleanValue(x, depth + 1));
+    if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[k] = cleanValue(v[k], depth + 1); return o; }
+    return v;
+  }
+  window.wikiCleanHtml = cleanHtml;
+  window.wikiCleanValue = v => cleanValue(v, 0);
+  if (typeof WikiSync !== "undefined" && WikiSync) {
+    const origLoad = WikiSync.loadDoc, origRevs = WikiSync.loadRevisions;
+    if (origLoad) WikiSync.loadDoc = async function () { return cleanValue(await origLoad.apply(this, arguments), 0); };
+    if (origRevs) WikiSync.loadRevisions = async function () { return cleanValue(await origRevs.apply(this, arguments), 0); };
+  }
+})();
+</script>
 <style>
   :root {
     --bg-body: #141517; --bg-card: #1c1d1f; --header-bg: #242629;
@@ -756,7 +801,7 @@
     <div id="garpasAdminView" style="display:none;">
       <div id="garpasAdminStats"></div>
       <div class="modal-actions">
-        <button class="btn-secondary" onclick="forgetGarpasAdmin()">이 기기에서 키 지우기</button>
+        <button class="btn-secondary" onclick="forgetGarpasAdmin()">잠그기</button>
         <button class="btn-primary" onclick="loadGarpasStats(false)">새로고침</button>
       </div>
     </div>
@@ -1859,21 +1904,23 @@
   function openGarpasAdmin() {
     openModal("garpasAdminModal");
     document.getElementById("garpasAdminMsg").textContent = "";
-    const saved = lsGet(GARPAS_ADMIN_KEY);
-    if (saved) { document.getElementById("garpasAdminKeyInput").value = saved; loadGarpasStats(false); }
+    try { localStorage.removeItem(GARPAS_ADMIN_KEY); } catch (e) {} // 예전 버전이 기억해 둔 키 지우기
+    if (garpasAdminKeyMem) { loadGarpasStats(false); }
     else {
       document.getElementById("garpasAdminLogin").style.display = "";
       document.getElementById("garpasAdminView").style.display = "none";
       setTimeout(() => document.getElementById("garpasAdminKeyInput").focus(), 50);
     }
   }
+  let garpasAdminKeyMem = ""; // 관리자 키는 브라우저에 저장하지 않고, 이 페이지를 연 동안만 기억
   function forgetGarpasAdmin() {
+    garpasAdminKeyMem = "";
     try { localStorage.removeItem(GARPAS_ADMIN_KEY); } catch (e) {}
     document.getElementById("garpasAdminKeyInput").value = "";
     closeModal("garpasAdminModal");
   }
   async function loadGarpasStats(fromInput) {
-    const key = document.getElementById("garpasAdminKeyInput").value.trim() || lsGet(GARPAS_ADMIN_KEY) || "";
+    const key = (fromInput ? document.getElementById("garpasAdminKeyInput").value.trim() : "") || garpasAdminKeyMem;
     const msg = document.getElementById("garpasAdminMsg");
     const showLogin = text => {
       document.getElementById("garpasAdminLogin").style.display = "";
@@ -1894,11 +1941,12 @@
     }
     msg.style.color = "#e5484d";
     if (!data) {
-      try { localStorage.removeItem(GARPAS_ADMIN_KEY); } catch (e) {}
+      garpasAdminKeyMem = "";
       showLogin("관리자 키가 맞지 않아요.");
       return;
     }
-    lsSet(GARPAS_ADMIN_KEY, key);
+    garpasAdminKeyMem = key;
+    document.getElementById("garpasAdminKeyInput").value = "";
     msg.textContent = "";
     const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const fmtDate = d => { if (!d) return "-"; const x = new Date(d); return isNaN(x) ? "-" : x.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); };
