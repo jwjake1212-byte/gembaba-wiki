@@ -1116,7 +1116,8 @@
   .tm-title-editor { position: relative; min-height: 38px; background: var(--bg-body); border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 10px; color: var(--text-main); font-size: 15px; line-height: 1.5; outline: none; white-space: nowrap; overflow-x: auto; }
   .tm-title-editor:focus { border-color: var(--accent-color); }
   .tm-title-editor:empty::before { content: attr(data-placeholder); color: var(--text-muted); position: absolute; left: 10px; top: 7px; pointer-events: none; }
-  .tm-fmt-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+  .tm-fmt-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0; }
+  .tm-sub-editor { font-size: 13.5px; }
   .tm-fmt-label { font-size: 12.5px; color: var(--text-muted); }
   .tm-fmt-bar select { background: var(--bg-body); border: 1px solid var(--border-box); border-radius: 5px; color: var(--text-main); padding: 4px 6px; font-size: 12.5px; }
   .tm-mode button { flex: 1; }
@@ -2241,11 +2242,11 @@
         </div>
         <div class="form-row" style="margin-bottom:8px;">
           <label>부제 (선택)</label>
-          <input type="text" id="tmSubInput" placeholder="예: Barbarian">
+          <div class="tm-title-editor tm-sub-editor" id="tmSubEditor" contenteditable="true" data-placeholder="예: Barbarian"></div>
         </div>
       </div>
       <div class="tm-fmt-bar">
-        <span class="tm-fmt-label">고른 글자만:</span>
+        <span class="tm-fmt-label">제목·부제에서 고른 글자만:</span>
         <select id="tmPartSize" onchange="applyTitlePart('size', this.value); this.value='';">
           <option value="">크기…</option>
           <option value="11">아주 작게</option>
@@ -2258,25 +2259,6 @@
         <button type="button" class="tool-btn" onclick="applyTitlePart('weight', 800)"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="applyTitlePart('weight', 400)">보통 굵기</button>
         <button type="button" class="tool-btn note-subtle" onclick="applyTitlePart('clear')">서식 지우기</button>
-      </div>
-      <div class="form-grid-2">
-        <div class="form-row" style="margin-bottom:0;">
-          <label>제목 전체 기본 크기</label>
-          <select id="tmTitleSizeInput">
-            <option value="13">작게</option>
-            <option value="15">보통</option>
-            <option value="18">크게</option>
-            <option value="22">아주 크게</option>
-          </select>
-        </div>
-        <div class="form-row" style="margin-bottom:0;">
-          <label>제목 전체 기본 굵기</label>
-          <select id="tmTitleWeightInput">
-            <option value="400">보통</option>
-            <option value="700">굵게</option>
-            <option value="800">아주 굵게</option>
-          </select>
-        </div>
       </div>
     </div>
     <div class="img-row">
@@ -6065,7 +6047,7 @@
         ? `<tr class="ib-section"><th colspan="2">${esc(r.label)}</th></tr>`
         : `<tr><th>${esc(r.label)}</th><td>${multi(r.value)}</td></tr>`).join("");
       slot.innerHTML = `<div class="top-media infobox">`
-        + (t.title || t.sub ? `<div class="ib-head">${t.title ? `<div class="ib-title" style="font-size:${Number(t.titleSize) || 15}px; font-weight:${Number(t.titleWeight) || 800};">${t.titleHtml ? cleanTitleHtml(t.titleHtml) : esc(t.title)}</div>` : ""}${t.sub ? `<div class="ib-sub">${esc(t.sub)}</div>` : ""}</div>` : "")
+        + (t.title || t.sub ? `<div class="ib-head">${t.title ? `<div class="ib-title">${t.titleHtml ? cleanTitleHtml(t.titleHtml) : esc(t.title)}</div>` : ""}${t.sub ? `<div class="ib-sub">${t.subHtml ? cleanTitleHtml(t.subHtml) : esc(t.sub)}</div>` : ""}</div>` : "")
         + img
         + (t.caption ? `<div class="media-caption">${esc(t.caption)}</div>` : "")
         + (rows ? `<table class="ib-table">${rows}</table>` : "")
@@ -6103,16 +6085,20 @@
     };
     return walk(box);
   }
-  let tmTitleRange = null;
+  let tmTitleRange = null, tmTitleTarget = null;
   document.addEventListener("selectionchange", () => {
-    const el = document.getElementById("tmTitleEditor");
     const sel = window.getSelection();
-    if (el && sel.rangeCount && el.contains(sel.getRangeAt(0).commonAncestorContainer)) tmTitleRange = sel.getRangeAt(0).cloneRange();
+    if (!sel.rangeCount) return;
+    const r = sel.getRangeAt(0);
+    ["tmTitleEditor", "tmSubEditor"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && el.contains(r.commonAncestorContainer)) { tmTitleRange = r.cloneRange(); tmTitleTarget = el; }
+    });
   });
   function applyTitlePart(kind, value) {
-    const el = document.getElementById("tmTitleEditor");
+    const el = tmTitleTarget;
     const r = tmTitleRange;
-    if (!r || r.collapsed || !el.contains(r.commonAncestorContainer)) { alert("제목에서 바꿀 글자를 먼저 드래그해서 골라 주세요."); return; }
+    if (!el || !r || r.collapsed || !el.contains(r.commonAncestorContainer)) { alert("제목이나 부제에서 바꿀 글자를 먼저 드래그해서 골라 주세요."); return; }
     const frag = r.extractContents();
     // 고른 부분 안의 기존 서식 중 같은 종류는 지움
     const tmp = document.createElement("div");
@@ -6145,9 +6131,11 @@
   }
   // 제목 칸: 엔터 막기 · 붙여넣기는 글자만
   (function () {
-    const el = document.getElementById("tmTitleEditor");
-    el.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
-    el.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/\s+/g, " ")); });
+    ["tmTitleEditor", "tmSubEditor"].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+      el.addEventListener("paste", e => { e.preventDefault(); document.execCommand("insertText", false, ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/\s+/g, " ")); });
+    });
     document.querySelectorAll(".tm-fmt-bar button").forEach(b => b.addEventListener("mousedown", e => e.preventDefault()));
   })();
 
@@ -6222,9 +6210,8 @@
     const t = docState.topImage || {};
     setTopMediaPreview(t.src || "");
     document.getElementById("tmTitleEditor").innerHTML = t.titleHtml ? cleanTitleHtml(t.titleHtml) : escapeHtmlText(t.title || "");
-    document.getElementById("tmSubInput").value = t.sub || "";
-    document.getElementById("tmTitleSizeInput").value = String(t.titleSize || 15);
-    document.getElementById("tmTitleWeightInput").value = String(t.titleWeight || 800);
+    document.getElementById("tmSubEditor").innerHTML = t.subHtml ? cleanTitleHtml(t.subHtml) : escapeHtmlText(t.sub || "");
+    tmTitleRange = null; tmTitleTarget = null;
     document.getElementById("tmRows").innerHTML = "";
     (t.rows || []).forEach(r => addTopMediaRow(r));
     if (!(t.rows || []).length) { addTopMediaRow({}); addTopMediaRow({}); }
@@ -6264,12 +6251,12 @@
       const titleEl = document.getElementById("tmTitleEditor");
       const title = titleEl.textContent.replace(/\s+/g, " ").trim();
       const titleHtml = title ? cleanTitleHtml(titleEl.innerHTML) : "";
-      const sub = document.getElementById("tmSubInput").value.trim();
+      const subEl = document.getElementById("tmSubEditor");
+      const sub = subEl.textContent.replace(/\s+/g, " ").trim();
+      const subHtml = sub ? cleanTitleHtml(subEl.innerHTML) : "";
       const rows = readTopMediaRows();
       if (!title && !topMediaDraft && !rows.length) { alert("제목이나 사진, 정보 줄 중 하나는 넣어주세요!"); return; }
-      const titleSize = Number(document.getElementById("tmTitleSizeInput").value) || 15;
-      const titleWeight = Number(document.getElementById("tmTitleWeightInput").value) || 800;
-      docState.topImage = { mode: "box", src: topMediaDraft, caption, title, titleHtml, sub, rows, titleSize, titleWeight };
+      docState.topImage = { mode: "box", src: topMediaDraft, caption, title, titleHtml, sub, subHtml, rows };
       closeModal("topMediaModal");
       await persistCurrentDoc("", "목차 옆 정보 상자 변경");
       return;
