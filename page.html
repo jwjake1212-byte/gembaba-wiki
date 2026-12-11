@@ -983,6 +983,18 @@
   .essence-add-btns { display: flex; gap: 8px; flex-wrap: wrap; }
   @media (max-width: 850px) { .essence-skill-row input, .essence-skill-row textarea { font-size: 16px; } }
 
+  /* 아직 모르는 정보: ? 로 잠긴 칸 */
+  .card-locked { position: relative; margin: 4px 0 10px; padding: 14px 12px 12px; border: 1px dashed rgba(158, 168, 172, 0.45); border-radius: 6px; text-align: center; color: var(--card-muted, #9ea8ac);
+    background: repeating-linear-gradient(135deg, rgba(128,128,128,0.07) 0 8px, rgba(128,128,128,0.02) 8px 16px); }
+  .card-locked .ic-lock { font-size: 20px; opacity: 0.8; }
+  .card-locked .lk-q { font-size: 22px; font-weight: 900; letter-spacing: 6px; margin: 2px 0 8px; opacity: 0.75; }
+  .card-locked .lk-bars { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .card-locked .lk-bars span { display: block; height: 8px; border-radius: 4px; background: rgba(128,128,128,0.22); }
+  .card-locked .lk-bars span:nth-child(1) { width: 78%; } .card-locked .lk-bars span:nth-child(2) { width: 62%; } .card-locked .lk-bars span:nth-child(3) { width: 70%; }
+  .card-locked .lk-text { font-size: 12.5px; }
+  .card-locked.small { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; font-size: 12.5px; margin-top: 2px; }
+  .card-locked.small .ic-lock { font-size: 14px; }
+  .card-locked.small b { letter-spacing: 2px; }
   .ingame-card.essence-card {
     background: rgba(24, 27, 36, 0.97); border: 2px solid #c9a45c; color: #f1efe8;
   }
@@ -1174,6 +1186,7 @@
   .ic-books { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 4h4v16H4zM10 4h4v16h-4z%22/%3E%3Cpath d=%22M16.5 5.5l3.4-.9 3.1 15-3.4.9z%22/%3E%3C/svg%3E"); }
   .ic-chart { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 20V11M11 20V5M17 20v-7M3 20h18%22/%3E%3C/svg%3E"); }
   .ic-eye { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E"); }
+  .ic-lock { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%225%22 y=%2211%22 width=%2214%22 height=%2210%22 rx=%222%22/%3E%3Cpath d=%22M8 11V7a4 4 0 0 1 8 0v4M12 15v2%22/%3E%3C/svg%3E"); }
   .ic-trash { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6%22/%3E%3C/svg%3E"); }
   .ic-area { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%222%22 stroke-dasharray=%223.5 3%22/%3E%3Cpath d=%22M9 15l6-6%22/%3E%3C/svg%3E"); }
   .ic-image { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2216%22 rx=%222%22/%3E%3Ccircle cx=%229%22 cy=%2210%22 r=%222%22/%3E%3Cpath d=%22M21 16l-5-5-9 9%22/%3E%3C/svg%3E"); }
@@ -1920,7 +1933,7 @@
         <input type="text" id="itemNoInput" placeholder="예: 01, 24">
       </div>
       <div class="form-row">
-        <label>항목 이름 *</label>
+        <label>항목 이름 *<span style="font-weight:normal; color:var(--text-muted); font-size:12px;"> · 이름만 알아도 OK, 모르는 칸은 비우면 ?로 잠겨 보여요</span></label>
         <input type="text" id="itemNameInput" placeholder="예: 마력의 정수">
       </div>
       <div class="form-row" style="display:none;">
@@ -5269,7 +5282,8 @@
         ${statsHtml}
         ${weaponTagsHtml}
         ${extraStatsHtml}
-        <div class="card-lore">${item.lore || ""}</div>
+        ${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}
+        ${(statsHtml || extraStatsHtml || weaponTagsHtml || activeHtml || effectsHtml || item.lore) ? "" : lockedInfoHtml(false)}
         ${activeHtml}
         ${effectsHtml}
         ${subnoteHtml}
@@ -6792,6 +6806,11 @@
     );
   }
 
+  /* 이름만 알고 나머지를 모를 때: ? 로 잠긴 칸 보여주기 */
+  function lockedInfoHtml(small, what) {
+    if (small) return `<div class="card-locked small"><i class=ic-lock></i> ${what || "능력치 · 효과"} <b>???</b></div>`;
+    return `<div class="card-locked"><i class=ic-lock></i><div class="lk-q">???</div><div class="lk-bars"><span></span><span></span><span></span></div><div class="lk-text">아직 밝혀지지 않은 정보예요 · 아시는 분은 채워 주세요</div></div>`;
+  }
   function essenceCardHtml(item) {
     const e = item.essence || {};
     const esc = escapeHtmlText;
@@ -6814,7 +6833,8 @@
     const effects = (item.effects || []).length ? `<ul class="card-effects">${item.effects.map(x => `<li>${x}</li>`).join("")}</ul>` : "";
     const extra = [["card-warning", item.warning], ["card-req", item.req], ["card-subnote", item.subnote], ["card-condition", item.condition]]
       .map(([cls, v]) => v ? `<div class="${cls}">${v}</div>` : "").join("");
-    return { rank, body: `${colorHtml}${stats}${skills}${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}${effects}${extra}` };
+    const lock = (stats || skills || effects || item.lore) ? "" : lockedInfoHtml(false);
+    return { rank, body: `${colorHtml}${stats}${skills}${item.lore ? `<div class="card-lore">${item.lore}</div>` : ""}${lock}${effects}${extra}` };
   }
 
   function openItemEditor(dataIndex) {
