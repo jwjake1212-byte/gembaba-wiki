@@ -864,6 +864,13 @@
   .checkbox-row input[type="checkbox"] { width: auto; }
   .editor-toolbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; }
   .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
+  .color-a { font-weight: 800; background: linear-gradient(90deg, #e03131, #f76707, #2f9e44, #1c7ed6, #9c36b5); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .color-pop { position: fixed; z-index: 5000; display: none; background: var(--popup-bg); border: 1px solid var(--popup-border); border-radius: 8px; padding: 8px; box-shadow: var(--popup-shadow); width: 196px; }
+  .color-pop.open { display: block; }
+  .color-pop .cp-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .color-pop .cp-sw { width: 30px; height: 30px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.15); cursor: pointer; padding: 0; }
+  .color-pop .cp-sw:hover { transform: scale(1.08); }
+  .color-pop .cp-reset { margin-top: 8px; width: 100%; }
   .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
   .tool-btn.green { border-color: #00a473; color: #36d399; }
   .tool-btn.green:hover { background: rgba(0,164,115,0.15); }
@@ -1776,6 +1783,7 @@
       <div class="editor-toolbar">
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapText('newPageFirstBodyInput', '<u>', '</u>')"><u>밑줄</u></button>
+        <button type="button" class="tool-btn color-btn" data-for="newPageFirstBodyInput" onclick="openColorPop(this, c => applyTextColor('newPageFirstBodyInput', c))"><span class="color-a">가</span> 글자색</button>
         <button type="button" class="tool-btn" onclick="openLinkInsertModal('newPageFirstBodyInput', 'link')"><i class=ic-link></i> 링크 넣기</button>
         <button type="button" class="tool-btn green" onclick="openLinkInsertModal('newPageFirstBodyInput', 'badge')">📗 본문 안내 넣기</button>
         <button type="button" class="tool-btn" onclick="openImageInsertModal('newPageFirstBodyInput')"><i class=ic-image></i> 사진 넣기</button>
@@ -1866,7 +1874,7 @@
       <h3 id="secModalTitle"><i class=ic-pencil></i> 문단 편집하기</h3>
       <button class="modal-close" onclick="closeSectionEditor()">✕</button>
     </div>
-    <div class="helper-tip">문서에 보이는 모양 그대로 편집합니다. 글은 그냥 쓰고, 위 버튼으로 <strong>굵게</strong>·<strong>링크</strong>·<strong>본문 안내</strong>·<strong>사진</strong>·<strong>주석</strong>을 넣으세요. 사진 묶음이나 본문 안내 위에 마우스를 올리면 <strong>✕ 삭제</strong>가 나옵니다.</div>
+    <div class="helper-tip">문서에 보이는 모양 그대로 편집합니다. 글은 그냥 쓰고, 위 버튼으로 <strong>굵게</strong>·<strong>글자색</strong>·<strong>링크</strong>·<strong>본문 안내</strong>·<strong>사진</strong>·<strong>주석</strong>을 넣으세요. 사진 묶음이나 본문 안내 위에 마우스를 올리면 <strong>✕ 삭제</strong>가 나옵니다.</div>
     <input type="hidden" id="editingSecId">
     <div class="form-row">
       <label>문단 제목 *</label>
@@ -1877,6 +1885,7 @@
       <div class="editor-toolbar">
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<u>', '</u>')"><u>밑줄</u></button>
+        <button type="button" class="tool-btn color-btn" data-for="secContentInput" onclick="openColorPop(this, c => applyTextColor('secContentInput', c))"><span class="color-a">가</span> 글자색</button>
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<s>', '</s>')"><s>취소선</s></button>
         <button type="button" class="tool-btn" onclick="insertBullet('secContentInput')">· 목록 추가</button>
         <button type="button" class="tool-btn" onclick="openLinkInsertModal('secContentInput', 'link')"><i class=ic-link></i> 링크 넣기</button>
@@ -2258,6 +2267,7 @@
         </select>
         <button type="button" class="tool-btn" onclick="applyTitlePart('weight', 800)"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="applyTitlePart('weight', 400)">보통 굵기</button>
+        <button type="button" class="tool-btn color-btn" data-for="tm" onclick="openColorPop(this, c => applyTitlePart('color', c))"><span class="color-a">가</span> 글자색</button>
         <button type="button" class="tool-btn note-subtle" onclick="applyTitlePart('clear')">서식 지우기</button>
       </div>
     </div>
@@ -6106,6 +6116,8 @@
         const css = [];
         if (size >= 8 && size <= 40) css.push(`font-size:${size}px`);
         if ([400, 700, 800].includes(weight)) css.push(`font-weight:${weight}`);
+        const col = n.style && n.style.color ? n.style.color.replace(/\s+/g, "") : "";
+        if (/^(#[0-9a-f]{3,6}|rgb\(\d{1,3},\d{1,3},\d{1,3}\))$/i.test(col)) css.push(`color:${col}`);
         out += css.length ? `<span style="${css.join(";")}">${inner}</span>` : inner;
       });
       return out;
@@ -6133,17 +6145,20 @@
     tmp.querySelectorAll("span").forEach(sp => {
       if (kind === "size" || kind === "clear") sp.style.fontSize = "";
       if (kind === "weight" || kind === "clear") sp.style.fontWeight = "";
+      if (kind === "color" || kind === "clear") sp.style.color = "";
       if (!sp.getAttribute("style")) sp.replaceWith(...sp.childNodes);
     });
     tmp.querySelectorAll("b,strong").forEach(b => b.replaceWith(...b.childNodes));
     let node;
-    if (kind === "clear") {
+    if (kind === "clear" || (kind === "color" && !value)) {
+      kind = "clear";
       node = document.createDocumentFragment();
       [...tmp.childNodes].forEach(n => node.appendChild(n));
     } else {
       node = document.createElement("span");
       if (kind === "size") node.style.fontSize = value + "px";
       if (kind === "weight") node.style.fontWeight = String(value);
+      if (kind === "color") node.style.color = value;
       [...tmp.childNodes].forEach(n => node.appendChild(n));
     }
     const first = node.firstChild, last = node.lastChild;
@@ -6416,6 +6431,75 @@
     v.range = null;
   }
 
+  /* 글자색: 고른 글자 색 바꾸기 (밝은 화면·어두운 화면 둘 다 잘 보이는 색만) */
+  const TEXT_COLORS = [
+    ["빨강", "#e03131"], ["주황", "#f76707"], ["노랑", "#e8a400"], ["연두", "#66a80f"], ["초록", "#2f9e44"],
+    ["하늘", "#1098ad"], ["파랑", "#1c7ed6"], ["남색", "#4c6ef5"], ["보라", "#9c36b5"], ["분홍", "#e64980"],
+    ["갈색", "#a0522d"], ["회색", "#868e96"]
+  ];
+  let colorPopCb = null;
+  function openColorPop(btn, cb) {
+    let pop = document.getElementById("colorPop");
+    if (!pop) {
+      pop = document.createElement("div");
+      pop.id = "colorPop";
+      pop.className = "color-pop";
+      pop.innerHTML = `<div class="cp-grid">${TEXT_COLORS.map(([n, c]) => `<button type="button" class="cp-sw" title="${n}" data-c="${c}" style="background:${c}"></button>`).join("")}</div>`
+        + `<button type="button" class="tool-btn cp-reset" data-c="">기본색으로</button>`;
+      pop.addEventListener("mousedown", e => e.preventDefault());
+      pop.addEventListener("click", e => {
+        const b = e.target.closest("[data-c]");
+        if (!b) return;
+        pop.classList.remove("open");
+        if (colorPopCb) colorPopCb(b.dataset.c);
+      });
+      document.addEventListener("mousedown", e => { if (!e.target.closest("#colorPop") && !e.target.closest(".color-btn")) pop.classList.remove("open"); });
+      document.body.appendChild(pop);
+    }
+    if (pop.classList.contains("open") && colorPopCb && pop.dataset.for === btn.dataset.for) { pop.classList.remove("open"); return; }
+    colorPopCb = cb;
+    pop.dataset.for = btn.dataset.for || "";
+    const r = btn.getBoundingClientRect();
+    pop.classList.add("open");
+    const w = pop.offsetWidth, h = pop.offsetHeight;
+    let left = Math.min(r.left, window.innerWidth - w - 8), top = r.bottom + 4;
+    if (top + h > window.innerHeight - 8) top = Math.max(8, r.top - h - 4);
+    pop.style.left = Math.max(8, left) + "px";
+    pop.style.top = top + "px";
+  }
+  // 본문 편집 칸에 글자색 넣기 (color가 ""이면 색 빼기)
+  function applyTextColor(taId, color) {
+    if (veActive(taId)) {
+      const v = VE[taId];
+      const r = veRestoreRange(taId);
+      if (!r || r.collapsed) { alert("색을 바꿀 글자를 먼저 드래그해서 골라 주세요."); return; }
+      const SENT = "#010203";
+      try { document.execCommand("styleWithCSS", false, true); } catch (err) {}
+      document.execCommand("foreColor", false, color || SENT);
+      try { document.execCommand("styleWithCSS", false, false); } catch (err) {}
+      // 같은 색 겹침·기본색 표시 정리
+      v.el.querySelectorAll("font[color]").forEach(f => { const s = document.createElement("span"); s.style.color = f.getAttribute("color"); s.append(...f.childNodes); f.replaceWith(s); });
+      v.el.querySelectorAll("[style]").forEach(x => {
+        if (!x.style.color) return;
+        const isSent = x.style.color === "rgb(1, 2, 3)";
+        const inner = isSent ? null : x.querySelectorAll("[style]");
+        if (inner) inner.forEach(y => { if (y.style.color === x.style.color) { y.style.color = ""; } });
+        if (isSent) x.style.color = "";
+      });
+      v.el.querySelectorAll("span").forEach(sp => { if (!sp.getAttribute("style") || !sp.getAttribute("style").trim()) { if (!sp.className) sp.replaceWith(...sp.childNodes); else sp.removeAttribute("style"); } });
+      v.el.normalize();
+      veSync(taId);
+      v.range = window.getSelection().rangeCount ? window.getSelection().getRangeAt(0).cloneRange() : v.range;
+      return;
+    }
+    const el = document.getElementById(taId);
+    const start = el.selectionStart, end = el.selectionEnd;
+    const selected = el.value.substring(start, end) || "내용";
+    const out = color ? `<span style="color:${color}">${selected}</span>` : selected;
+    el.value = el.value.substring(0, start) + out + el.value.substring(end);
+    el.focus();
+    el.setSelectionRange(start, start + out.length);
+  }
   function veRestoreRange(taId) {
     const v = VE[taId];
     v.el.focus();
