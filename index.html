@@ -601,10 +601,10 @@
 
   function extractReferenceTargetUrl(bodyHtml) {
     const raw = String(bodyHtml || "");
+    // '자세한 내용은 ~ 문서를 참고하십시오.' 안내(본문 안내)의 링크만 세부 문서로 봄
+    // (주석 번호 [1]이나 본문 속 일반 링크는 세부 문서가 아님)
     const match = raw.match(/자세한 내용은\s*<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
-    if (match) return match[1];
-    const fallbackLink = raw.match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
-    return fallbackLink ? fallbackLink[1] : null;
+    return match ? match[1] : null;
   }
 
   function hasDocReferenceNotice(bodyHtml) {
