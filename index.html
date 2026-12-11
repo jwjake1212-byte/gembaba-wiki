@@ -520,7 +520,7 @@
         <button type="button" class="tool-btn" onclick="wrapSectionText('<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="insertSectionBullet()">· 점 추가</button>
         <button type="button" class="tool-btn" onclick="openIndexLinkModal('link')"><i class=ic-link></i> 링크 넣기</button>
-        <button type="button" class="tool-btn green" onclick="openIndexLinkModal('badge')"><i class=ic-doclink></i> 본문 안내(초록 아이콘) 넣기</button>
+        <button type="button" class="tool-btn green" onclick="openIndexLinkModal('badge')">📗 본문 안내(초록 아이콘) 넣기</button>
         <button type="button" class="tool-btn note-subtle" onclick="openMiniNoteModal()">+ 주석</button>
       </div>
       <textarea id="secContentInput" placeholder="내용을 적거나 위 버튼으로 링크·본문 안내·주석을 추가하세요."></textarea>
@@ -1073,7 +1073,7 @@
 
     document.getElementById("idxLinkMode").value = mode;
     if (mode === "badge") {
-      document.getElementById("idxLinkModalTitle").innerHTML = "<i class=ic-doclink></i> 본문 안내(초록 아이콘) 넣기";
+      document.getElementById("idxLinkModalTitle").innerHTML = "📗 본문 안내(초록 아이콘) 넣기";
       document.getElementById("idxLinkModalTip").innerHTML = "선택한 문서로 연결되는 <strong>초록색 문서 아이콘 + '자세한 내용은 ~ 문서를 참고하십시오.'</strong> 줄을 넣습니다.";
     } else {
       document.getElementById("idxLinkModalTitle").innerHTML = "<i class=ic-link></i> 문단 본문에 링크 넣기";
