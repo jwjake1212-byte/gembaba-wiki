@@ -1753,7 +1753,7 @@
   <div class="wiki-modal">
     <div class="modal-head">
       <h3 id="secModalTitle">✏️ 문단 편집하기</h3>
-      <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
+      <button class="modal-close" onclick="closeSectionEditor()">✕</button>
     </div>
     <div class="helper-tip">문서에 보이는 모양 그대로 편집합니다. 글은 그냥 쓰고, 위 버튼으로 <strong>굵게</strong>·<strong>링크</strong>·<strong>본문 안내</strong>·<strong>사진</strong>·<strong>주석</strong>을 넣으세요. 사진 묶음이나 본문 안내 위에 마우스를 올리면 <strong>✕ 삭제</strong>가 나옵니다.</div>
     <input type="hidden" id="editingSecId">
@@ -1781,7 +1781,7 @@
     </div>
     <div class="modal-actions">
       <button class="btn-danger" id="deleteSecModalBtn" style="display:none; margin-right:auto;" onclick="deleteEditingSectionFromModal()">🗑️ 이 문단 삭제</button>
-      <button class="btn-secondary" onclick="closeModal('sectionEditModal')">취소</button>
+      <button class="btn-secondary" onclick="closeSectionEditor()">취소</button>
       <button class="btn-primary" onclick="saveSectionEdit()">저장하기</button>
     </div>
   </div>
@@ -2687,7 +2687,37 @@
     }
   }
 
-  function openModal(id) { document.getElementById(id).classList.add("open"); }
+  /* ==================== 작성자 닉네임 기억 ====================
+     한 번 적은 닉네임을 이 브라우저에 기억해 두고, 다음 편집 창부터 자동으로 채움 */
+  const NICK_KEY = "gembaba_wiki_nickname";
+  const NICK_SEL = "#secEditorInput, #itemEditorInput, #titleEditorInput, #newPageEditorInput, #ovEditor";
+  function getSavedNick() { try { return (localStorage.getItem(NICK_KEY) || "").trim(); } catch (err) { return ""; } }
+  function fillSavedNick(root) {
+    const nick = getSavedNick();
+    if (!nick || !root) return;
+    root.querySelectorAll(NICK_SEL).forEach(i => { if (!i.value.trim()) i.value = nick; });
+  }
+  document.addEventListener("input", e => {
+    if (!e.target.matches || !e.target.matches(NICK_SEL)) return;
+    const v = e.target.value.trim();
+    try { if (v) localStorage.setItem(NICK_KEY, v); } catch (err) {}
+  });
+  // 닉네임 칸이 없는 작은 편집(분류 추가 등)도 기억한 닉네임으로 기록
+  const nickOr = editor => {
+    const e = String(editor || "").trim();
+    return (!e || e === "편집자" || e === "익명 편집자") ? (getSavedNick() || e) : e;
+  };
+  function openModal(id) { const m = document.getElementById(id); m.classList.add("open"); fillSavedNick(m); }
+  // 문단 편집 창: 저장하지 않은 변경이 있으면 닫기 전에 묻기
+  let sectionEditSnapshot = null;
+  const sectionEditState = () => JSON.stringify([document.getElementById("secHeadingInput").value, document.getElementById("secContentInput").value]);
+  function closeSectionEditor() {
+    if (sectionEditSnapshot !== null && sectionEditState() !== sectionEditSnapshot
+        && !confirm("저장하지 않은 변경 내용이 있어요.\n저장하지 않고 닫을까요? (카드 연결도 '저장하기'를 눌러야 반영됩니다)")) return;
+    sectionEditSnapshot = null;
+    closeModal("sectionEditModal");
+  }
+
   function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
   function toggleTheme() {
@@ -5471,6 +5501,8 @@
   }
 
   async function persistCurrentDoc(editor, summary) {
+    editor = nickOr(editor);
+
     docState.updatedAt = nowStr();
     syncFootnotesWithBody();
     syncDocImages();
@@ -5532,6 +5564,7 @@
     document.getElementById("secEditorInput").value = "";
     if (VE.secContentInput && VE.secContentInput.raw) veToggleRaw("secContentInput");
     veLoad("secContentInput");
+    sectionEditSnapshot = sectionEditState();
     openModal("sectionEditModal");
   }
 
