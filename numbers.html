@@ -739,6 +739,16 @@
 </div>
 
 <script>
+  /* 사용자가 입력하는 모든 칸: '•'는 자동으로 '·'로 바꿈 (입력·붙여넣기 모두) */
+  function normalizeBulletChar(el) {
+    if (!el || typeof el.value !== "string" || el.type === "file" || !el.value.includes("•")) return;
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.replace(/•/g, "·");
+    try { if (start !== null) el.setSelectionRange(start, end); } catch (err) {}
+  }
+  document.addEventListener("input", e => { if (!e.isComposing) normalizeBulletChar(e.target); }, true);
+  document.addEventListener("compositionend", e => normalizeBulletChar(e.target), true);
+
   function toggleEditMode(forceState) {
     const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
     document.body.classList.toggle("edit-mode", next);
