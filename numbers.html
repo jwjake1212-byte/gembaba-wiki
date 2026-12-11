@@ -269,6 +269,69 @@
   .c-red { color: #e05252; font-weight: 700; }
   .c-yellow { color: #e5b842; font-weight: 700; }
 
+  /* ===== 가르파스의 목걸이 (넘버스 뽑기, 재미용) ===== */
+  .garpas-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; background: none; border: none; padding: 12px 12px 14px; cursor: pointer; color: var(--text-main); }
+  .garpas-art { width: 150px; height: 165px; display: block; transition: transform 0.2s ease, filter 0.2s ease; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); }
+  .garpas-art svg { width: 100%; height: 100%; display: block; }
+  .garpas-btn:hover .garpas-art { transform: translateY(-3px) rotate(-3deg); filter: drop-shadow(0 0 14px rgba(95, 208, 216, 0.55)); }
+  .garpas-cap { font-size: 13.5px; font-weight: 800; color: var(--accent-color); }
+  .garpas-sub { font-size: 11.5px; color: var(--text-muted); }
+  .gem-swirl { transform-origin: 100px 150px; animation: gemSwirl 6s linear infinite; }
+  @keyframes gemSwirl { to { transform: rotate(360deg); } }
+
+  .gacha-ov { position: fixed; inset: 0; z-index: 4000; display: none; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, rgba(20, 24, 32, 0.88), rgba(0, 0, 0, 0.96)); cursor: pointer; overflow: hidden; --tc: #67baf0; }
+  .gacha-ov.open { display: flex; }
+  .gacha-stage { position: relative; width: min(420px, 94vw); height: min(640px, 92vh); display: flex; align-items: center; justify-content: center; }
+  .gacha-neck { position: absolute; left: 50%; top: 50%; width: 260px; height: 286px; margin: -170px 0 0 -130px; transform-origin: 50% 0; opacity: 0; }
+  .gacha-neck svg { width: 100%; height: 100%; overflow: visible; }
+  .gacha-ov.ph-in .gacha-neck { animation: neckIn 0.7s cubic-bezier(.2,1.4,.4,1) forwards, neckSwing 1.6s ease-in-out 0.7s infinite alternate; }
+  @keyframes neckIn { from { opacity: 0; transform: translateY(-60px) scale(0.6); } to { opacity: 1; transform: none; } }
+  @keyframes neckSwing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  .gacha-ov.ph-charge .gacha-neck { opacity: 1; animation: neckShake 0.12s linear infinite; }
+  .gacha-ov.ph-charge.lv2 .gacha-neck { animation-duration: 0.09s; }
+  .gacha-ov.ph-charge.lv3 .gacha-neck { animation-duration: 0.07s; }
+  .gacha-ov.ph-charge.lv4 .gacha-neck { animation-duration: 0.05s; }
+  @keyframes neckShake { 0% { transform: translate(0,0); } 25% { transform: translate(-2px,1px); } 50% { transform: translate(2px,-1px); } 75% { transform: translate(-1px,-2px); } 100% { transform: translate(1px,2px); } }
+  .gacha-neck .g-gem { transition: fill 0.25s ease; }
+  .gacha-neck .g-glow { opacity: 0; transition: opacity 0.3s ease; }
+  .gacha-ov.ph-charge .gacha-neck .g-glow { opacity: 0.9; animation: glowPulse 0.5s ease-in-out infinite alternate; }
+  @keyframes glowPulse { from { transform: scale(0.9); } to { transform: scale(1.25); } }
+  .gacha-neck .g-glow { transform-origin: 130px 195px; }
+  .gacha-ov.ph-burst .gacha-neck, .gacha-ov.ph-result .gacha-neck { opacity: 0; transition: opacity 0.35s ease; animation: none; }
+
+  .gacha-stones { position: absolute; inset: 0; pointer-events: none; }
+  .gacha-stone { position: absolute; left: 50%; top: 50%; width: 12px; height: 15px; margin: -7px 0 0 -6px; clip-path: polygon(50% 0, 100% 40%, 75% 100%, 25% 100%, 0 40%); background: linear-gradient(160deg, #e6f6ff, #7aa9c9 60%, #3c5d78); opacity: 0; animation: stoneIn 0.75s ease-in forwards; }
+  @keyframes stoneIn { 0% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(0); } 15% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 25px) rotate(540deg) scale(0.3); } }
+
+  .gacha-rays { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; opacity: 0; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tc) 55%, transparent) 0deg 7deg, transparent 7deg 22deg);
+    -webkit-mask: radial-gradient(circle, #000 0, rgba(0,0,0,0.6) 25%, transparent 60%); mask: radial-gradient(circle, #000 0, rgba(0,0,0,0.6) 25%, transparent 60%); }
+  .gacha-ov.ph-charge.lv3 .gacha-rays, .gacha-ov.ph-charge.lv4 .gacha-rays { opacity: 0.35; animation: raysSpin 5s linear infinite; transition: opacity 0.4s; }
+  .gacha-ov.ph-result .gacha-rays { opacity: 0.55; animation: raysSpin 14s linear infinite; }
+  .gacha-ov.ph-result.lv0 .gacha-rays { opacity: 0.18; }
+  @keyframes raysSpin { to { transform: rotate(360deg); } }
+
+  .gacha-flash { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle, #fff 0, var(--tc) 45%, transparent 70%); opacity: 0; pointer-events: none; }
+  .gacha-ov.ph-burst .gacha-flash { animation: flashBoom 0.55s ease-out forwards; }
+  @keyframes flashBoom { 0% { opacity: 1; transform: scale(0.5); } 60% { opacity: 1; transform: scale(30); } 100% { opacity: 0; transform: scale(40); } }
+
+  .gacha-result { position: relative; display: none; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; max-height: 100%; cursor: default; }
+  .gacha-ov.ph-result .gacha-result { display: flex; animation: resultIn 0.45s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes resultIn { from { opacity: 0; transform: scale(0.7) translateY(20px); } to { opacity: 1; transform: none; } }
+  .gacha-banner { text-align: center; color: #fff; }
+  .gacha-banner .gb-tier { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--tc) 25%, transparent); border: 1px solid var(--tc); color: var(--tc); }
+  .gacha-ov.tier-secret .gb-tier { background: linear-gradient(90deg, #ff5a4f, #f2c265, #6fdc8c, #67baf0, #b07cff); color: #111; border-color: #fff; }
+  .gacha-banner .gb-no { font-size: 40px; font-weight: 900; line-height: 1.1; margin-top: 6px; color: var(--tc); text-shadow: 0 0 18px var(--tc); font-variant-numeric: tabular-nums; }
+  .gacha-banner .gb-rate { font-size: 12px; color: #aab; margin-top: 2px; }
+  .gacha-card { overflow-y: auto; max-height: 52vh; box-shadow: 0 0 28px color-mix(in srgb, var(--tc) 60%, transparent) !important; border-color: var(--tc) !important; cursor: auto; }
+  .gacha-card:hover { transform: none; }
+  .gacha-card .card-actions { display: none !important; }
+  .gacha-btns { display: flex; gap: 8px; justify-content: center; }
+  .gacha-btns button { border-radius: 6px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: 1px solid #555; background: #2a2c30; color: #eee; }
+  .gacha-btns button.primary { background: var(--accent-color); border-color: var(--accent-color); color: #111; }
+  .gacha-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); pointer-events: none; }
+  .gacha-ov.ph-result .gacha-hint { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .gacha-neck, .gacha-rays, .gem-swirl { animation: none !important; } }
   .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
   .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
   .widget-list { list-style: none; }
@@ -561,6 +624,14 @@
   </main>
 
   <aside class="sidebar">
+    <div class="widget garpas-widget">
+      <div class="widget-title"><span>No. 7777 가르파스의 목걸이</span></div>
+      <button type="button" class="garpas-btn" onclick="startGacha()" title="눌러서 넘버스 뽑기">
+        <span class="garpas-art" id="garpasSideArt"></span>
+        <span class="garpas-cap">마석을 바치고 넘버스 뽑기</span>
+        <span class="garpas-sub">재미용 · 도감에 모은 넘버스 중 하나가 나와요</span>
+      </button>
+    </div>
     <div class="widget">
       <div class="widget-title"><span><i class=ic-history></i> 최근 변경</span> <span style="cursor:pointer" onclick="openHistoryModal()">›</span></div>
       <ul class="widget-list" id="recentChangesWidget">
@@ -569,6 +640,17 @@
       </ul>
     </div>
   </aside>
+</div>
+
+<div class="gacha-ov" id="gachaOv" onclick="gachaClick(event)">
+  <div class="gacha-stage" id="gachaStage">
+    <div class="gacha-rays"></div>
+    <div class="gacha-neck" id="gachaNeck"></div>
+    <div class="gacha-stones" id="gachaStones"></div>
+    <div class="gacha-flash"></div>
+    <div class="gacha-result" id="gachaResult"></div>
+  </div>
+  <div class="gacha-hint" id="gachaHint">클릭하면 건너뛰기</div>
 </div>
 
 <footer>
@@ -1324,6 +1406,54 @@
     renderNumbers();
   }
 
+  function numbersCardHtml(item, idx, nowMs, DAY_MS) {
+    const isNew = item.createdAt && (nowMs - Number(item.createdAt) <= DAY_MS);
+    const newBadgeHtml = isNew ? `<span class="new-badge">NEW</span>` : '';
+    const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
+    const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
+    const slotDisplay = item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot;
+    const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : '';
+    const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : '';
+    const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
+    const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : '';
+    const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
+    const statsHtml = (item.stats && item.stats.length > 0) ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
+    const extraStatsHtml = (item.extraStats && item.extraStats.length > 0) ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
+    const activeHtml = item.active ? `<div class="card-active"><span class="active-name">${item.active.name}</span> ${item.active.desc} <span class="active-cool">${item.active.cool}</span></div>` : '';
+    const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join('')}</ul>` : '';
+    const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
+    const activeAfterHtml = item.activeAfterSubnote ? `<div class="card-active"><span class="active-name">${item.activeAfterSubnote.name}</span> ${item.activeAfterSubnote.desc} <span class="active-cool">${item.activeAfterSubnote.cool}</span></div>` : '';
+    const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
+    const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
+
+    return `
+      <div class="card-title">${titleDisplay}</div>
+      <div class="card-slot">${slotDisplay}</div>
+      ${itemLevelHtml}
+      <div class="card-meta-line">
+        <span class="meta-gold">${metaPrefix}</span>${indestructibleHtml}
+      </div>
+      ${indestructibleLineHtml}
+      ${warningHtml}
+      ${reqHtml}
+      ${statsHtml}
+      ${weaponTagsHtml}
+      ${extraStatsHtml}
+      <div class="card-lore">${item.lore}</div>
+      ${activeHtml}
+      ${effectsHtml}
+      ${subnoteHtml}
+      ${activeAfterHtml}
+      ${conditionHtml}
+      <div class="card-source">
+        <div><span class="card-source-label">획득처:</span>${item.source || '정보 없음'}</div>
+        <div class="card-actions edit-only">
+          <button class="card-mini-btn" onclick="openItemEditor(${idx})"><i class=ic-pencil></i> 이 항목 수정</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderNumbers() {
     const query = document.getElementById('numberSearchInput').value.trim().toLowerCase();
     const grid = document.getElementById('numbersGrid');
@@ -1399,54 +1529,208 @@
       const card = document.createElement('div');
       card.className = 'ingame-card';
 
-      const isNew = item.createdAt && (nowMs - Number(item.createdAt) <= DAY_MS);
-      const newBadgeHtml = isNew ? `<span class="new-badge">NEW</span>` : '';
-      const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
-      const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
-      const slotDisplay = item.subSlot ? `${item.slot} · ${item.subSlot}` : item.slot;
-      const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : '';
-      const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : '';
-      const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
-      const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : '';
-      const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
-      const statsHtml = (item.stats && item.stats.length > 0) ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
-      const extraStatsHtml = (item.extraStats && item.extraStats.length > 0) ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
-      const activeHtml = item.active ? `<div class="card-active"><span class="active-name">${item.active.name}</span> ${item.active.desc} <span class="active-cool">${item.active.cool}</span></div>` : '';
-      const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join('')}</ul>` : '';
-      const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
-      const activeAfterHtml = item.activeAfterSubnote ? `<div class="card-active"><span class="active-name">${item.activeAfterSubnote.name}</span> ${item.activeAfterSubnote.desc} <span class="active-cool">${item.activeAfterSubnote.cool}</span></div>` : '';
-      const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
-      const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
-
-      card.innerHTML = `
-        <div class="card-title">${titleDisplay}</div>
-        <div class="card-slot">${slotDisplay}</div>
-        ${itemLevelHtml}
-        <div class="card-meta-line">
-          <span class="meta-gold">${metaPrefix}</span>${indestructibleHtml}
-        </div>
-        ${indestructibleLineHtml}
-        ${warningHtml}
-        ${reqHtml}
-        ${statsHtml}
-        ${weaponTagsHtml}
-        ${extraStatsHtml}
-        <div class="card-lore">${item.lore}</div>
-        ${activeHtml}
-        ${effectsHtml}
-        ${subnoteHtml}
-        ${activeAfterHtml}
-        ${conditionHtml}
-        <div class="card-source">
-          <div><span class="card-source-label">획득처:</span>${item.source || '정보 없음'}</div>
-          <div class="card-actions edit-only">
-            <button class="card-mini-btn" onclick="openItemEditor(${idx})"><i class=ic-pencil></i> 이 항목 수정</button>
-          </div>
-        </div>
-      `;
+      card.innerHTML = numbersCardHtml(item, idx, nowMs, DAY_MS);
       grid.appendChild(card);
     });
   }
+
+  /* ===== 가르파스의 목걸이: 넘버스 뽑기 (재미용) ===== */
+  // 목걸이 그림 (직접 그린 SVG). gem 색은 --gem 으로 바꿀 수 있음
+  function garpasSvg(uid) {
+    const g = "gp" + uid;
+    return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" aria-label="가르파스의 목걸이">
+      <defs>
+        <radialGradient id="${g}gem" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="0.25" style="stop-color:var(--gem, #5fd0d8)"/>
+          <stop offset="1" style="stop-color:var(--gem-deep, #12505a)"/>
+        </radialGradient>
+        <linearGradient id="${g}gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f6dc8e"/><stop offset="0.5" stop-color="#d4a447"/><stop offset="1" stop-color="#9c6d22"/>
+        </linearGradient>
+        <radialGradient id="${g}glow"><stop offset="0" style="stop-color:var(--gem, #5fd0d8)" stop-opacity="0.9"/><stop offset="1" style="stop-color:var(--gem, #5fd0d8)" stop-opacity="0"/></radialGradient>
+        <clipPath id="${g}clip"><circle cx="100" cy="150" r="23"/></clipPath>
+      </defs>
+      <path d="M22 6 C 30 70, 70 104, 100 108 C 130 104, 170 70, 178 6" fill="none" stroke="#7a5418" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 8.5"/>
+      <path d="M22 6 C 30 70, 70 104, 100 108 C 130 104, 170 70, 178 6" fill="none" stroke="url(#${g}gold)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 8.5"/>
+      <circle class="g-glow" cx="100" cy="150" r="70" fill="url(#${g}glow)"/>
+      <ellipse cx="100" cy="112" rx="6" ry="7.5" fill="none" stroke="url(#${g}gold)" stroke-width="3.2"/>
+      <g fill="url(#${g}gold)" stroke="#7a5418" stroke-width="1">
+        <path d="M100 116 L108 124 L100 128 L92 124 Z"/>
+        <path d="M100 194 L106 186 L100 182 L94 186 Z"/>
+        <path d="M60 150 L68 144 L72 150 L68 156 Z"/>
+        <path d="M140 150 L132 144 L128 150 L132 156 Z"/>
+        <circle cx="100" cy="150" r="33"/>
+      </g>
+      <circle cx="100" cy="150" r="28" fill="none" stroke="#7a5418" stroke-width="1.2" stroke-dasharray="2 3"/>
+      <circle class="g-gem" cx="100" cy="150" r="23" fill="url(#${g}gem)" stroke="#2a1a05" stroke-width="1.5"/>
+      <g clip-path="url(#${g}clip)" opacity="0.55">
+        <g class="gem-swirl">
+          <path d="M100 150 m-16 0 a16 16 0 0 1 16 -16 a8 8 0 0 1 0 16 a8 8 0 0 0 0 16 a16 16 0 0 1 -16 -16" fill="#ffffff" opacity="0.35"/>
+          <circle cx="112" cy="160" r="3" fill="#ffffff" opacity="0.5"/>
+          <circle cx="88" cy="140" r="2" fill="#ffffff" opacity="0.6"/>
+        </g>
+      </g>
+      <ellipse cx="92" cy="140" rx="7" ry="4" fill="#ffffff" opacity="0.55" transform="rotate(-30 92 140)"/>
+      <text x="100" y="214" text-anchor="middle" font-size="11" font-weight="800" fill="#d4a447" letter-spacing="2">7777</text>
+    </svg>`;
+  }
+  (function () { const el = document.getElementById("garpasSideArt"); if (el) el.innerHTML = garpasSvg("side"); })();
+
+  // 등급별 연출 색 (단계가 오를수록 희귀)
+  const GACHA_STEPS = [
+    { key: "quad", label: "쿼드 넘버스", c: "#67baf0", deep: "#153e66" },
+    { key: "triple", label: "트리플 넘버스", c: "#b07cff", deep: "#3a1a6e" },
+    { key: "double", label: "더블 넘버스", c: "#f2c265", deep: "#6e4a0c" },
+    { key: "single", label: "싱글 넘버스", c: "#ff5a4f", deep: "#6e1410" },
+    { key: "secret", label: "???", c: "#ffffff", deep: "#555577" }
+  ];
+  function gachaLevel(item) {
+    const t = String(item.tier || "");
+    if (t.includes("쿼드")) return 0;
+    if (t.includes("트리플")) return 1;
+    if (t.includes("더블")) return 2;
+    if (t.includes("싱글")) return 3;
+    return 4; // 시크릿 · 번호 없는 넘버스
+  }
+  // 뽑기 후보: 도감에 모은 넘버스 전부 (목걸이 자신은 빼고)
+  // 희귀한 순서: 번호가 클수록 흔하고, 작을수록 · 번호가 없을수록 귀하다 (도감 '번호순'에서 아래로 갈수록 흔함)
+  const GACHA_RAREST_RATIO = 1 / 120; // 가장 흔한 것 대비 가장 귀한 것의 확률
+  function gachaPool() {
+    const pool = numbersData.map((item, idx) => ({ item, idx })).filter(({ item }) => item && item.name && !/가르파스의 목걸이/.test(item.name));
+    const rank = it => { const n = parseInt(it.no, 10); return isNaN(n) ? -1 : n; };
+    const lv = it => gachaLevel(it);
+    // 흔한 것 → 귀한 것 순서로 정렬
+    pool.sort((a, b) => (lv(a.item) - lv(b.item)) || (rank(b.item) - rank(a.item)));
+    const n = pool.length;
+    const ratio = n > 1 ? Math.pow(GACHA_RAREST_RATIO, 1 / (n - 1)) : 1;
+    let total = 0;
+    pool.forEach((p, i) => { p.w = Math.pow(ratio, i); total += p.w; });
+    pool.forEach(p => { p.rate = p.w / total; });
+    return pool;
+  }
+  function gachaPick() {
+    const pool = gachaPool();
+    let r = Math.random(), acc = 0;
+    for (const p of pool) { acc += p.rate; if (r < acc) return p; }
+    return pool[pool.length - 1];
+  }
+
+  let gachaTimers = [], gachaState = null;
+  function gachaLater(ms, fn) { gachaTimers.push(setTimeout(fn, ms)); }
+  function gachaClearTimers() { gachaTimers.forEach(clearTimeout); gachaTimers = []; }
+  function gachaSetColor(step) {
+    const ov = document.getElementById("gachaOv");
+    const s = GACHA_STEPS[step];
+    ov.style.setProperty("--tc", s.key === "secret" ? "#f2f2ff" : s.c);
+    const neck = document.getElementById("gachaNeck");
+    neck.style.setProperty("--gem", s.c);
+    neck.style.setProperty("--gem-deep", s.deep);
+    ov.classList.remove("lv0", "lv1", "lv2", "lv3", "lv4");
+    ov.classList.add("lv" + step);
+  }
+
+  function startGacha() {
+    const pool = gachaPool();
+    if (!pool.length) { alert("도감에 넘버스가 아직 없어요."); return; }
+    const pick = gachaPick();
+    const level = gachaLevel(pick.item);
+    gachaState = { pick, level, done: false };
+    const ov = document.getElementById("gachaOv");
+    gachaClearTimers();
+    ov.className = "gacha-ov open";
+    document.getElementById("gachaNeck").innerHTML = garpasSvg("big");
+    document.getElementById("gachaStones").innerHTML = "";
+    document.getElementById("gachaResult").innerHTML = "";
+    document.getElementById("gachaHint").textContent = "클릭하면 건너뛰기";
+    gachaSetColor(0);
+    document.getElementById("gachaNeck").style.setProperty("--gem", "#5fd0d8");
+    document.getElementById("gachaNeck").style.setProperty("--gem-deep", "#12505a");
+    document.body.style.overflow = "hidden";
+
+    // 1) 목걸이 등장
+    ov.classList.add("ph-in");
+    // 2) 마석이 빨려 들어감
+    gachaLater(650, () => {
+      const box = document.getElementById("gachaStones");
+      for (let i = 0; i < 9; i++) {
+        const st = document.createElement("span");
+        st.className = "gacha-stone";
+        const ang = (i / 9) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 190 + Math.random() * 60;
+        st.style.setProperty("--sx", Math.round(Math.cos(ang) * dist) + "px");
+        st.style.setProperty("--sy", Math.round(Math.sin(ang) * dist + 25) + "px");
+        st.style.animationDelay = (i * 55) + "ms";
+        box.appendChild(st);
+      }
+    });
+    // 3) 보석이 빛나며 등급 색이 한 단계씩 올라감
+    const chargeAt = 1500, stepMs = 650;
+    gachaLater(chargeAt, () => { ov.classList.remove("ph-in"); ov.classList.add("ph-charge"); gachaSetColor(0); });
+    for (let s = 1; s <= level; s++) gachaLater(chargeAt + s * stepMs, () => gachaSetColor(s));
+    // 4) 펑 → 결과
+    const burstAt = chargeAt + level * stepMs + 700;
+    gachaLater(burstAt, () => { ov.classList.remove("ph-charge"); ov.classList.add("ph-burst"); });
+    gachaLater(burstAt + 380, () => gachaShowResult(true));
+  }
+
+  function gachaShowResult(animate) {
+    if (!gachaState) return;
+    gachaClearTimers();
+    const { pick, level } = gachaState;
+    gachaState.done = true;
+    const ov = document.getElementById("gachaOv");
+    gachaSetColor(level);
+    ov.classList.remove("ph-in", "ph-charge", "ph-burst");
+    ov.classList.add("ph-result");
+    ov.classList.toggle("tier-secret", level === 4);
+    const item = pick.item;
+    const pct = pick.rate * 100;
+    const rateText = pct >= 1 ? pct.toFixed(1) : pct >= 0.1 ? pct.toFixed(2) : pct.toFixed(3);
+    const noText = item.no ? `No. ${item.no}` : "No. ???";
+    document.getElementById("gachaResult").innerHTML = `
+      <div class="gacha-banner">
+        <span class="gb-tier">${item.tier || GACHA_STEPS[level].label}</span>
+        <div class="gb-no" id="gachaNo">${noText}</div>
+        <div class="gb-rate">이번에 나올 확률 ${rateText}%</div>
+      </div>
+      <div class="ingame-card gacha-card">${numbersCardHtml(item, pick.idx, Date.now(), 24 * 60 * 60 * 1000)}</div>
+      <div class="gacha-btns">
+        <button type="button" class="primary" onclick="event.stopPropagation(); startGacha()">한 번 더</button>
+        <button type="button" onclick="event.stopPropagation(); closeGacha()">닫기</button>
+      </div>`;
+    // 번호가 굴러가다 멈추는 연출
+    const n = parseInt(item.no, 10);
+    if (animate && !isNaN(n)) {
+      const el = document.getElementById("gachaNo");
+      const digits = String(n).length;
+      const t0 = performance.now(), dur = 650;
+      const roll = now => {
+        if (!gachaState || !el.isConnected) return;
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = k < 1 ? "No. " + String(Math.floor(Math.random() * Math.pow(10, digits))).padStart(digits, "0").replace(/^0+(?=\d)/, "") : noText;
+        if (k < 1) gachaTimers.push(requestAnimationFrame(roll));
+      };
+      requestAnimationFrame(roll);
+    }
+  }
+  function closeGacha() {
+    gachaClearTimers();
+    gachaState = null;
+    document.getElementById("gachaOv").className = "gacha-ov";
+    document.body.style.overflow = "";
+  }
+  // 연출 중 클릭 → 바로 결과 / 결과 화면에서 바깥 클릭 → 닫기
+  function gachaClick(e) {
+    if (!gachaState) return;
+    if (!gachaState.done) { gachaShowResult(false); return; }
+    if (!e.target.closest(".gacha-result")) closeGacha();
+  }
+  document.addEventListener("keydown", e => {
+    if (!gachaState) return;
+    if (e.key === "Escape") closeGacha();
+    else if ((e.key === " " || e.key === "Enter") && !gachaState.done) { e.preventDefault(); gachaShowResult(false); }
+  });
 
   function toggleTheme() {
     document.body.classList.toggle('light-mode');
