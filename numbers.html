@@ -1526,7 +1526,8 @@
   }
 
   function renderNumbers() {
-    const query = document.getElementById('numberSearchInput').value.trim().toLowerCase();
+    let query = document.getElementById('numberSearchInput').value.trim().toLowerCase();
+    { const nm = query.match(/^no\.?\s*(\d+|\?\?\?)$/); if (nm) query = nm[1]; } // "No. 24" → "24"
     const grid = document.getElementById('numbersGrid');
     const countEl = document.getElementById('resultCount');
 
@@ -1589,6 +1590,17 @@
       if (isNaN(numB)) return 1;
       return numA - numB;
     });
+
+    // 검색칸에 번호만 적으면 (예: 24, No.24) 그 번호의 항목을 맨 앞에
+    {
+      const m = query.match(/^(?:no\.?\s*)?(\d+|\?\?\?)$/i);
+      if (m) {
+        const want = m[1];
+        const isHit = it => { const no = String(it.no || "").trim(); return want === "???" ? no === "???" : (no !== "" && /^\d+$/.test(no) && Number(no) === Number(want)); };
+        const hits = filtered.filter(x => isHit(x.item));
+        if (hits.length) { const rest = filtered.filter(x => !isHit(x.item)); filtered.length = 0; filtered.push(...hits, ...rest); }
+      }
+    }
 
     const DAY_MS = 24 * 60 * 60 * 1000;
     const nowMs = Date.now();
