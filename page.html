@@ -194,6 +194,17 @@
   .toc .toc-sec-link:hover { text-decoration: underline; }
   .toc li.toc-has-ref .toc-sec-link { color: var(--accent-color); font-weight: normal; cursor: pointer; }
   .toc li.toc-has-ref .toc-sec-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  /* 세부 문단 (2.1, 2.2 …) */
+  .toc li.toc-sub { margin: 3px 0 3px 18px; font-size: 13.5px; }
+  h3.sub-heading { font-size: 18.5px; color: var(--text-title); margin: 22px 0 10px; padding-bottom: 4px; border-bottom: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h3.sub-heading .sec-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  h3.sub-heading .toc-num-link { color: var(--accent-color); text-decoration: none; }
+  .sub-add-link { color: var(--text-muted) !important; }
+  .sub-add-link:hover { color: var(--accent-color) !important; }
+  .sec-level-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sec-level-pick button { flex: 1; min-width: 140px; }
+  .sec-level-pick button.on { border-color: var(--accent-color); color: var(--accent-color); font-weight: 700; background: rgba(230, 157, 53, 0.08); }
+  .sec-level-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; }
 
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -1946,6 +1957,16 @@
       <input type="text" id="secHeadingInput" placeholder="예: 개요, 특징, 공략">
     </div>
     <div class="form-row">
+      <label>문단 종류</label>
+      <input type="hidden" id="secLevelInput" value="1">
+      <input type="hidden" id="secInsertAfterId" value="">
+      <div class="sec-level-pick">
+        <button type="button" class="tool-btn" data-level="1" onclick="setSecLevel(1)">큰 문단 (1. 2. 3.)</button>
+        <button type="button" class="tool-btn" data-level="2" onclick="setSecLevel(2)">세부 문단 (2.1. 2.2.)</button>
+      </div>
+      <div class="sec-level-hint" id="secLevelHint"></div>
+    </div>
+    <div class="form-row">
       <label>본문 내용</label>
       <div class="editor-toolbar">
         <button type="button" class="tool-btn" onclick="wrapText('secContentInput', '<b>', '</b>')"><b>굵게</b></button>
@@ -2995,7 +3016,7 @@
   function openModal(id) { const m = document.getElementById(id); m.classList.add("open"); fillSavedNick(m); }
   // 문단 편집 창: 저장하지 않은 변경이 있으면 닫기 전에 묻기
   let sectionEditSnapshot = null;
-  const sectionEditState = () => JSON.stringify([document.getElementById("secHeadingInput").value, document.getElementById("secContentInput").value]);
+  const sectionEditState = () => JSON.stringify([document.getElementById("secHeadingInput").value, document.getElementById("secContentInput").value, document.getElementById("secLevelInput").value]);
   function closeSectionEditor() {
     if (sectionEditSnapshot !== null && sectionEditState() !== sectionEditSnapshot
         && !confirm("저장하지 않은 변경 내용이 있어요.\n저장하지 않고 닫을까요? (카드 연결도 '저장하기'를 눌러야 반영됩니다)")) return;
@@ -5730,7 +5751,7 @@
     const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
     const showCatalog = Boolean(typeMeta.hasCatalog);
     const showMap = Boolean(typeMeta.hasMap);
-    const extraSecNum = docState.sections.length + 1;
+    const extraSecNum = computeSectionNumbers().filter(n => n.level === 1).length + 1;
 
     document.title = `${docState.title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = docState.title;
@@ -5761,14 +5782,17 @@
     toc.innerHTML = "";
     container.innerHTML = "";
 
+    const secNums = computeSectionNumbers();
     docState.sections.forEach((sec, idx) => {
-      const num = idx + 1;
-      const anchor = `s-${num}`;
+      const num = secNums[idx].label;
+      const isSub = secNums[idx].level === 2;
+      const anchor = `s-${idx + 1}`;
       const refUrl = extractReferenceTargetUrl(sec.body);
       const highlighted = Boolean(refUrl) || hasDocReferenceNotice(sec.body);
 
       const li = document.createElement("li");
-      if (highlighted) li.className = "toc-has-ref";
+      if (highlighted) li.classList.add("toc-has-ref");
+      if (isSub) li.classList.add("toc-sub");
       if (refUrl) {
         const safeRefUrl = escapeHtmlText(refUrl);
         const isExternal = /^https?:\/\//i.test(refUrl);
@@ -5779,11 +5803,13 @@
       }
       toc.appendChild(li);
 
-      const h2 = document.createElement("h2");
+      const h2 = document.createElement(isSub ? "h3" : "h2");
       h2.id = anchor;
+      if (isSub) h2.className = "sub-heading";
       h2.innerHTML = `
-        <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#${anchor}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
+        <span class="sec-title">${isSub ? "" : `<span class="toggle-arrow">⌄</span> `}<a href="#${anchor}" class="toc-num-link">${num}.</a> ${escapeHtmlText(sec.heading)}</span>
         <span class="sec-actions edit-only">
+          ${isSub ? "" : `<span class="edit-link sub-add-link" onclick="openSectionEditor(null, { level: 2, parentId: '${sec.id}' })">[+ 세부 문단]</span>`}
           <span class="edit-link" onclick="openSectionEditor('${sec.id}')">[편집]</span>
         </span>
       `;
@@ -5860,14 +5886,64 @@
     closeModal("cardSectionTitleModal");
   }
 
-  function openSectionEditor(secId) {
+  /* ==================== 세부 문단 (2.1, 2.2 …) ====================
+     문단마다 level(1: 큰 문단, 2: 세부 문단)을 둠. 세부 문단은 바로 앞 큰 문단에 딸림.
+     맨 앞에 있어 딸릴 큰 문단이 없는 세부 문단은 큰 문단으로 보여 줌 */
+  function computeSectionNumbers() {
+    let top = 0, sub = 0;
+    return (docState.sections || []).map(sec => {
+      if (sec.level === 2 && top > 0) { sub++; return { level: 2, label: `${top}.${sub}` }; }
+      top++; sub = 0;
+      return { level: 1, label: String(top) };
+    });
+  }
+  // 큰 문단 하나와 그 아래 세부 문단들이 끝나는 위치(마지막 세부 문단의 index)
+  function lastIndexOfSectionGroup(parentIdx) {
+    const list = docState.sections || [];
+    let i = parentIdx;
+    while (i + 1 < list.length && list[i + 1].level === 2) i++;
+    return i;
+  }
+  function setSecLevel(level) {
+    const editingId = document.getElementById("editingSecId").value;
+    const list = docState.sections || [];
+    const idx = editingId ? list.findIndex(s => s.id === editingId) : -1;
+    const parentId = document.getElementById("secInsertAfterId").value;
+    // 딸릴 큰 문단이 있는지: 편집 중이면 바로 앞 문단들 중 큰 문단, 새로 만들면 고른 큰 문단 또는 맨 끝 앞쪽
+    const hasParent = editingId
+      ? list.slice(0, idx).some(s => s.level !== 2)
+      : (parentId ? true : list.some(s => s.level !== 2));
+    if (level === 2 && !hasParent) { alert("세부 문단은 앞에 큰 문단이 있어야 만들 수 있어요."); level = 1; }
+    document.getElementById("secLevelInput").value = String(level);
+    document.querySelectorAll(".sec-level-pick button").forEach(b => b.classList.toggle("on", b.dataset.level === String(level)));
+    let parentName = "";
+    if (level === 2) {
+      let p = null;
+      if (editingId) { for (let i = idx - 1; i >= 0; i--) if (list[i].level !== 2) { p = list[i]; break; } }
+      else if (parentId) p = list.find(s => s.id === parentId);
+      else { for (let i = list.length - 1; i >= 0; i--) if (list[i].level !== 2) { p = list[i]; break; } }
+      parentName = p ? p.heading : "";
+    }
+    document.getElementById("secLevelHint").textContent = level === 2
+      ? `'${parentName}' 문단 아래에 들어가는 작은 문단입니다. 번호는 자동으로 붙어요. (제목에 2.1 같은 번호는 쓰지 마세요)`
+      : "목차에 1. 2. 3. 번호로 나오는 큰 문단입니다.";
+  }
+
+  function openSectionEditor(secId, opts) {
+    opts = opts || {};
     const delBtn = document.getElementById("deleteSecModalBtn");
+    document.getElementById("secInsertAfterId").value = "";
     if (!secId) {
       document.getElementById("editingSecId").value = "";
-      document.getElementById("secModalTitle").innerHTML = "<i class=ic-plus></i> 새 문단 추가";
+      document.getElementById("secInsertAfterId").value = opts.parentId || "";
+      const parent = opts.parentId ? docState.sections.find(s => s.id === opts.parentId) : null;
+      document.getElementById("secModalTitle").innerHTML = parent
+        ? `<i class=ic-plus></i> '${escapeHtmlText(parent.heading)}' 아래에 세부 문단 추가`
+        : "<i class=ic-plus></i> 새 문단 추가";
       document.getElementById("secHeadingInput").value = "";
       document.getElementById("secContentInput").value = "";
       delBtn.style.display = "none";
+      setSecLevel(opts.level === 2 ? 2 : 1);
     } else {
       const sec = docState.sections.find(s => s.id === secId);
       if (!sec) return;
@@ -5876,6 +5952,7 @@
       document.getElementById("secHeadingInput").value = sec.heading;
       document.getElementById("secContentInput").value = sec.body || "";
       delBtn.style.display = docState.sections.length > 1 ? "inline-block" : "none";
+      setSecLevel(sec.level === 2 ? 2 : 1);
     }
     document.getElementById("secEditorInput").value = "";
     if (VE.secContentInput && VE.secContentInput.raw) veToggleRaw("secContentInput");
@@ -5886,18 +5963,27 @@
 
   async function saveSectionEdit() {
     const secId = document.getElementById("editingSecId").value;
-    const heading = document.getElementById("secHeadingInput").value.trim();
+    const heading = document.getElementById("secHeadingInput").value.trim().replace(/^(\d+(\.\d+)+\.?|\d+\.)\s*/, ""); // 직접 쓴 "2.1." 같은 번호는 빼기 (번호는 자동)
     if (!heading) { alert("문단 제목을 입력해주세요."); return; }
     const body = document.getElementById("secContentInput").value;
     const editor = document.getElementById("secEditorInput").value;
     let summary = "";
 
+    const level = document.getElementById("secLevelInput").value === "2" ? 2 : 1;
     if (!secId) {
-      docState.sections.push({ id: "sec-" + Date.now(), heading, body });
-      summary = `'${heading}' 문단 추가`;
+      const newSec = { id: "sec-" + Date.now(), heading, body };
+      if (level === 2) newSec.level = 2;
+      const parentId = document.getElementById("secInsertAfterId").value;
+      const parentIdx = parentId ? docState.sections.findIndex(s => s.id === parentId) : -1;
+      if (parentIdx >= 0) docState.sections.splice(lastIndexOfSectionGroup(parentIdx) + 1, 0, newSec);
+      else docState.sections.push(newSec);
+      summary = level === 2 ? `'${heading}' 세부 문단 추가` : `'${heading}' 문단 추가`;
     } else {
       const sec = docState.sections.find(s => s.id === secId);
-      if (sec) { sec.heading = heading; sec.body = body; }
+      if (sec) {
+        sec.heading = heading; sec.body = body;
+        if (level === 2) sec.level = 2; else delete sec.level;
+      }
       summary = `'${heading}' 문단 수정`;
     }
 
