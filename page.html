@@ -1060,6 +1060,27 @@
     .wiki-gallery { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
     .img-row input[type="text"], .img-row textarea { font-size: 16px; }
   }
+
+  /* ==================== 보이는 그대로 편집 칸 ==================== */
+  .visual-editor {
+    min-height: 180px; max-height: 55vh; overflow-y: auto; background: var(--bg-body); border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm); padding: 12px 14px; color: var(--text-main); font-size: 14.5px; line-height: 1.7; outline: none; cursor: text;
+  }
+  .visual-editor:focus { border-color: var(--accent-color); }
+  .visual-editor:empty::before, .visual-editor.is-empty::before { content: attr(data-placeholder); color: var(--text-muted); pointer-events: none; }
+  .visual-editor p { margin: 0 0 8px; }
+  .visual-editor a { cursor: text; }
+  .visual-editor .ve-block { position: relative; border-radius: var(--radius-sm); outline: 1px dashed transparent; outline-offset: 3px; cursor: default; }
+  .visual-editor .ve-block:hover { outline-color: var(--accent-color); }
+  .visual-editor .ve-tools { position: absolute; top: 4px; right: 4px; display: none; z-index: 2; }
+  .visual-editor .ve-block:hover .ve-tools { display: block; }
+  .visual-editor .ve-del { background: #7f2424; color: #fff; border: none; border-radius: 5px; font-size: 12px; padding: 3px 8px; cursor: pointer; }
+  .visual-editor .wiki-figure img { cursor: default; }
+  .visual-editor .footnote-ref { cursor: default; }
+  .ve-source-hidden { display: none !important; }
+  .ve-mode-btn { margin-left: auto; }
+  @media (pointer: coarse) { .visual-editor .ve-tools { display: block; } }
+  @media (max-width: 850px) { .visual-editor { font-size: 16px; } }
 </style>
 </head>
 <body>
@@ -1723,7 +1744,7 @@
       <h3 id="secModalTitle">✏️ 문단 편집하기</h3>
       <button class="modal-close" onclick="closeModal('sectionEditModal')">✕</button>
     </div>
-    <div class="helper-tip">문단 제목과 본문을 편집하거나, <strong>링크</strong>·<strong>본문 안내</strong>·<strong>주석</strong>을 넣을 수 있습니다.</div>
+    <div class="helper-tip">문서에 보이는 모양 그대로 편집합니다. 글은 그냥 쓰고, 위 버튼으로 <strong>굵게</strong>·<strong>링크</strong>·<strong>본문 안내</strong>·<strong>사진</strong>·<strong>주석</strong>을 넣으세요. 사진 묶음이나 본문 안내 위에 마우스를 올리면 <strong>✕ 삭제</strong>가 나옵니다.</div>
     <input type="hidden" id="editingSecId">
     <div class="form-row">
       <label>문단 제목 *</label>
@@ -2133,6 +2154,7 @@
   function insertBulletDot(target) {
     const ta = typeof target === "string" ? document.getElementById(target) : target;
     if (!ta) return;
+    if (ta.id && veActive(ta.id)) { veInsertText(ta.id, "· "); return; }
     const start = ta.selectionStart ?? ta.value.length;
     const end = ta.selectionEnd ?? ta.value.length;
     // 줄을 넘기지 않고 커서 자리에 바로 넣음 (글자 바로 뒤면 앞에 띄어쓰기 한 칸)
@@ -2462,11 +2484,12 @@
     const refTag = `<a href="#fn-${nextNum}" class="footnote-ref" data-target="fn-${nextNum}">[${nextNum}]</a>`;
     const textareaId = document.getElementById("noteTargetTextareaId").value;
     const ta = document.getElementById(textareaId);
+    closeModal("miniNoteModal");
+    if (veActive(textareaId)) { veInsertHtml(textareaId, refTag, false); return; }
     if (ta) {
       ta.value = ta.value.substring(0, savedSelectionRange.start) + refTag + ta.value.substring(savedSelectionRange.end);
       ta.focus();
     }
-    closeModal("miniNoteModal");
   }
 
   function renderFootnotes() {
@@ -2523,6 +2546,13 @@
   }
 
   function wrapText(textareaId, openTag, closeTag) {
+    if (veActive(textareaId)) {
+      const cmd = { "<b>": "bold", "<u>": "underline", "<s>": "strikeThrough" }[openTag];
+      veRestoreRange(textareaId);
+      if (cmd) document.execCommand(cmd, false, null);
+      veSync(textareaId);
+      return;
+    }
     const el = document.getElementById(textareaId);
     const start = el.selectionStart;
     const end = el.selectionEnd;
@@ -2532,6 +2562,7 @@
   }
 
   function insertBullet(textareaId) {
+    if (veActive(textareaId)) { veInsertText(textareaId, "· "); return; }
     const el = document.getElementById(textareaId);
     const pos = el.selectionStart;
     const prefix = (pos > 0 && el.value[pos - 1] !== "\n") ? "\n· " : "· ";
@@ -2559,7 +2590,11 @@
       start: ta ? ta.selectionStart : 0,
       end: ta ? ta.selectionEnd : 0
     };
-    const selectedText = ta ? ta.value.substring(savedSelectionRange.start, savedSelectionRange.end).trim() : "";
+    let selectedText = ta ? ta.value.substring(savedSelectionRange.start, savedSelectionRange.end).trim() : "";
+    if (veActive(textareaId)) {
+      const v = VE[textareaId];
+      selectedText = v.range && v.el.contains(v.range.startContainer) ? v.range.toString().trim() : "";
+    }
 
     document.getElementById("linkTargetTextareaId").value = textareaId;
     document.getElementById("linkInsertMode").value = mode;
@@ -2608,13 +2643,14 @@
         : `<a href="${safeUrl}">${label}</a>`;
     }
 
+    closeModal("linkInsertModal");
+    if (veActive(textareaId)) { veInsertHtml(textareaId, insertedHtml, mode === "badge"); return; }
     if (ta) {
       const before = ta.value.substring(0, savedSelectionRange.start);
       const after = ta.value.substring(savedSelectionRange.end);
       ta.value = before + insertedHtml + after;
       ta.focus();
     }
-    closeModal("linkInsertModal");
   }
 
   function openModal(id) { document.getElementById(id).classList.add("open"); }
@@ -2661,6 +2697,8 @@
     toggleCatalogCreateFields();
     fillEssenceFields("essNewFields");
     syncNewDocEssenceMode();
+    if (VE.newPageFirstBodyInput && VE.newPageFirstBodyInput.raw) veToggleRaw("newPageFirstBodyInput");
+    veLoad("newPageFirstBodyInput");
     openModal("createDocModal");
   }
 
@@ -5458,6 +5496,8 @@
       delBtn.style.display = docState.sections.length > 1 ? "inline-block" : "none";
     }
     document.getElementById("secEditorInput").value = "";
+    if (VE.secContentInput && VE.secContentInput.raw) veToggleRaw("secContentInput");
+    veLoad("secContentInput");
     openModal("sectionEditModal");
   }
 
@@ -5726,7 +5766,9 @@
     }).join("");
     const html = `<div class="wiki-gallery${layout === "single" ? " single" : ""}" style="--img-ratio:${ratio}">${figures}</div>`;
 
-    const ta = document.getElementById(document.getElementById("imgTargetTextareaId").value);
+    const imgTaId = document.getElementById("imgTargetTextareaId").value;
+    if (veActive(imgTaId)) { closeModal("imageInsertModal"); veInsertHtml(imgTaId, html, true); return; }
+    const ta = document.getElementById(imgTaId);
     if (ta) {
       // 사진 덩어리는 앞뒤로 빈 줄을 둬서 글 문단과 나뉘게
       const before = ta.value.substring(0, savedSelectionRange.start).replace(/\s+$/, "");
@@ -5775,12 +5817,195 @@
   // 본문 사진을 누르면 크게 보기
   document.addEventListener("click", e => {
     const img = e.target.closest && e.target.closest(".section-body .wiki-figure img");
-    if (!img || !img.src) return;
+    if (!img || !img.src || img.closest(".visual-editor")) return;
     const slides = img.closest(".fig-slides");
     if (slides && slides.dataset.swiped) return;
     const box = document.getElementById("imgLightbox");
     box.querySelector("img").src = img.src;
     box.classList.add("open");
+  });
+
+  /* ==================== 보이는 그대로 편집 칸 ====================
+     실제 저장되는 값은 숨겨 둔 원래 입력칸(textarea)에 그대로 들어가고,
+     사람들은 문서에 보이는 모양 그대로 편집함. 'HTML 직접 편집'으로 코드도 볼 수 있음 */
+  const VE = {};
+  try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch (err) {}
+
+  const veActive = taId => Boolean(VE[taId] && !VE[taId].raw);
+
+  // 저장용 HTML → 편집 칸용 HTML (사진은 실제 그림으로, 사진 묶음·본문 안내는 한 덩어리로)
+  function veDecorate(html) {
+    let h = String(html || "").replace(/<img\b([^>]*?)\ssrc="([^"]*)"/g, (m, pre, src) => `<img${pre} data-wkey="${src}" src="${src}"`);
+    h = resolveWikiImages(h);
+    const box = document.createElement("div");
+    box.innerHTML = h;
+    box.querySelectorAll(".wiki-gallery, .main-article-ref").forEach(b => {
+      b.classList.add("ve-block");
+      b.setAttribute("contenteditable", "false");
+      const tools = document.createElement("span");
+      tools.className = "ve-tools";
+      tools.innerHTML = `<button type="button" class="ve-del" title="이 덩어리 지우기">✕ 삭제</button>`;
+      b.appendChild(tools);
+    });
+    return box.innerHTML;
+  }
+
+  // 편집 칸 → 저장용 HTML
+  function veSerialize(el) {
+    const c = el.cloneNode(true);
+    c.querySelectorAll(".ve-tools").forEach(x => x.remove());
+    c.querySelectorAll("[contenteditable]").forEach(x => x.removeAttribute("contenteditable"));
+    c.querySelectorAll(".ve-block").forEach(x => x.classList.remove("ve-block"));
+    c.querySelectorAll("img[data-wkey]").forEach(i => { i.setAttribute("src", i.getAttribute("data-wkey")); i.removeAttribute("data-wkey"); });
+    c.querySelectorAll("[class='']").forEach(x => x.removeAttribute("class"));
+    // 맨 바깥에 그냥 놓인 글자는 문단으로 감싸기
+    const isBlock = n => n.nodeType === 1 && /^(P|DIV|UL|OL|TABLE|BLOCKQUOTE|FIGURE|H[1-6])$/.test(n.tagName);
+    let para = null;
+    [...c.childNodes].forEach(n => {
+      if (isBlock(n)) { para = null; return; }
+      if (n.nodeType === 3 && !n.textContent.trim() && !para) { n.remove(); return; }
+      if (!para) { para = document.createElement("p"); n.before(para); }
+      para.appendChild(n);
+    });
+    const hasMedia = c.querySelector("img, .main-article-ref, .footnote-ref");
+    if (!c.textContent.trim() && !hasMedia) return "";
+    return c.innerHTML.replace(/<p><br><\/p>$/, "").trim();
+  }
+
+  function veSync(taId) {
+    const v = VE[taId];
+    if (!v || v.raw) return;
+    v.ta.value = veSerialize(v.el);
+    v.el.classList.toggle("is-empty", !v.ta.value);
+  }
+
+  function veLoad(taId) {
+    const v = VE[taId];
+    if (!v) return;
+    v.el.innerHTML = veDecorate(formatSectionBodyHtml(v.ta.value));
+    v.el.classList.toggle("is-empty", !v.ta.value.trim());
+    v.range = null;
+  }
+
+  function veRestoreRange(taId) {
+    const v = VE[taId];
+    v.el.focus();
+    const sel = window.getSelection();
+    let r = v.range && v.el.contains(v.range.startContainer) ? v.range : null;
+    if (!r) { r = document.createRange(); r.selectNodeContents(v.el); r.collapse(false); }
+    sel.removeAllRanges();
+    sel.addRange(r);
+    return r;
+  }
+
+  // 커서 자리에 HTML 넣기 (block=true면 문단 사이에 한 덩어리로)
+  function veInsertHtml(taId, html, block) {
+    const v = VE[taId];
+    const r = veRestoreRange(taId);
+    const tmp = document.createElement("div");
+    tmp.innerHTML = veDecorate(html);
+    const nodes = [...tmp.childNodes];
+    if (!nodes.length) return;
+    const frag = document.createDocumentFragment();
+    nodes.forEach(n => frag.appendChild(n));
+    const last = nodes[nodes.length - 1];
+    if (block) {
+      let top = r.startContainer === v.el ? v.el.childNodes[r.startOffset - 1] || null : r.startContainer;
+      while (top && top.parentNode && top.parentNode !== v.el) top = top.parentNode;
+      if (top && top.parentNode === v.el) top.after(frag); else if (r.startContainer === v.el && r.startOffset === 0) v.el.prepend(frag); else v.el.appendChild(frag);
+      const p = document.createElement("p");
+      p.innerHTML = "<br>";
+      last.after(p);
+      const nr = document.createRange(); nr.setStart(p, 0); nr.collapse(true);
+      window.getSelection().removeAllRanges(); window.getSelection().addRange(nr);
+    } else {
+      r.deleteContents();
+      r.insertNode(frag);
+      const nr = document.createRange(); nr.setStartAfter(last); nr.collapse(true);
+      window.getSelection().removeAllRanges(); window.getSelection().addRange(nr);
+    }
+    v.range = window.getSelection().getRangeAt(0).cloneRange();
+    veSync(taId);
+  }
+
+  function veInsertText(taId, text) {
+    veRestoreRange(taId);
+    document.execCommand("insertText", false, text);
+    veSync(taId);
+  }
+
+  function veToggleRaw(taId) {
+    const v = VE[taId];
+    if (!v) return;
+    if (!v.raw) veSync(taId);
+    v.raw = !v.raw;
+    v.ta.classList.toggle("ve-source-hidden", !v.raw);
+    v.el.classList.toggle("ve-source-hidden", v.raw);
+    v.btn.textContent = v.raw ? "👁 보이는 대로 편집" : "</> HTML 직접 편집";
+    if (!v.raw) veLoad(taId);
+  }
+
+  function setupVisualEditor(taId) {
+    const ta = document.getElementById(taId);
+    if (!ta || VE[taId]) return;
+    const el = document.createElement("div");
+    el.className = "visual-editor section-body";
+    el.setAttribute("contenteditable", "true");
+    el.dataset.placeholder = ta.placeholder || "내용을 입력하세요.";
+    const holder = ta.closest(".dot-inline") || ta;
+    holder.after(el);
+    ta.classList.add("ve-source-hidden");
+    const toolbar = ta.closest(".form-row") && ta.closest(".form-row").querySelector(".editor-toolbar");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tool-btn note-subtle ve-mode-btn";
+    btn.textContent = "</> HTML 직접 편집";
+    btn.title = "코드를 직접 고치고 싶을 때만 쓰세요";
+    btn.onclick = () => veToggleRaw(taId);
+    if (toolbar) toolbar.appendChild(btn);
+    VE[taId] = { ta, el, btn, range: null, raw: false };
+    // 도구 버튼을 눌러도 편집 칸의 커서가 사라지지 않게
+    if (toolbar) toolbar.addEventListener("mousedown", e => { if (e.target.closest("button") && veActive(taId)) e.preventDefault(); });
+
+    // '•'는 입력되는 순간 '·'로 바꿔 넣기 (커서 위치 그대로)
+    el.addEventListener("beforeinput", e => {
+      if (e.inputType === "insertText" && e.data && e.data.includes("•")) {
+        e.preventDefault();
+        document.execCommand("insertText", false, e.data.replace(/•/g, "·"));
+      }
+    });
+    el.addEventListener("input", () => {
+      // 그래도 남은 '•'가 있으면 같은 길이로 바꾸고 커서는 제자리로
+      const sel = window.getSelection();
+      const an = sel.rangeCount ? sel.anchorNode : null, ao = sel.rangeCount ? sel.anchorOffset : 0;
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) {
+        if (!n.nodeValue.includes("•")) continue;
+        n.nodeValue = n.nodeValue.replace(/•/g, "·");
+        if (n === an) { const r = document.createRange(); r.setStart(n, Math.min(ao, n.length)); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
+      }
+      veSync(taId);
+    });
+    // 붙여넣기는 글자만 (다른 곳의 색·글꼴이 딸려 오지 않게)
+    el.addEventListener("paste", e => {
+      e.preventDefault();
+      const t = ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/•/g, "·");
+      document.execCommand("insertText", false, t);
+    });
+    el.addEventListener("click", e => {
+      const del = e.target.closest(".ve-del");
+      if (del) { e.preventDefault(); del.closest(".ve-block").remove(); veSync(taId); return; }
+      if (e.target.closest("a")) e.preventDefault();
+    });
+  }
+
+  // 편집 칸 안에서 커서·선택이 바뀔 때마다 위치 기억
+  document.addEventListener("selectionchange", () => {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return;
+    const r = sel.getRangeAt(0);
+    Object.values(VE).forEach(v => { if (v.el.contains(r.startContainer)) v.range = r.cloneRange(); });
   });
 
   /* ==================== 정수 항목 ==================== */
@@ -6197,6 +6422,8 @@
   });
 
   document.querySelectorAll(".wiki-modal").forEach(attachDotButtons);
+  setupVisualEditor("secContentInput");
+  setupVisualEditor("newPageFirstBodyInput");
   initPage();
   if (params.get("new") === "1") openCreateDocModal();
 </script>
