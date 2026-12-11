@@ -1891,6 +1891,23 @@
     else if ((e.key === " " || e.key === "Enter") && !gachaState.done) { e.preventDefault(); gachaShowResult(false); }
   });
 
+  /* 검색·필터로 카드 수가 바뀌어도 화면이 위아래로 튀지 않게: 검색칸 위치를 그대로 붙잡아 둠 */
+  (function () {
+    const orig = renderNumbers;
+    renderNumbers = function () {
+      const tb = document.querySelector(".filter-toolbar");
+      const grid = document.getElementById("numbersGrid");
+      if (!tb || !grid) return orig.apply(this, arguments);
+      const before = tb.getBoundingClientRect().top;
+      // 결과가 적어져도 페이지가 짧아지지 않도록 카드 칸에 최소 높이를 줌
+      grid.style.minHeight = Math.max(window.innerHeight - 40, 300) + "px";
+      const out = orig.apply(this, arguments);
+      const after = tb.getBoundingClientRect().top;
+      if (Math.abs(after - before) > 1 && before < window.innerHeight) window.scrollBy(0, after - before);
+      return out;
+    };
+  })();
+
   function toggleTheme() {
     document.body.classList.toggle('light-mode');
     const icon = document.getElementById('themeIcon');
