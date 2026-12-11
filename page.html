@@ -194,6 +194,18 @@
   .toc .toc-sec-link:hover { text-decoration: underline; }
   .toc li.toc-has-ref .toc-sec-link { color: var(--accent-color); font-weight: normal; cursor: pointer; }
   .toc li.toc-has-ref .toc-sec-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  /* '·' 항목 상자 / 점 목록 */
+  .wiki-term { border: 1px solid var(--border-color); border-left: 3px solid var(--accent-color); background: var(--hover-bg); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px 11px; margin: 10px 0; }
+  .wiki-term.tone-good { border-left-color: #2f9e44; }
+  .wiki-term.tone-bad { border-left-color: #e03131; }
+  .wiki-term-title { font-weight: 800; color: var(--text-title); font-size: 15px; margin-bottom: 3px; }
+  .wiki-term.tone-good .wiki-term-title::before { content: "+ "; color: #40c057; }
+  .wiki-term.tone-bad .wiki-term-title::before { content: "− "; color: #fa5252; }
+  .wiki-term-desc { color: var(--text-main); line-height: 1.7; }
+  .wiki-term + .wiki-term { margin-top: 8px; }
+  ul.wiki-bullets { list-style: none; margin: 4px 0 12px; padding-left: 4px; }
+  ul.wiki-bullets li { position: relative; padding-left: 16px; margin: 4px 0; line-height: 1.65; }
+  ul.wiki-bullets li::before { content: ""; position: absolute; left: 3px; top: 0.72em; width: 5px; height: 5px; border-radius: 50%; background: var(--accent-color); }
   /* 세부 문단 (2.1, 2.2 …) */
   .toc li.toc-sub { margin: 3px 0 3px 18px; font-size: 13.5px; }
   h3.sub-heading { font-size: 18.5px; color: var(--text-title); margin: 22px 0 10px; padding-bottom: 4px; border-bottom: 1px dashed var(--border-color); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -5943,6 +5955,7 @@
     }
 
     enhanceSliders(container);
+    enhanceBulletParagraphs(container);
     renderTopMedia();
     renderRecentWidget();
     renderFootnotes();
@@ -6608,6 +6621,57 @@
     box.querySelector("img").src = img.src;
     box.classList.add("open");
   });
+
+  /* ==================== '·' 로 시작하는 줄을 보기 좋게 (화면에서만, 저장 내용은 그대로) ====================
+     · 항목 :          → 다음 문단과 묶어서 '제목 + 설명' 상자로
+     · 그냥 한 줄       → 점 목록으로
+     문단 제목에 '장점' / '단점'이 있으면 상자 색을 초록 / 빨강으로 */
+  function enhanceBulletParagraphs(root) {
+    const BUL = /^\s*[·•]\s*/;
+    const firstText = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) if (n.nodeValue.trim()) return n; return null; };
+    const lastText = el => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let n, last = null; while ((n = w.nextNode())) if (n.nodeValue.trim()) last = n; return last; };
+    const isBulletP = el => el && el.tagName === "P" && BUL.test(el.textContent);
+    root.querySelectorAll(".section-body").forEach(body => {
+      const head = body.parentElement && body.parentElement.previousElementSibling;
+      const ht = head ? head.textContent : "";
+      const tone = /단점|약점|주의/.test(ht) ? "bad" : (/장점|강점/.test(ht) ? "good" : "");
+      let list = null;
+      [...body.children].forEach(p => {
+        if (!p.isConnected || !isBulletP(p)) { list = null; return; }
+        const ft = firstText(p);
+        if (ft) ft.nodeValue = ft.nodeValue.replace(BUL, "");
+        const txt = p.textContent.trim();
+        const next = p.nextElementSibling;
+        const isTerm = /[:：]$/.test(txt) && txt.length <= 60;
+        if (isTerm) {
+          const lt = lastText(p);
+          if (lt) lt.nodeValue = lt.nodeValue.replace(/\s*[:：]\s*$/, "");
+          const box = document.createElement("div");
+          box.className = "wiki-term" + (tone ? " tone-" + tone : "");
+          const title = document.createElement("div");
+          title.className = "wiki-term-title";
+          title.append(...p.childNodes);
+          box.appendChild(title);
+          // 바로 다음 문단(점으로 시작하지 않는)이 설명
+          if (next && next.tagName === "P" && !isBulletP(next) && next.textContent.trim()) {
+            const desc = document.createElement("div");
+            desc.className = "wiki-term-desc";
+            desc.append(...next.childNodes);
+            box.appendChild(desc);
+            next.remove();
+          }
+          p.replaceWith(box);
+          list = null;
+          return;
+        }
+        if (!list) { list = document.createElement("ul"); list.className = "wiki-bullets"; p.before(list); }
+        const li = document.createElement("li");
+        li.append(...p.childNodes);
+        list.appendChild(li);
+        p.remove();
+      });
+    });
+  }
 
   /* 슬라이드 카드: ‹ › 버튼, 아래 점, 이름표(남성/여성 등)를 화면에서만 붙임 (저장 내용은 그대로) */
   function enhanceSliders(root) {
