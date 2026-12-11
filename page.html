@@ -6,6 +6,34 @@
 <title>새 문서 - 겜바바 팬위키</title>
 <script src="wiki-sync.js"></script>
 <script>
+/* ===== 방문 기록: 사이트에 들어온 사람 수 · 횟수 통계용 (기록만 하고, 보는 건 관리자 키로만) =====
+   사람 = 브라우저 하나 / 방문 = 30분 넘게 쉬었다가 다시 오면 1번 / 페이지 = 문서를 연 횟수 */
+(function () {
+  try {
+    if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined") return;
+    const rid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    let visitor = get("gembaba_visitor_id");
+    if (!visitor || visitor.length < 8) { visitor = rid(); set("gembaba_visitor_id", visitor); }
+    let sess = null;
+    try { sess = JSON.parse(get("gembaba_visit_session") || "null"); } catch (e) {}
+    const now = Date.now();
+    if (!sess || !sess.id || now - (sess.t || 0) > 30 * 60 * 1000) sess = { id: rid() };
+    sess.t = now;
+    set("gembaba_visit_session", JSON.stringify(sess));
+    const q = new URLSearchParams(location.search);
+    const file = decodeURIComponent(location.pathname.split("/").pop() || "") || "index.html";
+    const page = (file + (q.get("doc") ? "?doc=" + q.get("doc") : "")).slice(0, 120);
+    fetch(`${SUPABASE_URL}/rest/v1/site_visits`, {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Prefer: "return=minimal" },
+      body: JSON.stringify({ visitor_id: visitor, session_id: sess.id, page })
+    }).catch(() => {});
+  } catch (e) {}
+})();
+</script>
+<script>
 /* ===== 안전 필터: 서버에서 불러온 문서 내용 속 숨은 스크립트·위험한 링크를 지움 =====
    굵게·색·사진·표·링크 같은 보통 서식은 그대로 둠. 모든 방문자에게 적용됨. */
 (function () {
