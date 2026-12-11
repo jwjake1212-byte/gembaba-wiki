@@ -2238,6 +2238,25 @@
           <input type="text" id="tmSubInput" placeholder="예: Barbarian">
         </div>
       </div>
+      <div class="form-grid-2">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>제목 크기</label>
+          <select id="tmTitleSizeInput">
+            <option value="13">작게</option>
+            <option value="15">보통</option>
+            <option value="18">크게</option>
+            <option value="22">아주 크게</option>
+          </select>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>제목 굵기</label>
+          <select id="tmTitleWeightInput">
+            <option value="400">보통</option>
+            <option value="700">굵게</option>
+            <option value="800">아주 굵게</option>
+          </select>
+        </div>
+      </div>
     </div>
     <div class="img-row">
       <div class="img-row-thumb" id="topMediaThumb"><img alt=""><span>미리보기</span></div>
@@ -6025,7 +6044,7 @@
         ? `<tr class="ib-section"><th colspan="2">${esc(r.label)}</th></tr>`
         : `<tr><th>${esc(r.label)}</th><td>${multi(r.value)}</td></tr>`).join("");
       slot.innerHTML = `<div class="top-media infobox">`
-        + (t.title || t.sub ? `<div class="ib-head">${t.title ? `<div class="ib-title">${esc(t.title)}</div>` : ""}${t.sub ? `<div class="ib-sub">${esc(t.sub)}</div>` : ""}</div>` : "")
+        + (t.title || t.sub ? `<div class="ib-head">${t.title ? `<div class="ib-title" style="font-size:${Number(t.titleSize) || 15}px; font-weight:${Number(t.titleWeight) || 800};">${esc(t.title)}</div>` : ""}${t.sub ? `<div class="ib-sub">${esc(t.sub)}</div>` : ""}</div>` : "")
         + img
         + (t.caption ? `<div class="media-caption">${esc(t.caption)}</div>` : "")
         + (rows ? `<table class="ib-table">${rows}</table>` : "")
@@ -6110,6 +6129,8 @@
     setTopMediaPreview(t.src || "");
     document.getElementById("tmTitleInput").value = t.title || "";
     document.getElementById("tmSubInput").value = t.sub || "";
+    document.getElementById("tmTitleSizeInput").value = String(t.titleSize || 15);
+    document.getElementById("tmTitleWeightInput").value = String(t.titleWeight || 800);
     document.getElementById("tmRows").innerHTML = "";
     (t.rows || []).forEach(r => addTopMediaRow(r));
     if (!(t.rows || []).length) { addTopMediaRow({}); addTopMediaRow({}); }
@@ -6150,7 +6171,9 @@
       const sub = document.getElementById("tmSubInput").value.trim();
       const rows = readTopMediaRows();
       if (!title && !topMediaDraft && !rows.length) { alert("제목이나 사진, 정보 줄 중 하나는 넣어주세요!"); return; }
-      docState.topImage = { mode: "box", src: topMediaDraft, caption, title, sub, rows };
+      const titleSize = Number(document.getElementById("tmTitleSizeInput").value) || 15;
+      const titleWeight = Number(document.getElementById("tmTitleWeightInput").value) || 800;
+      docState.topImage = { mode: "box", src: topMediaDraft, caption, title, sub, rows, titleSize, titleWeight };
       closeModal("topMediaModal");
       await persistCurrentDoc("", "목차 옆 정보 상자 변경");
       return;
