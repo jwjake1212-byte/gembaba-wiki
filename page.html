@@ -985,7 +985,7 @@
   .essence-gem.l { left: 6px; } .essence-gem.r { right: 6px; }
   .essence-bottom { margin-top: auto; padding-top: 10px; }
   .essence-foot { font-size: 14px; color: #a9adb8; line-height: 1.55; }
-  .essence-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .essence-tags { margin-top: 6px; font-size: 13px; color: #a9adb8; }
   .essence-tag { font-size: 11.5px; color: #d8c08a; border: 1px solid rgba(201, 164, 92, 0.45); background: rgba(201, 164, 92, 0.08); border-radius: 10px; padding: 1px 8px; }
   .essence-card .card-source { margin-top: 10px; }
   .essence-card .card-source.no-info { border-top: none; padding-top: 0; margin-top: 0; }
@@ -4849,10 +4849,9 @@
         const isEmptyVal = v => /없음|미상|^\s*-\s*$/.test(v);
         let essenceTags = attrGroups.filter(g => !skipIds.includes(g.id))
           .map(g => getItemGroupValue(item, g)).filter(v => !isEmptyVal(v));
-        if (!essenceTags.length) {
-          const gt = effectiveTier(item);
-          if (gt && !isEmptyVal(gt)) essenceTags = [/^\d+$/.test(gt) ? `${gt}등급` : gt];
-        }
+        // 등급도 뒤에 붙임 (예: 1층 · 9등급)
+        const gt = effectiveTier(item);
+        if (gt && !isEmptyVal(gt)) essenceTags.push(/^\d+$/.test(gt) ? `${gt}등급` : gt);
         card.classList.add("essence-card");
         card.innerHTML = `
           <div class="card-title">${item.name}${newBadgeHtml}</div>
@@ -4860,7 +4859,7 @@
           ${view.body}
           <div class="essence-bottom">
             ${item.essence.foot ? `<div class="essence-foot">${escapeHtmlText(item.essence.foot)}</div>` : ""}
-            ${essenceTags.length ? `<div class="essence-tags">${essenceTags.map(t => `<span class="essence-tag">${escapeHtmlText(t)}</span>`).join("")}</div>` : ""}
+            ${essenceTags.length ? `<div class="essence-tags">${essenceTags.map(escapeHtmlText).join(" · ")}</div>` : ""}
           </div>
           <div class="card-source${item.source || linkHtml ? "" : " no-info"}">
             ${item.source ? `<div><span class="card-source-label">비고:</span>${item.source}</div>` : ""}
