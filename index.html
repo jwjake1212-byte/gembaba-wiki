@@ -275,6 +275,62 @@
   .ve-mode-btn { margin-left: auto; }
   @media (pointer: coarse) { .visual-editor .ve-tools { display: block; } }
   @media (max-width: 850px) { .visual-editor { font-size: 16px; } }
+  /* ==================== 아이콘 (직접 그린 선 아이콘 · 글자색을 따라감) ==================== */
+  i[class^="ic-"] { display: inline-block; font-style: normal; width: 1.12em; height: 1.12em; vertical-align: -0.2em; flex-shrink: 0; background-color: currentColor;
+    -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  .ic-history { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3C/svg%3E"); }
+  .ic-plus { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/svg%3E"); }
+  .ic-link { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1%22/%3E%3Cpath d=%22M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1%22/%3E%3C/svg%3E"); }
+  .ic-file { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z%22/%3E%3Cpath d=%22M14 3v5h5%22/%3E%3C/svg%3E"); }
+  .ic-tag { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%221.5%22/%3E%3C/svg%3E"); }
+  .ic-sun { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224%22/%3E%3Cpath d=%22M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4%22/%3E%3C/svg%3E"); }
+  .ic-moon { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z%22/%3E%3C/svg%3E"); }
+  .ic-star { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z%22/%3E%3C/svg%3E"); }
+  .ic-star-fill { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z%22 fill=%22%23000%22/%3E%3C/svg%3E"); }
+  .ic-doclink { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z%22/%3E%3Cpath d=%22M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3%22/%3E%3Cpath d=%22M9 7.5h6M9 11h6%22/%3E%3C/svg%3E"); }
+  .ic-note { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 4H5v16h14v-9%22/%3E%3Cpath d=%22M18 3l3 3-8 8h-3v-3z%22/%3E%3C/svg%3E"); }
+  .ic-cards { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%226%22 width=%2212%22 height=%2215%22 rx=%222%22/%3E%3Cpath d=%22M8 3h11a2 2 0 0 1 2 2v12%22/%3E%3C/svg%3E"); }
+  .ic-shuffle { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4%22/%3E%3Cpath d=%22M18 4l3 3-3 3M18 14l3 3-3 3%22/%3E%3C/svg%3E"); }
+  .ic-search { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%227%22/%3E%3Cpath d=%22M20 20l-4-4%22/%3E%3C/svg%3E"); }
+  .ic-bell { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z%22/%3E%3Cpath d=%22M10 20a2 2 0 0 0 4 0%22/%3E%3C/svg%3E"); }
+  .ic-user { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21a8 8 0 0 1 16 0%22/%3E%3C/svg%3E"); }
+  .ic-chat { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 5h16v11H9l-5 4z%22/%3E%3C/svg%3E"); }
+  .ic-books { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 4h4v16H4zM10 4h4v16h-4z%22/%3E%3Cpath d=%22M16.5 5.5l3.4-.9 3.1 15-3.4.9z%22/%3E%3C/svg%3E"); }
+  .ic-chart { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 20V11M11 20V5M17 20v-7M3 20h18%22/%3E%3C/svg%3E"); }
+  .ic-eye { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E"); }
+  .ic-trash { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6%22/%3E%3C/svg%3E"); }
+  .ic-area { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%222%22 stroke-dasharray=%223.5 3%22/%3E%3Cpath d=%22M9 15l6-6%22/%3E%3C/svg%3E"); }
+  .ic-image { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2216%22 rx=%222%22/%3E%3Ccircle cx=%229%22 cy=%2210%22 r=%222%22/%3E%3Cpath d=%22M21 16l-5-5-9 9%22/%3E%3C/svg%3E"); }
+  .ic-gear { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%226.5%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.5%22/%3E%3Cpath d=%22M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2%22/%3E%3C/svg%3E"); }
+  .ic-folder { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z%22/%3E%3C/svg%3E"); }
+  .ic-refresh { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 12a8 8 0 1 1-2.3-5.7%22/%3E%3Cpath d=%22M20 4v5h-5%22/%3E%3C/svg%3E"); }
+  .ic-pin { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z%22/%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%222%22/%3E%3C/svg%3E"); }
+  .ic-expand { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5%22/%3E%3C/svg%3E"); }
+  .ic-grid { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%221%22/%3E%3Cpath d=%22M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16%22/%3E%3C/svg%3E"); }
+  .ic-flask { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3%22/%3E%3Cpath d=%22M7.5 14h9%22/%3E%3C/svg%3E"); }
+  .ic-pencil { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20l1-5L16 4l4 4L9 19z%22/%3E%3Cpath d=%22M14 6l4 4%22/%3E%3C/svg%3E"); }
+  .ic-book { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z%22/%3E%3Cpath d=%22M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z%22/%3E%3C/svg%3E"); }
+  .ic-up { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20V5M6 11l6-6 6 6%22/%3E%3C/svg%3E"); }
+  .ic-save { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z%22/%3E%3Cpath d=%22M8 3v5h7V3M8 21v-7h8v7%22/%3E%3C/svg%3E"); }
+  .ic-compass { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M15.5 8.5l-2 5-5 2 2-5z%22/%3E%3C/svg%3E"); }
+  .ic-hand { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-.5a7 7 0 0 1-5.6-2.8L4.3 15.6a1.5 1.5 0 0 1 2.4-1.8L8 15.5%22/%3E%3C/svg%3E"); }
+  .ic-shield { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z%22/%3E%3C/svg%3E"); }
+  .ic-battery { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%227%22 width=%2216%22 height=%2210%22 rx=%222%22/%3E%3Cpath d=%22M22 11v2M7 10v4M11 10v4%22/%3E%3C/svg%3E"); }
+  .ic-leaf { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 19C5 10 11 4 20 4c0 9-6 15-15 15z%22/%3E%3Cpath d=%22M5 19l8-8%22/%3E%3C/svg%3E"); }
+  .ic-boot { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 3h6v9l5 2.5a2 2 0 0 1 1 1.8V20H7z%22/%3E%3Cpath d=%22M7 17h12%22/%3E%3C/svg%3E"); }
+  .ic-users { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223.5%22/%3E%3Cpath d=%22M2.5 20a6.5 6.5 0 0 1 13 0%22/%3E%3Ccircle cx=%2217%22 cy=%229%22 r=%222.5%22/%3E%3Cpath d=%22M16 14.5a5 5 0 0 1 5.5 5.5%22/%3E%3C/svg%3E"); }
+  .ic-map { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z%22/%3E%3Cpath d=%22M9 4v14M15 6v14%22/%3E%3C/svg%3E"); }
+  .ic-sparkle { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z%22/%3E%3Cpath d=%22M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z%22/%3E%3C/svg%3E"); }
+  .ic-pause { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8.5 5v14M15.5 5v14%22 stroke-width=%223%22/%3E%3C/svg%3E"); }
+  .ic-play { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 4.5l12 7.5-12 7.5z%22 fill=%22%23000%22/%3E%3C/svg%3E"); }
+  .ic-play-left { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M17 4.5L5 12l12 7.5z%22 fill=%22%23000%22/%3E%3C/svg%3E"); }
+  .ic-check-off { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3C/svg%3E"); }
+  .ic-check-on { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M8 12l3 3 5-6%22/%3E%3C/svg%3E"); }
+  .ic-check { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12l5 5 9-10%22/%3E%3C/svg%3E"); }
+  .ic-undo { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 14L4 9l5-5%22/%3E%3Cpath d=%22M4 9h11a5 5 0 0 1 0 10h-3%22/%3E%3C/svg%3E"); }
+  .ic-redo { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 14l5-5-5-5%22/%3E%3Cpath d=%22M20 9H9a5 5 0 0 0 0 10h3%22/%3E%3C/svg%3E"); }
+  .ic-reset { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12a8 8 0 1 0 2.3-5.7%22/%3E%3Cpath d=%22M4 4v5h5%22/%3E%3C/svg%3E"); }
+  .ic-arrow-right { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12h15M13 6l6 6-6 6%22/%3E%3C/svg%3E"); }
 </style>
 </head>
 <body>
@@ -292,27 +348,27 @@
         </svg>
         <span class="logo-text">겜바바<span class="logo-sub">팬위키</span></span>
       </a>
-      <span class="nav-item" onclick="openHistoryModal()">🕒 최근 변경</span>
-      <span class="nav-item" onclick="location.href='numbers.html'">🃏 넘버스 도감</span>
+      <span class="nav-item" onclick="openHistoryModal()"><i class=ic-history></i> 최근 변경</span>
+      <span class="nav-item" onclick="location.href='numbers.html'"><i class=ic-cards></i> 넘버스 도감</span>
       <div class="nav-dropdown" id="specialNavDropdown">
-        <span class="nav-item" onclick="toggleNavDropdown(event)">★ 특수 기능 ▾</span>
+        <span class="nav-item" onclick="toggleNavDropdown(event)"><i class=ic-star-fill></i> 특수 기능 ▾</span>
         <div class="nav-dropdown-menu">
-          <button type="button" onclick="closeNavDropdown(); openQuickCreateDoc();">📄 새 문서 만들기</button>
-          <button type="button" onclick="closeNavDropdown(); toggleEditMode(true);">✎ 문서 편집 모드</button>
-          <button type="button" onclick="closeNavDropdown(); openTitleEditor();">🏷️ 제목 변경</button>
+          <button type="button" onclick="closeNavDropdown(); openQuickCreateDoc();"><i class=ic-file></i> 새 문서 만들기</button>
+          <button type="button" onclick="closeNavDropdown(); toggleEditMode(true);"><i class=ic-pencil></i> 문서 편집 모드</button>
+          <button type="button" onclick="closeNavDropdown(); openTitleEditor();"><i class=ic-tag></i> 제목 변경</button>
         </div>
       </div>
     </div>
     <div class="nav-right">
-      <button class="random-btn" title="랜덤 문서" onclick="location.href='numbers.html'">🔀</button>
+      <button class="random-btn" title="랜덤 문서" onclick="location.href='numbers.html'"><i class=ic-shuffle></i></button>
       <div class="search-box">
         <input type="text" placeholder="여기에서 검색">
-        <button title="검색">🔍</button>
-        <button title="이동">➔</button>
+        <button title="검색"><i class=ic-search></i></button>
+        <button title="이동"><i class=ic-arrow-right></i></button>
       </div>
-      <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="라이트/다크모드 전환">☀️</button>
-      <button class="icon-btn" title="알림">🔔</button>
-      <button class="icon-btn" title="사용자">👤</button>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="라이트/다크모드 전환"><i class=ic-sun></i></button>
+      <button class="icon-btn" title="알림"><i class=ic-bell></i></button>
+      <button class="icon-btn" title="사용자"><i class=ic-user></i></button>
     </div>
   </div>
 </header>
@@ -325,27 +381,27 @@
         <div class="doc-meta" id="docMeta">최근 수정 시각: 2026-12-07 15:36:00</div>
       </div>
       <div class="btn-group">
-        <button onclick="toggleStar()"><span id="starIcon" style="font-size: 14px; transition: color 0.15s;">☆</span> <span class="star-count" id="starCount">7</span></button>
-        <button id="editModeToggleBtn" onclick="toggleEditMode()">✎ 편집</button>
-        <button onclick="location.href='numbers.html'">💬 도감</button>
-        <button onclick="openHistoryModal()">🕒 역사</button>
+        <button onclick="toggleStar()"><span id="starIcon" style="font-size: 14px; transition: color 0.15s;"><i class=ic-star></i></span> <span class="star-count" id="starCount">7</span></button>
+        <button id="editModeToggleBtn" onclick="toggleEditMode()"><i class=ic-pencil></i> 편집</button>
+        <button onclick="location.href='numbers.html'"><i class=ic-chat></i> 도감</button>
+        <button onclick="openHistoryModal()"><i class=ic-history></i> 역사</button>
         <div class="more-wrap" id="docMoreWrap">
           <button type="button" class="more-btn" onclick="toggleDocMoreMenu(event)" title="더보기">⋮</button>
           <div class="more-menu">
-            <button type="button" onclick="closeDocMoreMenu(); toggleEditMode(true);">✎ 편집 모드 켜기</button>
-            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();">🏷️ 제목 변경</button>
-            <button type="button" onclick="closeDocMoreMenu(); openSectionEditor(null);">➕ 문단 추가</button>
-            <button type="button" onclick="closeDocMoreMenu(); openQuickCreateDoc();">📄 새 문서 만들기</button>
+            <button type="button" onclick="closeDocMoreMenu(); toggleEditMode(true);"><i class=ic-pencil></i> 편집 모드 켜기</button>
+            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();"><i class=ic-tag></i> 제목 변경</button>
+            <button type="button" onclick="closeDocMoreMenu(); openSectionEditor(null);"><i class=ic-plus></i> 문단 추가</button>
+            <button type="button" onclick="closeDocMoreMenu(); openQuickCreateDoc();"><i class=ic-file></i> 새 문서 만들기</button>
           </div>
         </div>
       </div>
     </div>
 
     <div class="edit-mode-bar">
-      <span><strong>✎ 편집 모드 활성화됨</strong> — 문단 편집이나 새 문단을 추가할 수 있습니다.</span>
+      <span><strong><i class=ic-pencil></i> 편집 모드 활성화됨</strong> — 문단 편집이나 새 문단을 추가할 수 있습니다.</span>
       <div class="edit-mode-actions">
-        <button type="button" class="tool-btn" onclick="openTitleEditor()">✎ 제목 변경</button>
-        <button type="button" class="tool-btn" onclick="openSectionEditor(null)">➕ 문단 추가</button>
+        <button type="button" class="tool-btn" onclick="openTitleEditor()"><i class=ic-pencil></i> 제목 변경</button>
+        <button type="button" class="tool-btn" onclick="openSectionEditor(null)"><i class=ic-plus></i> 문단 추가</button>
         <button type="button" class="tool-btn" onclick="toggleEditMode(false)">읽기 모드로 돌아가기</button>
       </div>
     </div>
@@ -379,7 +435,7 @@
   <aside class="sidebar">
     <div class="widget">
       <div class="widget-title">
-        <span>📚 만들어진 새 문서 보기</span>
+        <span><i class=ic-books></i> 만들어진 새 문서 보기</span>
         <a href="javascript:void(0)" onclick="openQuickCreateDoc()" style="font-size:12px;">+ 만들기</a>
       </div>
       <ul class="widget-list" id="createdDocsSidebarList">
@@ -389,7 +445,7 @@
 
     <div class="widget realtime-widget">
       <div class="widget-title">
-        <span>📊 실시간 검색어</span>
+        <span><i class=ic-chart></i> 실시간 검색어</span>
         <span style="font-size: 11px; color: var(--text-muted); font-weight: normal;">전체 ▾</span>
       </div>
       <div class="realtime-ticker" id="realtimeTicker">
@@ -399,7 +455,7 @@
     </div>
 
     <div class="widget">
-      <div class="widget-title"><span>🕒 최근 변경</span> <span style="cursor:pointer" onclick="openHistoryModal()">›</span></div>
+      <div class="widget-title"><span><i class=ic-history></i> 최근 변경</span> <span style="cursor:pointer" onclick="openHistoryModal()">›</span></div>
       <ul class="widget-list" id="recentChangesList">
         <li><a href="index.html">던전 앤 스톤</a> <span class="time">방금 전</span></li>
         <li><a href="numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">1분 전</span></li>
@@ -421,7 +477,7 @@
 <div class="wiki-modal-backdrop" id="titleEditModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3>✎ 문서 제목 변경</h3>
+      <h3><i class=ic-pencil></i> 문서 제목 변경</h3>
       <button class="modal-close" onclick="closeModal('titleEditModal')">✕</button>
     </div>
     <div class="form-row">
@@ -463,8 +519,8 @@
         <button type="button" class="tool-btn" onclick="wrapSectionText('<b>', '</b>')"><b>굵게</b></button>
         <button type="button" class="tool-btn" onclick="wrapSectionText('<u>', '</u>')"><u>밑줄</u></button>
         <button type="button" class="tool-btn" onclick="insertSectionBullet()">· 점 추가</button>
-        <button type="button" class="tool-btn" onclick="openIndexLinkModal('link')">🔗 링크 넣기</button>
-        <button type="button" class="tool-btn green" onclick="openIndexLinkModal('badge')">📗 본문 안내(초록 아이콘) 넣기</button>
+        <button type="button" class="tool-btn" onclick="openIndexLinkModal('link')"><i class=ic-link></i> 링크 넣기</button>
+        <button type="button" class="tool-btn green" onclick="openIndexLinkModal('badge')"><i class=ic-doclink></i> 본문 안내(초록 아이콘) 넣기</button>
         <button type="button" class="tool-btn note-subtle" onclick="openMiniNoteModal()">+ 주석</button>
       </div>
       <textarea id="secContentInput" placeholder="내용을 적거나 위 버튼으로 링크·본문 안내·주석을 추가하세요."></textarea>
@@ -507,7 +563,7 @@
 <div class="wiki-modal-backdrop" id="indexLinkModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3 id="idxLinkModalTitle">🔗 문단 본문에 링크 넣기</h3>
+      <h3 id="idxLinkModalTitle"><i class=ic-link></i> 문단 본문에 링크 넣기</h3>
       <button class="modal-close" onclick="closeModal('indexLinkModal')">✕</button>
     </div>
     <div class="helper-tip" id="idxLinkModalTip">위키 안의 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다.</div>
@@ -538,7 +594,7 @@
 <div class="wiki-modal-backdrop" id="indexHistoryModal">
   <div class="wiki-modal">
     <div class="modal-head">
-      <h3>🕒 문서 역사 및 복원</h3>
+      <h3><i class=ic-history></i> 문서 역사 및 복원</h3>
       <button class="modal-close" onclick="closeModal('indexHistoryModal')">✕</button>
     </div>
     <div id="indexHistoryList"></div>
@@ -572,7 +628,7 @@
     const btn = document.getElementById("editModeToggleBtn");
     if (btn) {
       btn.classList.toggle("active-edit", next);
-      btn.innerHTML = next ? "✓ 편집 중" : "✎ 편집";
+      btn.innerHTML = next ? "<i class=ic-check></i> 편집 중" : "<i class=ic-pencil></i> 편집";
     }
   }
 
@@ -907,7 +963,7 @@
     v.raw = !v.raw;
     v.ta.classList.toggle("ve-source-hidden", !v.raw);
     v.el.classList.toggle("ve-source-hidden", v.raw);
-    v.btn.textContent = v.raw ? "👁 보이는 대로 편집" : "</> HTML 직접 편집";
+    v.btn.innerHTML = v.raw ? "<i class=ic-eye></i> 보이는 대로 편집" : "&lt;/&gt; HTML 직접 편집";
     if (!v.raw) veLoad(taId);
   }
 
@@ -1017,10 +1073,10 @@
 
     document.getElementById("idxLinkMode").value = mode;
     if (mode === "badge") {
-      document.getElementById("idxLinkModalTitle").textContent = "📗 본문 안내(초록 아이콘) 넣기";
+      document.getElementById("idxLinkModalTitle").innerHTML = "<i class=ic-doclink></i> 본문 안내(초록 아이콘) 넣기";
       document.getElementById("idxLinkModalTip").innerHTML = "선택한 문서로 연결되는 <strong>초록색 문서 아이콘 + '자세한 내용은 ~ 문서를 참고하십시오.'</strong> 줄을 넣습니다.";
     } else {
-      document.getElementById("idxLinkModalTitle").textContent = "🔗 문단 본문에 링크 넣기";
+      document.getElementById("idxLinkModalTitle").innerHTML = "<i class=ic-link></i> 문단 본문에 링크 넣기";
       document.getElementById("idxLinkModalTip").innerHTML = "위키 안의 문서를 고르거나, 원하는 <strong>다른 URL</strong>을 직접 입력할 수 있습니다.";
     }
 
@@ -1069,7 +1125,7 @@
   }
 
   function renderStub(secId) {
-    return `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;">📝</span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="toggleEditMode(true); openSectionEditor('${secId}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
+    return `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;"><i class=ic-note></i></span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="toggleEditMode(true); openSectionEditor('${secId}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
   }
 
   function renderAllSections() {
@@ -1235,14 +1291,14 @@
   function openSectionEditor(secId) {
     if (!secId) {
       document.getElementById("editingSecId").value = "";
-      document.getElementById("secModalTitle").textContent = "➕ 새 문단 추가";
+      document.getElementById("secModalTitle").innerHTML = "<i class=ic-plus></i> 새 문단 추가";
       document.getElementById("secHeadingInput").value = "";
       document.getElementById("secContentInput").value = "";
     } else {
       const sec = docState.sections.find(s => s.id === secId);
       if (!sec) return;
       document.getElementById("editingSecId").value = sec.id;
-      document.getElementById("secModalTitle").textContent = `📝 '${sec.heading}' 문단 편집`;
+      document.getElementById("secModalTitle").innerHTML = `<i class=ic-note></i> '${escapeHtmlText(sec.heading)}' 문단 편집`;
       document.getElementById("secHeadingInput").value = sec.heading;
       document.getElementById("secContentInput").value = sec.body || "";
     }
@@ -1375,7 +1431,7 @@
   function toggleTheme() {
     document.body.classList.toggle('light-mode');
     const icon = document.getElementById('themeIcon');
-    icon.textContent = document.body.classList.contains('light-mode') ? '🌙' : '☀️';
+    icon.innerHTML = document.body.classList.contains('light-mode') ? '<i class=ic-moon></i>' : '<i class=ic-sun></i>';
   }
 
   let starred = false;
@@ -1386,11 +1442,11 @@
     starred = !starred;
     if (starred) {
       countEl.textContent = count + 1;
-      starIcon.textContent = '★';
+      starIcon.innerHTML = '<i class=ic-star-fill></i>';
       starIcon.style.color = '#f5b800';
     } else {
       countEl.textContent = count - 1;
-      starIcon.textContent = '☆';
+      starIcon.innerHTML = '<i class=ic-star></i>';
       starIcon.style.color = '';
     }
   }
