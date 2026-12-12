@@ -528,6 +528,7 @@ const CatTags = (function () {
   .section-body { margin-bottom: 16px; line-height: 1.5; }
   .section-body > p:last-child { margin-bottom: 0; }
   .section-body .line-gap { display: block; height: 0.7em; }
+  .br-gap { display: block; height: 0.15em; }
 
   .main-article-ref { display: flex; align-items: center; gap: 8px; margin: 10px 0 16px; font-size: 14.5px; color: var(--text-main); line-height: 1.5; }
   .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; }
@@ -2913,7 +2914,9 @@ const CatTags = (function () {
   function tightenLineGaps(html) {
     return String(html || "")
       .replace(/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, "")
-      .replace(/(?:<br\s*\/?>\s*){2,}/gi, m => "<br>" + '<span class="line-gap"></span>'.repeat((m.match(/<br/gi) || []).length - 1));
+      .replace(/(?:<br\s*\/?>\s*){2,}/gi, m => "<br>" + '<span class="line-gap"></span>'.repeat((m.match(/<br/gi) || []).length - 1))
+      // Enter로 직접 넘긴 줄은 예전 간격 그대로 (자동 줄넘김만 촘촘하게)
+      .replace(/<br\s*\/?>(?!<span class="line-gap">)/gi, '<br><span class="br-gap"></span>');
   }
 
   function formatSectionBodyHtml(bodyHtml) {
