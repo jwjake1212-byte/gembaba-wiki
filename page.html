@@ -1617,6 +1617,21 @@ const CatTags = (function () {
   .ic-redo { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 14l5-5-5-5%22/%3E%3Cpath d=%22M20 9H9a5 5 0 0 0 0 10h3%22/%3E%3C/svg%3E"); }
   .ic-reset { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12a8 8 0 1 0 2.3-5.7%22/%3E%3Cpath d=%22M4 4v5h5%22/%3E%3C/svg%3E"); }
   .ic-arrow-right { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12h15M13 6l6 6-6 6%22/%3E%3C/svg%3E"); }
+
+  /* ===== 목차·문단 화살표: 나무위키처럼 차분하게 ===== */
+  .toc { padding: 16px 22px 18px; font-size: 15px; }
+  .toc-header { font-weight: normal; font-size: 18px; margin-bottom: 12px; }
+  .toc li { line-height: 1.55; }
+  #tocArrow, .toggle-arrow {
+    display: inline-block; font-size: 0 !important; line-height: 0; color: transparent !important;
+    width: 18px; height: 18px; flex-shrink: 0; background-color: var(--text-muted); transition: transform 0.15s ease;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 9l6 6 6-6%22/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  h2 .toggle-arrow { width: 22px; height: 22px; }
+  h3 .toggle-arrow { width: 18px; height: 18px; }
+  #tocArrow:hover, .toggle-arrow:hover { background-color: var(--text-main); }
+  #tocArrow.is-folded, .toggle-arrow.is-folded { transform: rotate(-90deg); }
 </style>
 </head>
 <body>
@@ -3496,10 +3511,10 @@ const CatTags = (function () {
     const arrow = document.getElementById("tocArrow");
     if (list.style.display === "none") {
       list.style.display = "block";
-      arrow.textContent = "⌄";
+      arrow.textContent = "⌄"; arrow.classList.remove("is-folded");
     } else {
       list.style.display = "none";
-      arrow.textContent = "›";
+      arrow.textContent = "›"; arrow.classList.add("is-folded");
     }
   }
 
