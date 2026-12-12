@@ -2224,11 +2224,59 @@
 </script>
 
 <script>
-/* ==================== 뉴비용 위키로 보내기 ====================
-   뉴비용 위키(newbie*.html)는 원래 위키와 데이터가 따로임.
-   항목·문단 편집 창의 [뉴비용 위키에도 넣기]를 체크하고 저장한 것만 뉴비용에 들어가고,
-   체크를 풀고 저장하면 뉴비용에서 빠짐. 원래 위키에서 새로 추가한 건 체크하기 전엔 뉴비용에 안 나옴. */
+/* ==================== 뉴비용 위키 처음 채우기 ====================
+   뉴비용 위키는 이 위키와 완전히 따로임 (서로 저장한 게 넘어가지 않음).
+   관리자 창의 '뉴비용 위키 처음 채우기' 버튼 한 번으로 지금 내용을 걸러서 복사해 줄 때만 씀. */
 const NB = (function () {
+  /* 두 위키 사이에 문단·항목을 옮겨 심을 때: 쓰인 사진을 같이 옮기고, 주석 번호는 받는 쪽에 맞게 새로 매김 */
+  function nbCopyImages(obj, src, dst) {
+    const ids = new Set();
+    JSON.stringify(obj || {}).replace(/img:([\w-]+)/g, (m, id) => { ids.add(id); return m; });
+    if (!ids.size || !src || !src.images) return;
+    dst.images = (dst.images && typeof dst.images === "object") ? dst.images : {};
+    ids.forEach(id => { if (src.images[id]) dst.images[id] = src.images[id]; });
+  }
+  function nbTransplantSection(sec, src, dst) {
+    const copy = JSON.parse(JSON.stringify(sec));
+    nbCopyImages(copy, src, dst);
+    if (copy.body && String(copy.body).includes("footnote-ref")) {
+      const srcNotes = new Map(((src && src.footnotes) || []).map(n => [parseInt(n.num, 10), n]));
+      dst.footnotes = Array.isArray(dst.footnotes) ? dst.footnotes : [];
+      let next = dst.footnotes.reduce((a, n) => Math.max(a, parseInt(n.num, 10) || 0), 0);
+      (dst.sections || []).forEach(s => String(s.body || "").replace(/fn-(\d+)/g, (m, d) => { next = Math.max(next, parseInt(d, 10)); return m; }));
+      const map = new Map();
+      const t = document.createElement("template");
+      t.innerHTML = copy.body;
+      t.content.querySelectorAll("a.footnote-ref").forEach(a => {
+        const old = parseInt((a.getAttribute("data-target") || "").replace(/\D/g, ""), 10) || parseInt(a.textContent.replace(/\D/g, ""), 10);
+        if (!old) return;
+        if (!map.has(old)) {
+          next++; map.set(old, next);
+          const n = srcNotes.get(old);
+          dst.footnotes.push({ num: next, anchor: "#s-1", text: n ? n.text : "" });
+        }
+        const nn = map.get(old);
+        a.setAttribute("href", `#fn-${nn}`); a.setAttribute("data-target", `fn-${nn}`); a.textContent = `[${nn}]`;
+      });
+      copy.body = t.innerHTML;
+    }
+    return copy;
+  }
+  // 섹션을 받는 쪽 문서의 알맞은 자리에 넣기 (보내는 쪽에서 바로 앞 문단 뒤)
+  function nbPlaceSection(copy, srcSecs, dstSecs) {
+    const i = dstSecs.findIndex(s => s.id === copy.id);
+    if (i >= 0) { dstSecs[i] = copy; return; }
+    const si = srcSecs.findIndex(s => s.id === copy.id);
+    let at = dstSecs.length;
+    for (let k = si - 1; k >= 0; k--) { const j = dstSecs.findIndex(s => s.id === srcSecs[k].id); if (j >= 0) { at = j + 1; break; } }
+    if (si === 0) at = 0;
+    dstSecs.splice(at, 0, copy);
+  }
+  const nbSame = (a, b) => {
+    if (!a || !b) return false;
+    if (a.createdAt && b.createdAt) return String(a.createdAt) === String(b.createdAt);
+    return String(a.no || "") === String(b.no || "") && String(a.name || "") === String(b.name || "");
+  };
   const P = "newbie__";
   const MISSING = () => ({ __nbMissing: 1 });
   // 관리자 창의 '뉴비용 위키 처음 채우기'에서만 쓰는 규칙 (지금 내용을 한 번에 복사할 때 빼는 것)
@@ -2238,11 +2286,7 @@ const NB = (function () {
   };
   const now = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`; };
   const clone = o => JSON.parse(JSON.stringify(o));
-  const same = (a, b) => {
-    if (!a || !b) return false;
-    if (a.createdAt && b.createdAt) return String(a.createdAt) === String(b.createdAt);
-    return String(a.no || "") === String(b.no || "") && String(a.name || "") === String(b.name || "");
-  };
+  const same = nbSame;
   const nameHidden = t => SEED_RULES.hideNames.some(n => n && String(t || "").includes(n));
   const gradeHidden = v => { const m = String(v || "").match(/(\d+)\s*등급/); return !!m && parseInt(m[1], 10) <= SEED_RULES.hideEssenceGradeAtOrBelow; };
   const seedItemHidden = it => !it || nameHidden(it.name) || gradeHidden(it.tier) || (it.attrs && Object.values(it.attrs).some(gradeHidden));
@@ -2291,6 +2335,7 @@ const NB = (function () {
       // 정수처럼 분류 칸이 있는 문서는 분류 목록도 같이 맞춤
       if (mainDoc && Array.isArray(mainDoc.filterGroups)) { doc.filterGroups = clone(mainDoc.filterGroups); doc.filterVersion = mainDoc.filterVersion; }
       if (mainDoc && Array.isArray(mainDoc.categories)) doc.categories = clone(mainDoc.categories);
+      nbCopyImages(after, mainDoc, doc);
       if (i >= 0) doc.items[i] = clone(after); else doc.items.push(clone(after));
     } else {
       if (i < 0) return;
@@ -2307,19 +2352,9 @@ const NB = (function () {
     if (!Array.isArray(doc.sections)) doc.sections = [];
     const i = doc.sections.findIndex(s => s.id === sec.id);
     if (want) {
-      const copy = clone(sec);
-      if (i >= 0) doc.sections[i] = copy;
-      else {
-        // 원래 위키에서 바로 앞에 있는 문단 뒤에 끼워 넣기 (순서 유지)
-        const mainSecs = (mainDoc && mainDoc.sections) || [];
-        const mi = mainSecs.findIndex(s => s.id === sec.id);
-        let at = 0;
-        for (let k = mi - 1; k >= 0; k--) { const j = doc.sections.findIndex(s => s.id === mainSecs[k].id); if (j >= 0) { at = j + 1; break; } }
-        doc.sections.splice(at, 0, copy);
-      }
-      // 주석도 같이 (뉴비용 문서에 쓰인 번호만)
-      if (mainDoc && Array.isArray(mainDoc.footnotes)) doc.footnotes = clone(mainDoc.footnotes);
-      if (mainDoc && mainDoc.topImage && !doc.topImage) doc.topImage = clone(mainDoc.topImage);
+      const copy = nbTransplantSection(sec, mainDoc, doc);
+      nbPlaceSection(copy, (mainDoc && mainDoc.sections) || [], doc.sections);
+      if (mainDoc && mainDoc.topImage && !doc.topImage) { doc.topImage = clone(mainDoc.topImage); nbCopyImages(doc.topImage, mainDoc, doc); }
       if (mainDoc && mainDoc.title) doc.title = mainDoc.title;
     } else {
       if (i < 0) return;
@@ -2359,110 +2394,6 @@ const NB = (function () {
   return { syncItem, syncSection, hasItem, hasSection, seedAll, clone };
 })();
 
-/* ----- 편집 창에 [뉴비용 위키에도 넣기] 칸 붙이기 ----- */
-(function () {
-  const style = document.createElement("style");
-  style.textContent = `
-    .nb-toggle { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; padding: 9px 12px; border: 1px dashed #2f9e44; border-radius: 6px; background: rgba(47,158,68,0.07); font-size: 13.5px; cursor: pointer; user-select: none; }
-    .nb-toggle input { width: 16px; height: 16px; accent-color: #2f9e44; cursor: pointer; }
-    .nb-toggle b { color: #40c057; }
-    .nb-toggle .nb-state { margin-left: auto; font-size: 12px; color: var(--text-muted); }
-    .nb-toggle.on { border-style: solid; background: rgba(47,158,68,0.14); }`;
-  document.head.appendChild(style);
-
-  function addToggle(modalId, toggleId) {
-    const modal = document.getElementById(modalId);
-    if (!modal || document.getElementById(toggleId)) return null;
-    const actions = modal.querySelector(".modal-actions");
-    const lab = document.createElement("label");
-    lab.className = "nb-toggle";
-    lab.innerHTML = `<input type="checkbox" id="${toggleId}"> <span>🌱 <b>뉴비용 위키에도 넣기</b></span><span class="nb-state"></span>`;
-    actions.before(lab);
-    const cb = lab.querySelector("input");
-    cb.addEventListener("change", () => lab.classList.toggle("on", cb.checked));
-    return lab;
-  }
-  function setToggle(lab, state, text) {
-    if (!lab) return;
-    const cb = lab.querySelector("input");
-    cb.checked = !!state;
-    cb.dataset.was = state ? "1" : "";
-    lab.classList.toggle("on", !!state);
-    lab.querySelector(".nb-state").textContent = text || "";
-  }
-  const isOpen = id => { const m = document.getElementById(id); return m && m.classList.contains("open"); };
-
-  // 페이지마다 '지금 문서'를 알려 주는 함수
-  const ctx = (function () {
-    if (typeof DOC_KEY_NUMBERS !== "undefined" && typeof numbersData !== "undefined") {
-      return { key: DOC_KEY_NUMBERS, items: () => numbersData, doc: () => ({ overview: overviewData, items: numbersData }) };
-    }
-    if (typeof docKey !== "undefined" && typeof docState !== "undefined") {
-      return { key: docKey, items: () => (docState && docState.items) || [], doc: () => docState };
-    }
-    if (typeof DOC_KEY_INDEX !== "undefined" && typeof docState !== "undefined") {
-      return { key: DOC_KEY_INDEX, items: () => [], doc: () => docState };
-    }
-    return null;
-  })();
-  if (!ctx) return;
-
-  /* 항목(카드) */
-  if (typeof openItemEditor === "function" && typeof saveItemEdit === "function") {
-    const lab = addToggle("itemModal", "nbItemToggle");
-    const origOpen = openItemEditor, origSave = saveItemEdit;
-    window.openItemEditor = function (idx) {
-      const r = origOpen.apply(this, arguments);
-      const item = (idx !== null && idx !== undefined && idx !== "") ? ctx.items()[idx] : null;
-      if (!item) { setToggle(lab, false, "새 항목"); return r; }
-      setToggle(lab, false, "확인 중...");
-      NB.hasItem(ctx.key, item).then(has => setToggle(lab, has, has ? "지금 뉴비용에 있음" : "지금 뉴비용에 없음"));
-      return r;
-    };
-    window.saveItemEdit = async function () {
-      const cb = document.getElementById("nbItemToggle");
-      const want = cb.checked, was = cb.dataset.was === "1";
-      const idxStr = document.getElementById("editItemIndex").value;
-      const before = idxStr !== "" ? NB.clone(ctx.items()[parseInt(idxStr, 10)] || {}) : null;
-      const r = await origSave.apply(this, arguments);
-      if (isOpen("itemModal")) return r; // 저장 안 됨 (빈칸 등)
-      if (!want && !was) return r;
-      const list = ctx.items();
-      const after = idxStr !== "" ? list[parseInt(idxStr, 10)] : list[list.length - 1];
-      try { await NB.syncItem(ctx.key, ctx.doc(), before || after, after, want); }
-      catch (e) { alert("원래 위키에는 저장됐지만, 뉴비용 위키에 넣지 못했어요.\n잠시 뒤 다시 저장해 주세요."); }
-      return r;
-    };
-  }
-
-  /* 문단 */
-  if (typeof openSectionEditor === "function" && typeof saveSectionEdit === "function") {
-    const lab = addToggle("sectionEditModal", "nbSecToggle");
-    const origOpen = openSectionEditor, origSave = saveSectionEdit;
-    window.openSectionEditor = function (secId) {
-      const r = origOpen.apply(this, arguments);
-      if (!secId) { setToggle(lab, false, "새 문단"); return r; }
-      setToggle(lab, false, "확인 중...");
-      NB.hasSection(ctx.key, secId).then(has => setToggle(lab, has, has ? "지금 뉴비용에 있음" : "지금 뉴비용에 없음"));
-      return r;
-    };
-    window.saveSectionEdit = async function () {
-      const cb = document.getElementById("nbSecToggle");
-      const want = cb.checked, was = cb.dataset.was === "1";
-      const editingId = document.getElementById("editingSecId").value;
-      const beforeIds = new Set(((ctx.doc() || {}).sections || []).map(s => s.id));
-      const r = await origSave.apply(this, arguments);
-      if (isOpen("sectionEditModal")) return r;
-      if (!want && !was) return r;
-      const secs = (ctx.doc() || {}).sections || [];
-      const sec = editingId ? secs.find(s => s.id === editingId) : secs.find(s => !beforeIds.has(s.id));
-      if (!sec) return r;
-      try { await NB.syncSection(ctx.key, ctx.doc(), sec, want); }
-      catch (e) { alert("원래 위키에는 저장됐지만, 뉴비용 위키에 넣지 못했어요.\n잠시 뒤 다시 저장해 주세요."); }
-      return r;
-    };
-  }
-})();
 </script>
 
 </body>
