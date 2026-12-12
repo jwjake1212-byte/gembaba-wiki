@@ -78,6 +78,207 @@
   }
 })();
 </script>
+<script>
+/* ==================== 상단 분류 태그: 링크 연결 (모든 문서 공통) ====================
+   분류 하나하나에 위키 문서나 다른 주소(URL)를 연결할 수 있음.
+   저장 모양: 예전처럼 "이름" 글자만 있거나, { name: "이름", url: "주소" }
+   편집 모드에서 분류 옆 [링크] 버튼 → 이름·연결할 문서/주소 바꾸기, × → 분류 삭제 */
+const CatTags = (function () {
+  let cfg = null;
+  let editingIdx = null;
+  const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const nameOf = t => typeof t === "string" ? t : String((t && t.name) || "");
+  const urlOf = t => (t && typeof t === "object" && t.url) ? String(t.url).trim() : "";
+  const safeUrl = u => /^\s*(javascript|vbscript|livescript|data)\s*:/i.test(String(u || "").replace(/[\u0000- ]+/g, "")) ? "" : String(u || "").trim();
+  const isExt = u => /^https?:\/\//i.test(u);
+  const BASE_DOCS = [["index.html", "던전 앤 스톤 (대문)"], ["numbers.html", "던전 앤 스톤/넘버스 정보"]];
+
+  function hrefOf(t) {
+    const u = safeUrl(urlOf(t));
+    if (u) return u;
+    return (cfg && cfg.defaultHref) ? (cfg.defaultHref(nameOf(t)) || "") : "";
+  }
+
+  function injectCss() {
+    if (document.getElementById("catTagsCss")) return;
+    const st = document.createElement("style");
+    st.id = "catTagsCss";
+    st.textContent = `
+      .category-box.cat-dyn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      .category-box.cat-dyn > .cat-label { color: var(--text-main); font-weight: bold; margin-right: 2px; }
+      .category-box.cat-dyn .cat-tag-list { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-weight: normal; margin: 0; }
+      .category-box.cat-dyn .cat-tag-item { display: inline-flex; align-items: center; gap: 3px; font-weight: normal; margin: 0; }
+      .category-box.cat-dyn .cat-tag-plain { color: var(--text-main); font-weight: normal; margin: 0; }
+      .category-box.cat-dyn .cat-tag-sep { color: var(--text-muted); margin: 0 3px; font-weight: normal; }
+      .category-box.cat-dyn .cat-tag-link-btn { background: transparent; border: none; color: var(--accent-color); font-size: 12px; cursor: pointer; padding: 0 2px; line-height: 1; }
+      .category-box.cat-dyn .cat-tag-link-btn:hover { color: var(--accent-hover); }
+      .category-box.cat-dyn .cat-tag-del { background: transparent; border: none; color: #e06363; font-weight: bold; font-size: 12px; cursor: pointer; padding: 0 2px; line-height: 1; }
+      .category-box.cat-dyn .cat-tag-del:hover { color: #ff8787; }
+      .category-box.cat-dyn .cat-add-btn { background: var(--hover-bg); border: 1px dashed var(--border-box); color: var(--accent-color); font-size: 12px; padding: 1px 8px; border-radius: 10px; cursor: pointer; }
+      .category-box.cat-dyn .cat-add-btn:hover { border-color: var(--accent-color); border-style: solid; }`;
+    document.head.appendChild(st);
+  }
+
+  function ensureModal() {
+    if (document.getElementById("catTagModal")) return;
+    const m = document.createElement("div");
+    m.className = "wiki-modal-backdrop";
+    m.id = "catTagModal";
+    m.innerHTML = `
+      <div class="wiki-modal">
+        <div class="modal-head">
+          <h3 id="catTagModalTitle"><i class=ic-tag></i> 분류 링크 연결</h3>
+          <button class="modal-close" type="button" onclick="CatTags.close()">✕</button>
+        </div>
+        <div class="helper-tip">분류를 누르면 이동할 곳을 정합니다. 위키 문서를 고르거나 <strong>다른 주소(URL)</strong>를 직접 적을 수 있어요. 주소 칸을 비우면 링크 없는 분류가 됩니다.</div>
+        <div class="form-row">
+          <label>1. 분류 이름 *</label>
+          <input type="text" id="catTagNameInput" placeholder="예: 정수 시스템">
+        </div>
+        <div class="form-row">
+          <label>2. 위키 문서 선택 (선택)</label>
+          <select id="catTagDocSelect" onchange="CatTags.pickDoc()">
+            <option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>3. 연결할 주소(URL)</label>
+          <input type="text" id="catTagUrlInput" placeholder="예: numbers.html 또는 page.html?doc=... 또는 https://...">
+        </div>
+        <div class="modal-actions" style="justify-content:space-between;">
+          <button type="button" class="btn-secondary" id="catTagUnlinkBtn" onclick="CatTags.unlink()">링크 해제</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-secondary" onclick="CatTags.close()">취소</button>
+            <button type="button" class="btn-primary" onclick="CatTags.save()">저장</button>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+    m.querySelectorAll("input").forEach(i => i.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); save(); } }));
+  }
+
+  async function fillDocOptions(currentUrl) {
+    const sel = document.getElementById("catTagDocSelect");
+    let custom = [];
+    try {
+      const idx = await WikiSync.loadDoc("wiki_doc_index", []);
+      custom = (Array.isArray(idx) ? idx : []).filter(x => x && x.slug)
+        .map(x => [`page.html?doc=${encodeURIComponent(x.slug)}`, String(x.title || x.slug)]);
+    } catch (e) {}
+    const all = BASE_DOCS.concat(custom);
+    sel.innerHTML = `<option value="">-- 직접 URL 입력 또는 아래에서 선택 --</option>` +
+      all.map(([u, t]) => `<option value="${esc(u)}">${esc(t)}</option>`).join("");
+    sel.value = all.some(([u]) => u === currentUrl) ? currentUrl : "";
+  }
+
+  function render() {
+    if (!cfg) return;
+    const box = document.querySelector(cfg.box || ".category-box");
+    if (!box) return;
+    box.classList.add("cat-dyn");
+    const tags = cfg.getTags() || [];
+    const list = tags.map((t, i) => {
+      const name = nameOf(t);
+      const href = hrefOf(t);
+      const ext = isExt(href) ? ` target="_blank" rel="noopener noreferrer"` : "";
+      const label = href ? `<a href="${esc(href)}"${ext}>${esc(name)}</a>` : `<span class="cat-tag-plain">${esc(name)}</span>`;
+      const tip = urlOf(t) ? `링크 바꾸기 (지금: ${urlOf(t)})` : "링크 연결하기";
+      const sep = i < tags.length - 1 ? `<span class="cat-tag-sep">|</span>` : "";
+      return `<span class="cat-tag-item">${label}` +
+        `<button type="button" class="cat-tag-link-btn edit-only" onclick="CatTags.open(${i})" title="${esc(tip)}"><i class=ic-link></i></button>` +
+        `<button type="button" class="cat-tag-del edit-only" onclick="CatTags.remove(${i})" title="분류 삭제">×</button></span>${sep}`;
+    }).join("");
+    box.innerHTML = `<span class="cat-label">분류:</span><span class="cat-tag-list">${list}</span>` +
+      `<button type="button" class="cat-add-btn edit-only" onclick="CatTags.open(null)">+ 분류 추가</button>`;
+  }
+
+  async function open(idx) {
+    if (!cfg) return;
+    ensureModal();
+    const tags = cfg.getTags() || [];
+    editingIdx = (idx === null || idx === undefined) ? null : idx;
+    const t = editingIdx === null ? null : tags[editingIdx];
+    const url = t ? urlOf(t) : "";
+    document.getElementById("catTagModalTitle").innerHTML = editingIdx === null
+      ? "<i class=ic-plus></i> 분류 추가 (링크 연결 가능)"
+      : `<i class=ic-link></i> '${esc(nameOf(t))}' 분류 링크 연결`;
+    document.getElementById("catTagNameInput").value = t ? nameOf(t) : "";
+    document.getElementById("catTagUrlInput").value = url;
+    document.getElementById("catTagUnlinkBtn").style.visibility = (t && url) ? "visible" : "hidden";
+    await fillDocOptions(url);
+    openModal("catTagModal");
+    setTimeout(() => document.getElementById(editingIdx === null ? "catTagNameInput" : "catTagUrlInput").focus(), 50);
+  }
+
+  function close() { closeModal("catTagModal"); editingIdx = null; }
+
+  function pickDoc() {
+    const sel = document.getElementById("catTagDocSelect");
+    if (!sel.value) return;
+    document.getElementById("catTagUrlInput").value = sel.value;
+    const nameIn = document.getElementById("catTagNameInput");
+    if (!nameIn.value.trim()) nameIn.value = sel.options[sel.selectedIndex].text.replace(/\s*\(대문\)$/, "");
+  }
+
+  function unlink() {
+    document.getElementById("catTagUrlInput").value = "";
+    document.getElementById("catTagDocSelect").value = "";
+  }
+
+  async function save() {
+    if (!cfg) return;
+    const name = document.getElementById("catTagNameInput").value.trim();
+    const rawUrl = document.getElementById("catTagUrlInput").value.trim();
+    if (!name) { alert("분류 이름을 입력해주세요."); return; }
+    const url = safeUrl(rawUrl);
+    if (rawUrl && !url) { alert("이 주소는 연결할 수 없어요. 다른 주소를 넣어주세요."); return; }
+    const tags = (cfg.getTags() || []).slice();
+    if (tags.some((t, i) => i !== editingIdx && nameOf(t) === name)) { alert("이미 등록된 분류입니다."); return; }
+    const next = url ? { name, url } : name;
+    let summary;
+    if (editingIdx === null) {
+      tags.push(next);
+      summary = url ? `분류 추가: '${name}' (링크: ${url})` : `분류 추가: '${name}'`;
+    } else {
+      const prev = tags[editingIdx];
+      const prevName = nameOf(prev), prevUrl = urlOf(prev);
+      if (prevName === name && prevUrl === url) { close(); return; }
+      tags[editingIdx] = next;
+      const parts = [];
+      if (prevName !== name) parts.push(`이름 '${prevName}' → '${name}'`);
+      if (prevUrl !== url) parts.push(url ? `링크 → ${url}` : "링크 해제");
+      summary = `분류 수정: '${name}' (${parts.join(", ")})`;
+    }
+    const backup = cfg.getTags();
+    cfg.setTags(tags);
+    try {
+      await cfg.persist(summary);
+      close();
+    } catch (e) {
+      cfg.setTags(backup);
+      render();
+      alert("저장하지 못했어요. 잠시 후 다시 시도해주세요.");
+    }
+  }
+
+  async function remove(idx) {
+    if (!cfg) return;
+    const tags = (cfg.getTags() || []).slice();
+    const t = tags[idx];
+    if (t === undefined) return;
+    if (!confirm(`'${nameOf(t)}' 분류를 삭제할까요?`)) return;
+    tags.splice(idx, 1);
+    const backup = cfg.getTags();
+    cfg.setTags(tags);
+    try { await cfg.persist(`분류 삭제: '${nameOf(t)}'`); }
+    catch (e) { cfg.setTags(backup); render(); alert("저장하지 못했어요. 잠시 후 다시 시도해주세요."); }
+  }
+
+  function init(config) { cfg = config; injectCss(); render(); }
+
+  return { init, render, open, close, pickDoc, unlink, save, remove, nameOf, urlOf };
+})();
+</script>
 <style>
   :root {
     --bg-body: #141517; --bg-card: #1c1d1f; --header-bg: #242629;
@@ -2765,45 +2966,25 @@
   }
 
   /* ==================== 상단 분류 태그 추가·삭제·렌더링 ==================== */
-  function renderDocCategoryTags() {
-    const listEl = document.getElementById("docCategoryList");
-    if (!listEl || !docState) return;
+  function defaultDocTags() {
     const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
-
-    if (!Array.isArray(docState.docTags)) {
-      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
-    }
-
-    listEl.innerHTML = docState.docTags.map((tag, idx) => {
-      const href = tag === "던전 앤 스톤" ? "index.html" : (tag === "사용자 문서" ? "page.html?new=1" : "javascript:void(0)");
-      const sep = idx < docState.docTags.length - 1 ? ` <span style="color:var(--text-muted); margin:0 2px;">|</span> ` : "";
-      return `<span class="cat-tag-item"><a href="${href}">${escapeHtmlText(tag)}</a><button type="button" class="cat-tag-del edit-only" onclick="removeDocCategoryTag(${idx})" title="분류 삭제">×</button></span>${sep}`;
-    }).join("");
+    return ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
+  }
+  function renderDocCategoryTags() {
+    if (!docState) return;
+    if (!Array.isArray(docState.docTags)) docState.docTags = defaultDocTags();
+    CatTags.init({
+      getTags: () => Array.isArray(docState.docTags) ? docState.docTags : defaultDocTags(),
+      setTags: t => { docState.docTags = t; },
+      persist: summary => persistCurrentDoc("편집자", summary),
+      // 링크를 따로 안 정한 분류: 예전처럼 기본 이동 위치
+      defaultHref: name => name === "던전 앤 스톤" ? "index.html" : (name === "사용자 문서" ? "page.html?new=1" : "")
+    });
   }
 
-  async function addDocCategoryTag() {
-    const raw = await askText("추가할 분류 이름을 입력하세요 (예: 지역, 시스템, 공략):");
-    if (!raw || !raw.trim()) return;
-    const tag = raw.trim();
-    if (!Array.isArray(docState.docTags)) {
-      const typeMeta = DOC_TYPE_META[docState.docType] || DOC_TYPE_META.catalog;
-      docState.docTags = ["던전 앤 스톤", typeMeta.label, "사용자 문서"];
-    }
-    if (docState.docTags.includes(tag)) {
-      alert("이미 등록된 분류입니다.");
-      return;
-    }
-    docState.docTags.push(tag);
-    await persistCurrentDoc("편집자", `분류 추가: '${tag}'`);
-  }
-
-  async function removeDocCategoryTag(idx) {
-    if (!Array.isArray(docState.docTags)) return;
-    const removed = docState.docTags[idx];
-    if (!removed) return;
-    docState.docTags.splice(idx, 1);
-    await persistCurrentDoc("편집자", `분류 삭제: '${removed}'`);
-  }
+  // 예전 버튼·코드에서 부르던 이름도 그대로 동작하게
+  function addDocCategoryTag() { CatTags.open(null); }
+  function removeDocCategoryTag(idx) { CatTags.remove(idx); }
 
   function renderCategoryUI() {
     const cats = getDocCategories();
