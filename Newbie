@@ -37,52 +37,29 @@
 </script>
 <script>
 /* ==================== 뉴비용 위키 ====================
-   원래 위키와 같은 데이터를 그대로 읽어 오되, 아래 규칙에 걸리는 항목은 숨기고 편집은 막음.
-   숨길 것을 바꾸고 싶으면 이 NEWBIE_RULES 만 고치면 됨 (뉴비용 파일 3개 모두 같은 내용으로) */
+   원래 위키와 데이터가 따로임: "newbie__" 로 시작하는 칸만 읽음.
+   내용은 원래 위키 편집 창에서 [뉴비용 위키에도 넣기]를 체크해서 넣음. 여기서는 읽기만 가능 */
 window.NEWBIE_MODE = true;
-const NEWBIE_RULES = {
-  // 정수: 이 등급 '이하 숫자'는 숨김. 4 → 1~4등급 숨김, 9~5등급만 보임
-  hideEssenceGradeAtOrBelow: 4,
-  // 넘버스: 이 등급은 통째로 숨김. 예: ["시크릿 넘버스"]
-  hideNumbersTiers: [],
-  // 이름(또는 문서 제목)에 이 글자가 들어가면 숨김. 넘버스·정수·문서 모두 해당
-  hideNames: [
-    "신록거창",
-  ],
-};
 (function () {
   if (typeof WikiSync === "undefined" || !WikiSync) return;
-  const R = NEWBIE_RULES;
-  const nameHidden = t => { const s = String(t || ""); return R.hideNames.some(n => n && s.includes(n)); };
-  const gradeHidden = v => { const m = String(v || "").match(/(\d+)\s*등급/); return !!m && parseInt(m[1], 10) <= R.hideEssenceGradeAtOrBelow; };
-  const itemHidden = it => {
-    if (!it || typeof it !== "object") return false;
-    if (nameHidden(it.name)) return true;
-    if (R.hideNumbersTiers.includes(String(it.tier || "").trim())) return true;
-    if (gradeHidden(it.tier)) return true;
-    if (it.attrs && typeof it.attrs === "object" && Object.values(it.attrs).some(gradeHidden)) return true;
-    return false;
-  };
-  // 문서 안에 적힌 위키 링크(index.html 등)도 뉴비용 파일로 바꿔서, 눌러도 원래 위키로 안 넘어가게
+  const P = "newbie__";
+  // 문서 안의 위키 링크(index.html 등)도 뉴비용 파일로 바꿔서 원래 위키로 안 넘어가게
   const LINK_MAP = { "index.html": "newbie.html", "numbers.html": "newbie-numbers.html", "page.html": "newbie-page.html" };
   const relink = doc => { try { return JSON.parse(JSON.stringify(doc).replace(/(^|[^\w\-\/])(index|numbers|page)\.html/g, (m, pre, n) => pre + LINK_MAP[n + ".html"])); } catch (e) { return doc; } };
-  const filterDoc = doc => {
-    if (!doc || typeof doc !== "object") return doc;
-    doc = relink(doc);
-    if (Array.isArray(doc)) return doc.filter(x => !(x && typeof x === "object" && nameHidden(x.title)));
-    if (doc.title && nameHidden(doc.title)) {
-      doc.sections = [{ id: "s1", heading: "안내", body: "<p>이 문서는 뉴비용 위키에서는 볼 수 없어요.</p>" }];
-      doc.items = []; doc.footnotes = []; doc.topImage = null;
-      return doc;
-    }
-    if (Array.isArray(doc.items)) doc.items = doc.items.filter(it => !itemHidden(it));
-    return doc;
-  };
   const origLoad = WikiSync.loadDoc;
-  WikiSync.loadDoc = async function () { return filterDoc(await origLoad.apply(this, arguments)); };
-  // 수정 기록에는 숨긴 항목이 그대로 들어 있어서 안 보여 줌
+  WikiSync.loadDoc = async function (key, fb) {
+    let d = null;
+    try { d = await origLoad.call(this, P + key, { __nbMissing: 1 }); } catch (e) {}
+    if (d && !d.__nbMissing) return relink(d);
+    // 뉴비용에 아직 없는 것
+    if (key === "wiki_doc_index") return [];
+    if (String(key).indexOf("custom_doc_") === 0) {
+      return { title: "뉴비용 위키에 없는 문서", sections: [{ id: "s1", heading: "안내", body: "<p>이 문서는 아직 뉴비용 위키에 없어요.</p>" }], items: [], footnotes: [] };
+    }
+    if (fb && typeof fb === "object" && Array.isArray(fb.items)) return relink(Object.assign({}, fb, { items: [] }));
+    return relink(fb);
+  };
   WikiSync.loadRevisions = async function () { return []; };
-  // 읽기 전용
   WikiSync.saveDocAndRevision = function () { return Promise.reject(new Error("뉴비용 위키는 읽기 전용")); };
 })();
 document.addEventListener("DOMContentLoaded", () => {
@@ -93,15 +70,15 @@ document.addEventListener("DOMContentLoaded", () => {
 <style>
   /* 뉴비용: 편집·기록·관리 버튼은 전부 숨김 */
   body.newbie .edit-only, body.newbie .edit-mode-bar, body.newbie .sec-actions, body.newbie .top-media-add,
-  body.newbie .garpas-admin-link, body.newbie .card-mini-btn, body.newbie .more-wrap,
+  body.newbie .garpas-admin-link, body.newbie .card-mini-btn, body.newbie .more-wrap, body.newbie .nav-dropdown,
+  body.newbie a[href*="new=1"], body.newbie li:has(> a[href*="new=1"]),
   body.newbie [onclick*="toggleEditMode"], body.newbie [onclick*="openHistoryModal"], body.newbie [onclick*="openQuickCreateDoc"],
   body.newbie [onclick*="openCreateDocModal"], body.newbie [onclick*="openSectionEditor"], body.newbie [onclick*="openTitleEditor"],
   body.newbie [onclick*="openItemEditor"], body.newbie [onclick*="openOverviewEditor"], body.newbie [onclick*="openGarpasAdmin"],
   body.newbie [onclick*="openTopMediaModal"], body.newbie [onclick*="openCardSectionTitleModal"], body.newbie [onclick*="openFilterGroupModal"],
   body.newbie [onclick*="addDocCategoryTag"], body.newbie [onclick*="removeDocCategoryTag"], body.newbie [onclick*="openMapGridModal"],
   body.newbie [onclick*="renameMapSectionTitle"], body.newbie [onclick*="addNewMapLayer"], body.newbie [onclick*="deleteActiveMapLayer"],
-  body.newbie [onclick*="renameActiveMapLayer"], body.newbie [onclick*="saveMapDataNow"],
-  body.newbie .nav-dropdown, body.newbie a[href*="new=1"], body.newbie li:has(> a[href*="new=1"])
+  body.newbie [onclick*="renameActiveMapLayer"], body.newbie [onclick*="saveMapDataNow"]
   { display: none !important; }
 </style>
 <script>
