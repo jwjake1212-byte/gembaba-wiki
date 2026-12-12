@@ -527,6 +527,7 @@ const CatTags = (function () {
   .stub-box { border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color); background: var(--hover-bg); border-radius: 6px; padding: 12px 16px; margin: 12px 0 20px; display: flex; align-items: flex-start; gap: 12px; font-size: 14px; line-height: 1.6; }
   .section-body { margin-bottom: 16px; line-height: 1.65; }
   .section-body > p:last-child { margin-bottom: 0; }
+  .section-body .line-gap { display: block; height: 0.7em; }
 
   .main-article-ref { display: flex; align-items: center; gap: 8px; margin: 10px 0 16px; font-size: 14.5px; color: var(--text-main); line-height: 1.5; }
   .ref-badge-icon { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background-color: #00a473; flex-shrink: 0; }
@@ -2906,6 +2907,13 @@ const CatTags = (function () {
   function hasDocReferenceNotice(bodyHtml) {
     const raw = String(bodyHtml || "");
     return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
+  }
+
+  /* 문서에 보여줄 때만: 빈 줄(Enter 두 번)·빈 문단의 간격을 한 줄보다 조금 좁게 */
+  function tightenLineGaps(html) {
+    return String(html || "")
+      .replace(/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, "")
+      .replace(/(?:<br\s*\/?>\s*){2,}/gi, m => "<br>" + '<span class="line-gap"></span>'.repeat((m.match(/<br/gi) || []).length - 1));
   }
 
   function formatSectionBodyHtml(bodyHtml) {
@@ -6216,7 +6224,7 @@ const CatTags = (function () {
 
       const div = document.createElement("div");
       div.innerHTML = (sec.body && sec.body.trim())
-        ? `<div class="section-body">${resolveWikiImages(formatSectionBodyHtml(sec.body))}</div>`
+        ? `<div class="section-body">${tightenLineGaps(resolveWikiImages(formatSectionBodyHtml(sec.body)))}</div>`
         : `<div class="stub-box"><span style="font-size: 20px; flex-shrink: 0;"><i class=ic-note></i></span><div><strong style="color: var(--text-title);">이 문단은 아직 내용이 작성되지 않았습니다.</strong><br><span style="color: var(--text-muted); font-size: 13px;">위키에 기여하여 <a href="javascript:void(0)" onclick="toggleEditMode(true); openSectionEditor('${sec.id}')">이 문단의 내용</a>을 채워주실 수 있습니다.</span></div></div>`;
       container.appendChild(div);
     });
