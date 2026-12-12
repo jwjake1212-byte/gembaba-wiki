@@ -401,6 +401,7 @@ const CatTags = (function () {
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
   p { margin-bottom: 12px; line-height: 1.5; }
+  .br-gap { display: block; height: 0.15em; }
 
   .overview-note {
     font-size: 13.5px;
@@ -1536,7 +1537,8 @@ const CatTags = (function () {
     const title = overviewData.docTitle || INITIAL_OVERVIEW.docTitle;
     document.title = `${title} - 겜바바 팬위키`;
     document.getElementById("docTitleHeading").textContent = title;
-    document.getElementById("overviewText").innerHTML = overviewData.text;
+    // Enter로 직접 넘긴 줄은 예전 간격 그대로 (자동 줄넘김만 촘촘하게)
+    document.getElementById("overviewText").innerHTML = String(overviewData.text || "").replace(/<br\s*\/?>/gi, '<br><span class="br-gap"></span>');
     document.getElementById("overviewNote").innerHTML = overviewData.note;
     document.getElementById("docMeta").textContent = `최근 수정 시각: ${overviewData.updatedAt}`;
     CatTags.init({
