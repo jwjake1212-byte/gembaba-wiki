@@ -2910,13 +2910,46 @@ const CatTags = (function () {
     return raw.includes("main-article-ref") || (raw.includes("자세한 내용은") && raw.includes("문서를 참고하십시오"));
   }
 
-  /* 문서에 보여줄 때만: 빈 줄(Enter 두 번)·빈 문단의 간격을 한 줄보다 조금 좁게 */
+  /* 문서에 보여줄 때만: 빈 줄(Enter 두 번)·빈 문단의 간격을 한 줄보다 조금 좁게,
+     Enter로 직접 넘긴 줄은 예전 간격 그대로 (자동 줄넘김만 촘촘하게).
+     굵게·글자색 같은 서식이 걸린 빈 줄, 예전 방식의 빈 문단도 똑같이 처리 */
   function tightenLineGaps(html) {
-    return String(html || "")
-      .replace(/<p>(?:\s|&nbsp;|<br\s*\/?>)*<\/p>/gi, "")
-      .replace(/(?:<br\s*\/?>\s*){2,}/gi, m => "<br>" + '<span class="line-gap"></span>'.repeat((m.match(/<br/gi) || []).length - 1))
-      // Enter로 직접 넘긴 줄은 예전 간격 그대로 (자동 줄넘김만 촘촘하게)
-      .replace(/<br\s*\/?>(?!<span class="line-gap">)/gi, '<br><span class="br-gap"></span>');
+    const t = document.createElement("template");
+    t.innerHTML = String(html || "");
+    const root = t.content;
+    const BLOCK = /^(P|DIV|LI|UL|OL|TABLE|TR|TD|TH|BLOCKQUOTE|FIGURE|H[1-6])$/;
+    const hasContent = el => (el.textContent || "").replace(/[\s ​]/g, "") !== "" || !!el.querySelector("img, svg, video, iframe, hr, .footnote-ref, .main-article-ref, .wiki-figure");
+    // 1) 내용 없는 문단(빈 줄만 있는 문단) 없애기 → 문단 사이 기본 간격만 남음
+    root.querySelectorAll("p").forEach(p => { if (!hasContent(p)) p.remove(); });
+    // 2) 줄바꿈 뒤에 바로 또 줄바꿈이 오면(빈 줄) → 좁은 빈칸으로
+    const nextLeaf = node => {
+      let n = node;
+      while (n) {
+        if (n.nextSibling) {
+          n = n.nextSibling;
+          while (n.nodeType === 1 && !BLOCK.test(n.tagName) && n.tagName !== "BR" && n.firstChild && !n.matches("img, svg, .footnote-ref")) n = n.firstChild;
+          if (n.nodeType === 3 && !n.nodeValue.replace(/[\s ​]/g, "")) continue;
+          if (n.nodeType === 1 && !BLOCK.test(n.tagName) && n.tagName !== "BR" && !n.firstChild && !n.matches("img, svg")) continue;
+          return n;
+        }
+        n = n.parentNode;
+        if (!n || n === root || (n.nodeType === 1 && BLOCK.test(n.tagName))) return null;
+      }
+      return null;
+    };
+    const brs = [...root.querySelectorAll("br")];
+    const blank = new Set();
+    brs.forEach(br => { if (blank.has(br)) return; const nx = nextLeaf(br); if (nx && nx.nodeType === 1 && nx.tagName === "BR") blank.add(nx); });
+    brs.forEach(br => {
+      const nx = nextLeaf(br);
+      const s = document.createElement("span");
+      if (blank.has(br)) { s.className = "line-gap"; br.replaceWith(s); return; }
+      if (!nx) return; // 문단 끝 줄바꿈은 그대로
+      if (nx.nodeType === 1 && nx.tagName === "BR") return; // 바로 뒤가 빈 줄이면 빈칸이 대신함
+      s.className = "br-gap";
+      br.after(s);
+    });
+    return t.innerHTML;
   }
 
   function formatSectionBodyHtml(bodyHtml) {
@@ -7000,6 +7033,32 @@ const CatTags = (function () {
       const head = body.parentElement && body.parentElement.previousElementSibling;
       const ht = head ? head.textContent : "";
       const tone = /단점|약점|주의/.test(ht) ? "bad" : (/장점|강점/.test(ht) ? "good" : "");
+      // Enter(한 줄 내림)로 쓴 글: 한 문단 안의 '·' 줄들을 줄마다 따로 떼어 예전 문단처럼 처리
+      [...body.children].forEach(p => {
+        if (p.tagName !== "P" || !p.querySelector("br, .line-gap")) return;
+        const tmp = document.createElement("div");
+        const parts = p.innerHTML.replace(/<span class="br-gap"><\/span>/g, "")
+          .split(/<br\s*\/?>|<span class="line-gap"><\/span>/i)
+          .map(h => { tmp.innerHTML = h; return { html: h, text: tmp.textContent.trim(), media: /<img|footnote-ref/i.test(h) }; });
+        if (!parts.some(l => BUL.test(l.text))) return;
+        const groups = []; // { bullet, lines: [html], gaps: [빈 줄 뒤인지] }
+        let gap = false;
+        parts.forEach(l => {
+          if (!l.text && !l.media) { gap = true; return; }
+          const last = groups[groups.length - 1];
+          if (BUL.test(l.text)) groups.push({ bullet: true, lines: [l.html], gaps: [false] });
+          else if (last && !last.bullet) { last.lines.push(l.html); last.gaps.push(gap); }
+          else groups.push({ bullet: false, lines: [l.html], gaps: [false] });
+          gap = false;
+        });
+        const frag = document.createDocumentFragment();
+        groups.forEach(g => {
+          const np = document.createElement("p");
+          np.innerHTML = g.lines.map((h, i) => i === 0 ? h : (g.gaps[i] ? '<br><span class="line-gap"></span>' : '<br><span class="br-gap"></span>') + h).join("");
+          frag.appendChild(np);
+        });
+        p.replaceWith(frag);
+      });
       let list = null;
       [...body.children].forEach(p => {
         if (!p.isConnected || !isBulletP(p)) { list = null; return; }
