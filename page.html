@@ -79,6 +79,27 @@
 })();
 </script>
 <script>
+/* ==================== 우리 위키 주소는 새 창 없이 ====================
+   https://gembaba-wiki.pages.dev/... 처럼 우리 위키 주소를 직접 넣어도 같은 창에서 열림.
+   다른 사이트 주소만 새 창으로. (이미 저장된 링크에도 적용) */
+const WIKI_HOSTS = ["gembaba-wiki.pages.dev"];
+function isOwnWikiUrl(u) {
+  try {
+    const url = new URL(String(u || "").trim(), location.href);
+    const h = url.hostname.toLowerCase();
+    return h === location.hostname.toLowerCase() || WIKI_HOSTS.some(w => h === w || h.endsWith("." + w));
+  } catch (e) { return false; }
+}
+function isExternalUrl(u) { return /^https?:\/\//i.test(String(u || "").trim()) && !isOwnWikiUrl(u); }
+document.addEventListener("click", e => {
+  if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest && e.target.closest('a[target="_blank"][href]');
+  if (!a || a.closest("[contenteditable='true']") || !isOwnWikiUrl(a.getAttribute("href"))) return;
+  e.preventDefault();
+  location.href = a.href;
+});
+</script>
+<script>
 /* ==================== 상단 분류 태그: 링크 연결 (모든 문서 공통) ====================
    분류 하나하나에 위키 문서나 다른 주소(URL)를 연결할 수 있음.
    저장 모양: 예전처럼 "이름" 글자만 있거나, { name: "이름", url: "주소" }
@@ -90,7 +111,7 @@ const CatTags = (function () {
   const nameOf = t => typeof t === "string" ? t : String((t && t.name) || "");
   const urlOf = t => (t && typeof t === "object" && t.url) ? String(t.url).trim() : "";
   const safeUrl = u => /^\s*(javascript|vbscript|livescript|data)\s*:/i.test(String(u || "").replace(/[\u0000- ]+/g, "")) ? "" : String(u || "").trim();
-  const isExt = u => /^https?:\/\//i.test(u);
+  const isExt = u => isExternalUrl(u);
   const BASE_DOCS = [["index.html", "던전 앤 스톤 (대문)"], ["numbers.html", "던전 앤 스톤/넘버스 정보"]];
 
   function hrefOf(t) {
@@ -2890,7 +2911,7 @@ const CatTags = (function () {
 
   function makeMainArticleRefHtml(url, label) {
     const safeUrl = url.replace(/"/g, "&quot;");
-    const isExt = /^https?:\/\//i.test(url);
+    const isExt = isExternalUrl(url);
     const linkTag = isExt
       ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
       : `<a href="${safeUrl}">${label}</a>`;
@@ -3412,7 +3433,7 @@ const CatTags = (function () {
     if (mode === "badge") {
       insertedHtml = makeMainArticleRefHtml(url, label);
     } else {
-      const isExternal = /^https?:\/\//i.test(url);
+      const isExternal = isExternalUrl(url);
       const safeUrl = url.replace(/"/g, "&quot;");
       insertedHtml = isExternal
         ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${label}</a>`
@@ -5792,7 +5813,7 @@ const CatTags = (function () {
       let linkHtml = "";
       if (item.linkUrl && item.linkUrl.trim()) {
         const rawUrl = item.linkUrl.trim().replace(/"/g, "&quot;");
-        const isExt = /^https?:\/\//i.test(rawUrl);
+        const isExt = isExternalUrl(rawUrl);
         linkHtml = `<div style="margin-top:6px;"><a href="${rawUrl}" ${isExt ? 'target="_blank" rel="noopener noreferrer"' : ""}><i class=ic-link></i> 연결된 페이지/URL 열기</a></div>`;
       }
 
@@ -6235,7 +6256,7 @@ const CatTags = (function () {
       if (isSub) li.classList.add("toc-sub");
       if (refUrl) {
         const safeRefUrl = escapeHtmlText(refUrl);
-        const isExternal = /^https?:\/\//i.test(refUrl);
+        const isExternal = isExternalUrl(refUrl);
         const extAttr = isExternal ? ` target="_blank" rel="noopener noreferrer"` : "";
         li.innerHTML = `<a href="${safeRefUrl}" class="toc-num-link"${extAttr}>${num}.</a><a href="${safeRefUrl}" class="toc-sec-link"${extAttr}>${escapeHtmlText(sec.heading)}</a>`;
       } else {
@@ -7444,7 +7465,7 @@ const CatTags = (function () {
     const fig = e.target.closest(".section-body .wiki-figure[data-link]");
     if (!fig || fig.closest(".visual-editor") || e.target.closest(".fig-nav, .fig-dots")) return;
     const url = fig.dataset.link;
-    if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener"); else location.href = url;
+    if (isExternalUrl(url)) window.open(url, "_blank", "noopener"); else location.href = url;
   });
 
   // 편집 칸 안에서 커서·선택이 바뀔 때마다 위치 기억
