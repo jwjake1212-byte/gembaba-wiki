@@ -1,0 +1,2280 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>던전 앤 스톤/넘버스 정보 - 겜바바 뉴비 가이드</title>
+<script src="wiki-sync.js"></script>
+<script>
+/* ===== 방문 기록: 사이트에 들어온 사람 수 · 횟수 통계용 (기록만 하고, 보는 건 관리자 키로만) =====
+   사람 = 브라우저 하나 / 방문 = 30분 넘게 쉬었다가 다시 오면 1번 / 페이지 = 문서를 연 횟수 */
+(function () {
+  try {
+    if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined") return;
+    const rid = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+    const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+    let visitor = get("gembaba_visitor_id");
+    if (!visitor || visitor.length < 8) { visitor = rid(); set("gembaba_visitor_id", visitor); }
+    let sess = null;
+    try { sess = JSON.parse(get("gembaba_visit_session") || "null"); } catch (e) {}
+    const now = Date.now();
+    if (!sess || !sess.id || now - (sess.t || 0) > 30 * 60 * 1000) sess = { id: rid() };
+    sess.t = now;
+    set("gembaba_visit_session", JSON.stringify(sess));
+    const q = new URLSearchParams(location.search);
+    const file = decodeURIComponent(location.pathname.split("/").pop() || "") || "index.html";
+    const origFile = file === "newbie.html" ? "index.html" : file.replace(/^newbie-/, "");
+    const page = ("뉴비:" + origFile + (q.get("doc") ? "?doc=" + q.get("doc") : "")).slice(0, 120);
+    fetch(`${SUPABASE_URL}/rest/v1/site_visits`, {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Prefer: "return=minimal" },
+      body: JSON.stringify({ visitor_id: visitor, session_id: sess.id, page })
+    }).catch(() => {});
+  } catch (e) {}
+})();
+</script>
+<script>
+/* ==================== 뉴비용 위키 ====================
+   원래 위키와 같은 데이터를 그대로 읽어 오되, 아래 규칙에 걸리는 항목은 숨기고 편집은 막음.
+   숨길 것을 바꾸고 싶으면 이 NEWBIE_RULES 만 고치면 됨 (뉴비용 파일 3개 모두 같은 내용으로) */
+window.NEWBIE_MODE = true;
+const NEWBIE_RULES = {
+  // 정수: 이 등급 '이하 숫자'는 숨김. 4 → 1~4등급 숨김, 9~5등급만 보임
+  hideEssenceGradeAtOrBelow: 4,
+  // 넘버스: 이 등급은 통째로 숨김. 예: ["시크릿 넘버스"]
+  hideNumbersTiers: [],
+  // 이름(또는 문서 제목)에 이 글자가 들어가면 숨김. 넘버스·정수·문서 모두 해당
+  hideNames: [
+    "신록거창",
+  ],
+};
+(function () {
+  if (typeof WikiSync === "undefined" || !WikiSync) return;
+  const R = NEWBIE_RULES;
+  const nameHidden = t => { const s = String(t || ""); return R.hideNames.some(n => n && s.includes(n)); };
+  const gradeHidden = v => { const m = String(v || "").match(/(\d+)\s*등급/); return !!m && parseInt(m[1], 10) <= R.hideEssenceGradeAtOrBelow; };
+  const itemHidden = it => {
+    if (!it || typeof it !== "object") return false;
+    if (nameHidden(it.name)) return true;
+    if (R.hideNumbersTiers.includes(String(it.tier || "").trim())) return true;
+    if (gradeHidden(it.tier)) return true;
+    if (it.attrs && typeof it.attrs === "object" && Object.values(it.attrs).some(gradeHidden)) return true;
+    return false;
+  };
+  // 문서 안에 적힌 위키 링크(index.html 등)도 뉴비용 파일로 바꿔서, 눌러도 원래 위키로 안 넘어가게
+  const LINK_MAP = { "index.html": "newbie.html", "numbers.html": "newbie-numbers.html", "page.html": "newbie-page.html" };
+  const relink = doc => { try { return JSON.parse(JSON.stringify(doc).replace(/(^|[^\w\-\/])(index|numbers|page)\.html/g, (m, pre, n) => pre + LINK_MAP[n + ".html"])); } catch (e) { return doc; } };
+  const filterDoc = doc => {
+    if (!doc || typeof doc !== "object") return doc;
+    doc = relink(doc);
+    if (Array.isArray(doc)) return doc.filter(x => !(x && typeof x === "object" && nameHidden(x.title)));
+    if (doc.title && nameHidden(doc.title)) {
+      doc.sections = [{ id: "s1", heading: "안내", body: "<p>이 문서는 뉴비용 위키에서는 볼 수 없어요.</p>" }];
+      doc.items = []; doc.footnotes = []; doc.topImage = null;
+      return doc;
+    }
+    if (Array.isArray(doc.items)) doc.items = doc.items.filter(it => !itemHidden(it));
+    return doc;
+  };
+  const origLoad = WikiSync.loadDoc;
+  WikiSync.loadDoc = async function () { return filterDoc(await origLoad.apply(this, arguments)); };
+  // 수정 기록에는 숨긴 항목이 그대로 들어 있어서 안 보여 줌
+  WikiSync.loadRevisions = async function () { return []; };
+  // 읽기 전용
+  WikiSync.saveDocAndRevision = function () { return Promise.reject(new Error("뉴비용 위키는 읽기 전용")); };
+})();
+document.addEventListener("DOMContentLoaded", () => {
+  document.body.classList.add("newbie");
+  window.toggleEditMode = function () {};
+});
+</script>
+<style>
+  /* 뉴비용: 편집·기록·관리 버튼은 전부 숨김 */
+  body.newbie .edit-only, body.newbie .edit-mode-bar, body.newbie .sec-actions, body.newbie .top-media-add,
+  body.newbie .garpas-admin-link, body.newbie .card-mini-btn, body.newbie .more-wrap,
+  body.newbie [onclick*="toggleEditMode"], body.newbie [onclick*="openHistoryModal"], body.newbie [onclick*="openQuickCreateDoc"],
+  body.newbie [onclick*="openCreateDocModal"], body.newbie [onclick*="openSectionEditor"], body.newbie [onclick*="openTitleEditor"],
+  body.newbie [onclick*="openItemEditor"], body.newbie [onclick*="openOverviewEditor"], body.newbie [onclick*="openGarpasAdmin"],
+  body.newbie [onclick*="openTopMediaModal"], body.newbie [onclick*="openCardSectionTitleModal"], body.newbie [onclick*="openFilterGroupModal"],
+  body.newbie [onclick*="addDocCategoryTag"], body.newbie [onclick*="removeDocCategoryTag"], body.newbie [onclick*="openMapGridModal"],
+  body.newbie [onclick*="renameMapSectionTitle"], body.newbie [onclick*="addNewMapLayer"], body.newbie [onclick*="deleteActiveMapLayer"],
+  body.newbie [onclick*="renameActiveMapLayer"], body.newbie [onclick*="saveMapDataNow"],
+  body.newbie .nav-dropdown, body.newbie a[href*="new=1"], body.newbie li:has(> a[href*="new=1"])
+  { display: none !important; }
+</style>
+<script>
+/* ===== 안전 필터: 서버에서 불러온 문서 내용 속 숨은 스크립트·위험한 링크를 지움 =====
+   굵게·색·사진·표·링크 같은 보통 서식은 그대로 둠. 모든 방문자에게 적용됨. */
+(function () {
+  const DROP_TAGS = new Set(["script", "iframe", "frame", "frameset", "object", "embed", "applet", "link", "meta", "base",
+    "form", "input", "textarea", "select", "option", "style", "template", "portal", "math", "foreignobject",
+    "animate", "animatemotion", "animatetransform", "set", "handler", "noembed", "noframes", "xmp", "plaintext"]);
+  const URL_ATTRS = new Set(["href", "src", "xlink:href", "action", "formaction", "background", "poster", "data", "codebase", "cite", "data-link", "srcset", "ping"]);
+  const BAD_URL = /^(javascript|vbscript|livescript|mocha|data:(?!image\/(png|jpe?g|gif|webp|svg\+xml)[;,]))/i;
+  function badUrl(v) { return BAD_URL.test(String(v || "").replace(/[\u0000- \u007f-\u009f]+/g, "").replace(/&#?[a-z0-9]+;?/gi, "x")); }
+  function cleanHtml(html) {
+    const t = document.createElement("template");
+    t.innerHTML = html; // template 안은 실행되지 않음
+    t.content.querySelectorAll("*").forEach(el => {
+      if (!el.isConnected && !t.content.contains(el)) return;
+      const tag = el.localName.toLowerCase();
+      if (DROP_TAGS.has(tag)) { el.remove(); return; }
+      [...el.attributes].forEach(a => {
+        const n = a.name.toLowerCase();
+        if (n.startsWith("on") || n === "srcdoc" || n === "formaction" || n === "is") { el.removeAttribute(a.name); return; }
+        if (URL_ATTRS.has(n) && badUrl(a.value)) { el.removeAttribute(a.name); return; }
+        if (n === "style" && /expression\s*\(|javascript:|vbscript:|behavior\s*:|-moz-binding|@import/i.test(a.value)) el.removeAttribute(a.name);
+      });
+    });
+    return t.innerHTML;
+  }
+  function cleanValue(v, depth) {
+    if (depth > 40) return v;
+    if (typeof v === "string") {
+      if (badUrl(v.trim())) return "";
+      return /<[a-zA-Z!\/?]/.test(v) ? cleanHtml(v) : v;
+    }
+    if (Array.isArray(v)) return v.map(x => cleanValue(x, depth + 1));
+    if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[k] = cleanValue(v[k], depth + 1); return o; }
+    return v;
+  }
+  window.wikiCleanHtml = cleanHtml;
+  window.wikiCleanValue = v => cleanValue(v, 0);
+  if (typeof WikiSync !== "undefined" && WikiSync) {
+    const origLoad = WikiSync.loadDoc, origRevs = WikiSync.loadRevisions;
+    if (origLoad) WikiSync.loadDoc = async function () { return cleanValue(await origLoad.apply(this, arguments), 0); };
+    if (origRevs) WikiSync.loadRevisions = async function () { return cleanValue(await origRevs.apply(this, arguments), 0); };
+  }
+})();
+</script>
+<style>
+  :root {
+    --bg-body: #141517; --bg-card: #1c1d1f; --header-bg: #242629;
+    --text-main: #dddddd; --text-title: #ffffff; --text-muted: #999999;
+    --border-color: #33353a; --border-box: #44474e;
+    --accent-color: #e69d35; --accent-hover: #c47f1d;
+    --hover-bg: #2a2c30; --radius-sm: 6px; --radius-md: 8px;
+    --popup-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    --card-bg-start: #182328; --card-bg-end: #12181c;
+    --card-border: #b5945b; --card-gem: #67c5cc;
+    --card-title: #f2c265; --card-stat: #67baf0;
+    --card-text: #e4e1d8; --card-muted: #9ea8ac;
+  }
+  body.light-mode {
+    --bg-body: #f5f6f7; --bg-card: #ffffff; --header-bg: #008275;
+    --text-main: #373a3c; --text-title: #111111; --text-muted: #777777;
+    --border-color: #e1e8ed; --border-box: #d0d7de;
+    --accent-color: #0275d8; --accent-hover: #0157a3;
+    --hover-bg: #f4f5f7;
+    --popup-shadow: 0 4px 16px rgba(0, 0, 0, 0.16);
+    --card-bg-start: #eef4f6; --card-bg-end: #e3ecef;
+    --card-border: #008275; --card-gem: #0275d8;
+    --card-title: #00665c; --card-stat: #0157a3;
+    --card-text: #222629; --card-muted: #5c666b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+  html, body { overflow-x: hidden; width: 100%; }
+  body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.65; font-size: 15px; transition: 0.2s; word-break: keep-all; overflow-wrap: break-word; }
+
+  a { color: var(--accent-color); text-decoration: none; transition: color 0.15s ease; }
+  a:hover { color: var(--accent-hover); text-decoration: underline; }
+
+  header { background-color: var(--header-bg); color: #fff; padding: 0 16px; min-height: 48px; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid var(--border-color); }
+  .header-inner { width: 100%; max-width: 1200px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .nav-left { display: flex; align-items: center; gap: 18px; font-weight: bold; font-size: 14px; flex-wrap: wrap; }
+  .logo { display: flex; align-items: center; gap: 8px; cursor: pointer; text-decoration: none; color: #fff; white-space: nowrap; flex-shrink: 0; }
+  .logo-text { font-size: 19px; font-weight: 800; letter-spacing: -0.8px; display: flex; align-items: center; white-space: nowrap; }
+  .logo-sub { font-size: 11px; font-weight: 700; background: var(--accent-color); color: #141517; padding: 1px 7px; border-radius: 10px; margin-left: 6px; white-space: nowrap; }
+  body.light-mode .logo-sub { background: rgba(255,255,255,0.25); color: #fff; }
+
+  .nav-item { cursor: pointer; opacity: 0.92; white-space: nowrap; }
+  .nav-item:hover { opacity: 1; color: var(--accent-color); }
+
+  .nav-dropdown { position: relative; display: inline-flex; align-items: center; }
+  .nav-dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0; margin-top: 8px; min-width: 165px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .nav-dropdown.open .nav-dropdown-menu { display: block; }
+  .nav-dropdown-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 14px; text-align: left; font-size: 13px; font-weight: normal; cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-dropdown-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  .nav-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .random-btn { background: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-box); border-radius: var(--radius-sm); width: 32px; height: 32px; cursor: pointer; font-size: 14px; flex-shrink: 0; }
+  .search-box { background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm); height: 32px; padding: 0 8px; display: flex; align-items: center; }
+  .search-box input { border: none; outline: none; font-size: 13px; width: 155px; background: transparent; color: var(--text-main); }
+  .search-box button { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 13px; padding: 0 4px; flex-shrink: 0; }
+  .icon-btn { background: transparent; color: #fff; border: none; font-size: 16px; cursor: pointer; padding: 5px 6px; border-radius: var(--radius-sm); flex-shrink: 0; }
+
+  .container { max-width: 1200px; margin: 16px auto; display: flex; gap: 16px; padding: 0 15px; }
+  .main-content { flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 28px 30px; min-width: 0; }
+  .sidebar { width: 280px; flex-shrink: 0; }
+
+  .parent-banner { border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 13.5px; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .doc-top { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+  .doc-title-area { min-width: 0; }
+  .doc-title-area .doc-title { font-size: 30px; font-weight: bold; color: var(--text-title); line-height: 1.25; }
+  .doc-title-area .doc-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 6px; }
+  .btn-group { display: flex; flex-wrap: wrap; border: 1px solid var(--border-box); border-radius: var(--radius-sm); overflow: visible; background: var(--bg-card); position: relative; }
+  .btn-group > button { background: var(--bg-card); border: none; border-right: 1px solid var(--border-box); padding: 6px 11px; font-size: 13px; cursor: pointer; color: var(--text-main); display: flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .btn-group > button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+  .btn-group > button:hover, .more-btn:hover { background: var(--hover-bg); color: var(--accent-color); }
+  .btn-group > button.active-edit { background: var(--hover-bg); color: var(--accent-color); font-weight: bold; }
+
+  .more-wrap { position: relative; display: flex; }
+  .more-btn { background: var(--bg-card); border: none; padding: 6px 10px; font-size: 13px; cursor: pointer; color: var(--text-main); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+  .more-menu {
+    display: none; position: absolute; right: 0; top: 100%; margin-top: 4px; min-width: 165px;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-sm);
+    box-shadow: var(--popup-shadow); z-index: 1500; padding: 4px 0;
+  }
+  .more-wrap.open .more-menu { display: block; }
+  .more-menu button {
+    width: 100%; background: transparent; border: none; color: var(--text-main);
+    padding: 8px 13px; text-align: left; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .more-menu button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  .edit-mode-bar {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    background: var(--hover-bg); border: 1px solid var(--border-box); border-left: 4px solid var(--accent-color);
+    border-radius: var(--radius-sm); padding: 9px 14px; margin-bottom: 18px; font-size: 13px;
+  }
+  body.edit-mode .edit-mode-bar { display: flex; }
+  .edit-mode-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .edit-only { display: none !important; }
+  body.edit-mode .edit-only { display: inline-flex !important; }
+
+  .category-box { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 7px 14px; font-size: 13.5px; margin-bottom: 22px; line-height: 1.6; }
+  .category-box span { color: var(--text-main); font-weight: bold; margin-right: 6px; }
+
+  .toc { border: 1px solid var(--border-box); border-radius: var(--radius-sm); padding: 14px 20px; display: inline-block; min-width: 220px; font-size: 14px; margin-bottom: 24px; }
+  .toc-header { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 15px; margin-bottom: 10px; color: var(--text-title); cursor: pointer; }
+  .toc ul { list-style: none; padding-left: 0; }
+  .toc li { margin: 6px 0; color: var(--text-main); font-weight: normal; display: flex; align-items: baseline; gap: 4px; }
+  .toc .toc-num-link { color: var(--accent-color); font-weight: normal; text-decoration: none; cursor: pointer; flex-shrink: 0; }
+  .toc .toc-num-link:hover { color: var(--accent-hover); text-decoration: underline; }
+  .toc .toc-sec-link { color: inherit; font-weight: normal; text-decoration: none; cursor: pointer; }
+  .toc .toc-sec-link:hover { text-decoration: underline; }
+
+  h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
+  p { margin-bottom: 12px; line-height: 1.65; }
+
+  .overview-note {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    background: var(--hover-bg);
+    border-left: 3px solid var(--accent-color);
+    padding: 8px 12px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 18px;
+    line-height: 1.55;
+  }
+
+  .filter-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 16px;
+  }
+  .filter-top-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-search {
+    flex: 1;
+    min-width: 200px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+  }
+  .filter-search:focus { border-color: var(--accent-color); }
+  .sort-select {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    color: var(--text-main);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+  }
+  .sort-select:focus { border-color: var(--accent-color); }
+  .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill-btn {
+    background: var(--bg-card);
+    border: 1px solid var(--border-box);
+    color: var(--text-main);
+    padding: 5px 11px;
+    border-radius: 16px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: 0.15s;
+    white-space: nowrap;
+  }
+  .pill-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .pill-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #141517;
+    font-weight: bold;
+  }
+  body.light-mode .pill-btn.active { color: #ffffff; }
+
+  .result-count { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+
+  .numbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+  .ingame-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: linear-gradient(180deg, var(--card-bg-start) 0%, var(--card-bg-end) 100%);
+    border: 1.5px solid var(--card-border);
+    border-radius: 8px;
+    padding: 16px 18px;
+    color: var(--card-text);
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s ease, border-color 0.15s ease;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  .ingame-card:hover { transform: translateY(-2px); border-color: var(--accent-color); }
+  .ingame-card::before, .ingame-card::after { content: "◆"; position: absolute; font-size: 9px; color: var(--card-gem); line-height: 1; }
+  .ingame-card::before { top: 5px; left: 6px; }
+  .ingame-card::after { top: 5px; right: 6px; }
+
+  .card-title { font-size: 18.5px; font-weight: 800; color: var(--card-title); letter-spacing: -0.3px; margin-bottom: 2px; line-height: 1.35; }
+  .new-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #ff5252, #ff1744);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 6px rgba(255, 23, 68, 0.45);
+  }
+  .card-slot { font-size: 13px; color: var(--card-muted); margin-bottom: 8px; line-height: 1.4; }
+  .card-item-level { font-size: 13.5px; font-weight: 700; color: var(--card-stat); margin-bottom: 4px; line-height: 1.4; }
+  .card-meta-line { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(181, 148, 91, 0.25); line-height: 1.4; }
+  .meta-gold { color: var(--card-title); }
+  .meta-indestructible { color: var(--card-muted); }
+  .card-indestructible-line { font-size: 13px; font-weight: 600; color: var(--card-muted); margin-bottom: 6px; line-height: 1.4; }
+  .card-warning { font-size: 13px; font-weight: 700; color: #e06363; margin-bottom: 6px; line-height: 1.45; }
+  .card-req { font-size: 13px; font-weight: 600; color: var(--card-muted); margin-bottom: 6px; line-height: 1.45; }
+  .card-weapon-tags { font-size: 13px; color: var(--card-muted); margin-bottom: 6px; line-height: 1.5; }
+  .card-stats { list-style: none; margin: 0 0 8px 0; padding: 0; }
+  .card-stats li { font-size: 13.5px; font-weight: 700; color: var(--card-stat); line-height: 1.5; margin-bottom: 2px; }
+  .card-lore { font-size: 13.5px; color: var(--card-text); margin-bottom: 8px; line-height: 1.55; }
+  .card-effects { list-style: none; margin: 0 0 8px 0; padding: 0; }
+  .card-effects li { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin-bottom: 3px; }
+  .card-active { font-size: 13.5px; color: var(--card-text); line-height: 1.55; margin: 4px 0 8px; }
+  .active-name { color: var(--card-title); font-weight: 700; }
+  .active-cool { color: var(--card-muted); }
+  .card-subnote { font-size: 12.5px; color: var(--card-muted); margin-bottom: 6px; line-height: 1.5; }
+  .card-condition { font-size: 13px; font-weight: 600; color: var(--card-stat); margin-top: 4px; line-height: 1.45; }
+  /* 아직 모르는 정보: ? 로 잠긴 칸 */
+  .card-locked { position: relative; margin: 4px 0 10px; padding: 14px 12px 12px; border: 1px dashed rgba(158, 168, 172, 0.45); border-radius: 6px; text-align: center; color: var(--card-muted, #9ea8ac);
+    background: repeating-linear-gradient(135deg, rgba(128,128,128,0.07) 0 8px, rgba(128,128,128,0.02) 8px 16px); }
+  .card-locked .ic-lock { font-size: 20px; opacity: 0.8; }
+  .card-locked .lk-q { font-size: 22px; font-weight: 900; letter-spacing: 6px; margin: 2px 0 8px; opacity: 0.75; }
+  .card-locked .lk-bars { display: flex; flex-direction: column; gap: 6px; align-items: center; margin-bottom: 8px; }
+  .card-locked .lk-bars span { display: block; height: 8px; border-radius: 4px; background: rgba(128,128,128,0.22); }
+  .card-locked .lk-bars span:nth-child(1) { width: 78%; } .card-locked .lk-bars span:nth-child(2) { width: 62%; } .card-locked .lk-bars span:nth-child(3) { width: 70%; }
+  .card-locked .lk-text { font-size: 12.5px; }
+  .card-locked.big { flex: 1; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; min-height: 190px; padding: 16px 10px; margin: 4px 0 10px; overflow: hidden; }
+  .card-locked .lk-big { font-size: 150px; font-weight: 900; line-height: 1; opacity: 0.55; user-select: none; }
+  .card-locked .lk-small { font-size: 12px; opacity: 0.75; letter-spacing: 0.2px; }
+  .card-locked.small { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 10px; font-size: 12.5px; margin-top: 2px; }
+  .card-locked.small .ic-lock { font-size: 14px; }
+  .card-locked.small b { letter-spacing: 2px; }
+  .card-source { margin-top: auto; padding-top: 10px; border-top: 1px dashed rgba(158, 168, 172, 0.25); font-size: 12.5px; color: var(--card-muted); line-height: 1.45; }
+  .card-source-label { color: var(--card-title); font-weight: 700; margin-right: 4px; }
+  .card-actions { gap: 6px; margin-top: 8px; }
+  .card-mini-btn { background: rgba(128, 128, 128, 0.12); border: 1px solid var(--card-border); color: var(--card-title); font-size: 11.5px; padding: 3px 8px; border-radius: 4px; cursor: pointer; }
+  .card-mini-btn:hover { background: rgba(230, 157, 53, 0.22); }
+
+  .c-green { color: #52c45a; font-weight: 700; }
+  .c-red { color: #e05252; font-weight: 700; }
+  .c-yellow { color: #e5b842; font-weight: 700; }
+
+  /* ===== 가르파스의 목걸이 (넘버스 뽑기, 재미용) ===== */
+  .garpas-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; background: none; border: none; padding: 12px 12px 14px; cursor: pointer; color: var(--text-main); }
+  .garpas-art { width: 150px; height: 165px; display: block; transition: transform 0.2s ease, filter 0.2s ease; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35)); }
+  .garpas-art svg { width: 100%; height: 100%; display: block; }
+  .garpas-btn:hover .garpas-art { transform: translateY(-3px) rotate(-3deg); filter: drop-shadow(0 0 14px rgba(95, 208, 216, 0.55)); }
+  .garpas-cap { font-size: 13.5px; font-weight: 800; color: var(--accent-color); }
+  .garpas-sub { font-size: 11.5px; color: var(--text-muted); }
+  .gem-swirl { transform-origin: 100px 150px; animation: gemSwirl 6s linear infinite; }
+  @keyframes gemSwirl { to { transform: rotate(360deg); } }
+
+  .gacha-ov { position: fixed; inset: 0; z-index: 4000; display: none; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 45%, rgba(20, 24, 32, 0.88), rgba(0, 0, 0, 0.96)); cursor: pointer; overflow: hidden; --tc: #67baf0; }
+  .gacha-ov.open { display: flex; }
+  .gacha-stage { position: relative; width: min(420px, 94vw); height: min(640px, 92vh); display: flex; align-items: center; justify-content: center; }
+  .gacha-neck { position: absolute; left: 50%; top: 50%; width: 260px; height: 286px; margin: -170px 0 0 -130px; transform-origin: 50% 0; opacity: 0; }
+  .gacha-neck svg { width: 100%; height: 100%; overflow: visible; }
+  .gacha-ov.ph-in .gacha-neck { animation: neckIn 0.7s cubic-bezier(.2,1.4,.4,1) forwards, neckSwing 1.6s ease-in-out 0.7s infinite alternate; }
+  @keyframes neckIn { from { opacity: 0; transform: translateY(-60px) scale(0.6); } to { opacity: 1; transform: none; } }
+  @keyframes neckSwing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  .gacha-ov.ph-charge .gacha-neck { opacity: 1; animation: neckShake 0.12s linear infinite; }
+  .gacha-ov.ph-charge.lv2 .gacha-neck { animation-duration: 0.09s; }
+  .gacha-ov.ph-charge.lv3 .gacha-neck { animation-duration: 0.07s; }
+  .gacha-ov.ph-charge.lv4 .gacha-neck { animation-duration: 0.05s; }
+  @keyframes neckShake { 0% { transform: translate(0,0); } 25% { transform: translate(-2px,1px); } 50% { transform: translate(2px,-1px); } 75% { transform: translate(-1px,-2px); } 100% { transform: translate(1px,2px); } }
+  .gacha-neck .g-gem { transition: fill 0.25s ease; }
+  .gacha-neck .g-glow { opacity: 0; transition: opacity 0.3s ease; }
+  .gacha-ov.ph-charge .gacha-neck .g-glow { opacity: 0.9; animation: glowPulse 0.5s ease-in-out infinite alternate; }
+  @keyframes glowPulse { from { transform: scale(0.9); } to { transform: scale(1.25); } }
+  .gacha-neck .g-glow { transform-origin: 130px 195px; }
+  .gacha-ov.ph-burst .gacha-neck, .gacha-ov.ph-result .gacha-neck { opacity: 0; transition: opacity 0.35s ease; animation: none; }
+
+  .gacha-stones { position: absolute; inset: 0; pointer-events: none; }
+  .gacha-stone { position: absolute; left: 50%; top: 50%; width: 12px; height: 15px; margin: -7px 0 0 -6px; clip-path: polygon(50% 0, 100% 40%, 75% 100%, 25% 100%, 0 40%); background: linear-gradient(160deg, #e6f6ff, #7aa9c9 60%, #3c5d78); opacity: 0; animation: stoneIn 0.75s ease-in forwards; }
+  @keyframes stoneIn { 0% { opacity: 0; transform: translate(var(--sx), var(--sy)) rotate(0); } 15% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(0, 25px) rotate(540deg) scale(0.3); } }
+
+  .gacha-rays { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; opacity: 0; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--tc) 55%, transparent) 0deg 7deg, transparent 7deg 22deg);
+    -webkit-mask: radial-gradient(circle, #000 0, rgba(0,0,0,0.6) 25%, transparent 60%); mask: radial-gradient(circle, #000 0, rgba(0,0,0,0.6) 25%, transparent 60%); }
+  .gacha-ov.ph-charge.lv3 .gacha-rays, .gacha-ov.ph-charge.lv4 .gacha-rays { opacity: 0.35; animation: raysSpin 5s linear infinite; transition: opacity 0.4s; }
+  .gacha-ov.ph-result .gacha-rays { opacity: 0.55; animation: raysSpin 14s linear infinite; }
+  .gacha-ov.ph-result.lv0 .gacha-rays { opacity: 0.18; }
+  @keyframes raysSpin { to { transform: rotate(360deg); } }
+
+  .gacha-flash { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle, #fff 0, var(--tc) 45%, transparent 70%); opacity: 0; pointer-events: none; }
+  .gacha-ov.ph-burst .gacha-flash { animation: flashBoom 0.55s ease-out forwards; }
+  @keyframes flashBoom { 0% { opacity: 1; transform: scale(0.5); } 60% { opacity: 1; transform: scale(30); } 100% { opacity: 0; transform: scale(40); } }
+
+  .gacha-result { position: relative; display: none; flex-direction: column; align-items: stretch; gap: 10px; width: 100%; max-height: 100%; cursor: default; }
+  .gacha-ov.ph-result .gacha-result { display: flex; animation: resultIn 0.45s cubic-bezier(.2,1.3,.4,1); }
+  @keyframes resultIn { from { opacity: 0; transform: scale(0.7) translateY(20px); } to { opacity: 1; transform: none; } }
+  .gacha-banner { text-align: center; color: #fff; }
+  .gacha-banner .gb-tier { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: 1px; padding: 3px 12px; border-radius: 999px; background: color-mix(in srgb, var(--tc) 25%, transparent); border: 1px solid var(--tc); color: var(--tc); }
+  .gacha-ov.tier-secret .gb-tier { background: linear-gradient(90deg, #ff5a4f, #f2c265, #6fdc8c, #67baf0, #b07cff); color: #111; border-color: #fff; }
+  .gacha-banner .gb-no { font-size: 40px; font-weight: 900; line-height: 1.1; margin-top: 6px; color: var(--tc); text-shadow: 0 0 18px var(--tc); font-variant-numeric: tabular-nums; }
+  .gacha-banner .gb-rate { font-size: 12px; color: #aab; margin-top: 2px; }
+  .gacha-card { overflow-y: auto; max-height: 52vh; box-shadow: 0 0 28px color-mix(in srgb, var(--tc) 60%, transparent) !important; border-color: var(--tc) !important; cursor: auto; }
+  .gacha-card:hover { transform: none; }
+  .gacha-card .card-actions { display: none !important; }
+  .gacha-btns { display: flex; gap: 8px; justify-content: center; }
+  .gacha-btns button { border-radius: 6px; padding: 8px 16px; font-size: 13.5px; font-weight: 700; cursor: pointer; border: 1px solid #555; background: #2a2c30; color: #eee; }
+  .gacha-btns button.primary { background: var(--accent-color); border-color: var(--accent-color); color: #111; }
+  .gacha-hint { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; color: rgba(255,255,255,0.45); pointer-events: none; }
+  .gacha-ov.ph-result .gacha-hint { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .gacha-neck, .gacha-rays, .gem-swirl { animation: none !important; } }
+  /* 2. 가르파스의 목걸이 문단 */
+  .garpas-sec { display: flex; gap: 22px; align-items: center; border: 1px solid var(--border-box); border-radius: var(--radius-md); background: radial-gradient(circle at 18% 50%, rgba(95, 208, 216, 0.10), transparent 55%), var(--bg-card); padding: 18px 20px; margin-bottom: 8px; }
+  .garpas-fold { cursor: pointer; user-select: none; }
+  .garpas-sec.folded { display: none; }
+  .garpas-sec-art { flex-shrink: 0; width: 170px; height: 187px; padding: 0; border: none; background: none; cursor: pointer; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.35)); transition: transform 0.2s ease, filter 0.2s ease; }
+  .garpas-sec-art svg { width: 100%; height: 100%; display: block; }
+  .garpas-sec-art:hover { transform: translateY(-4px) rotate(-3deg); filter: drop-shadow(0 0 18px rgba(95, 208, 216, 0.6)); }
+  .garpas-sec-body { flex: 1; min-width: 0; }
+  .garpas-sec-body p { margin: 0 0 8px; }
+  .garpas-note { font-size: 13px; color: var(--text-muted); }
+  .garpas-odds { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .garpas-odds span { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid currentColor; background: color-mix(in srgb, currentColor 12%, transparent); }
+  .garpas-odds span.secret { color: var(--text-title); }
+  .garpas-go { background: var(--accent-color); color: #111; border: none; border-radius: 6px; padding: 9px 18px; font-size: 14px; font-weight: 800; cursor: pointer; }
+  .garpas-go:hover { background: var(--accent-hover); }
+  .garpas-log-wrap { margin-top: 14px; }
+  .garpas-sec { position: relative; }
+  .garpas-admin-link { position: absolute; right: 10px; bottom: 8px; background: none; border: none; padding: 2px 4px; font-size: 11px; color: var(--text-muted); opacity: 0.35; cursor: pointer; }
+  .garpas-admin-link:hover { opacity: 0.9; text-decoration: underline; }
+  .garpas-admin-msg { min-height: 18px; font-size: 12.5px; color: #e5484d; margin: -4px 0 6px; }
+  .ga-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .ga-box { border: 1px solid var(--border-box); border-radius: 6px; padding: 10px 12px; background: var(--hover-bg); }
+  .ga-box .ga-k { font-size: 12px; color: var(--text-muted); }
+  .ga-box .ga-v { font-size: 22px; font-weight: 800; color: var(--text-title); line-height: 1.3; }
+  .ga-box .ga-v small { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+  .ga-h { font-size: 13px; font-weight: 800; margin: 10px 0 6px; color: var(--text-title); }
+  .ga-list { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+  .ga-list li { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px dashed var(--border-box); }
+  .ga-note { font-size: 11.5px; color: var(--text-muted); margin-top: 10px; }
+  .ga-sec { font-size: 14.5px; font-weight: 800; color: var(--accent-color); margin: 4px 0 8px; }
+  .ga-sec + .ga-grid { margin-top: 0; }
+  .ga-divider { border: none; border-top: 1px solid var(--border-box); margin: 16px 0 12px; }
+  .ga-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .ga-days { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ga-days th, .ga-days td { padding: 5px 6px; border-bottom: 1px dashed var(--border-box); text-align: right; }
+  .ga-days th { color: var(--text-muted); font-weight: 600; font-size: 12px; }
+  .ga-days th:first-child, .ga-days td:first-child { text-align: left; }
+  .ga-days tr.today td { color: var(--accent-color); font-weight: 700; }
+  @media (max-width: 520px) { .ga-grid.three { grid-template-columns: 1fr 1fr; } }
+  .garpas-log-title { font-size: 12.5px; color: var(--text-muted); margin-bottom: 6px; }
+  .garpas-log { display: flex; flex-wrap: wrap; gap: 6px; }
+  .garpas-log a { font-size: 12.5px; padding: 3px 9px; border-radius: 5px; border: 1px solid var(--border-box); background: var(--hover-bg); text-decoration: none; cursor: pointer; }
+  @media (max-width: 600px) {
+    .garpas-sec { flex-direction: column; text-align: center; padding: 16px 14px; gap: 10px; }
+    .garpas-sec-art { width: 140px; height: 154px; }
+    .garpas-odds, .garpas-log { justify-content: center; }
+  }
+  .widget { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); margin-bottom: 15px; overflow: hidden; }
+  .widget-title { padding: 10px 15px; font-weight: bold; border-bottom: 1px solid var(--border-color); font-size: 14.5px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; }
+  .widget-list { list-style: none; }
+  .widget-list li { padding: 7px 15px; border-bottom: 1px solid var(--border-color); font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .widget-list li:last-child { border-bottom: none; }
+  .time { color: var(--text-muted); font-size: 11px; white-space: nowrap; flex-shrink: 0; }
+
+  .wiki-modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    z-index: 2000; align-items: center; justify-content: center; padding: 16px;
+  }
+  .wiki-modal-backdrop.open { display: flex; }
+  .wiki-modal {
+    width: 100%; max-width: 740px; max-height: 90vh; overflow-y: auto;
+    background: var(--bg-card); border: 1px solid var(--border-box); border-radius: var(--radius-md);
+    padding: 20px 22px; color: var(--text-main); box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border-box); }
+  .modal-head h3 { font-size: 18px; color: var(--text-title); }
+  .modal-close { background: transparent; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+  .form-row { margin-bottom: 12px; }
+  .form-row label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; color: var(--text-title); }
+  .label-with-btn { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .label-with-btn label { margin-bottom: 0; }
+  .mini-insert-btn {
+    background: var(--hover-bg);
+    border: 1px solid var(--border-box);
+    color: var(--accent-color);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mini-insert-btn:hover { border-color: var(--accent-color); background: rgba(230, 157, 53, 0.14); }
+  .form-row input, .form-row textarea, .form-row select {
+    width: 100%; background: var(--bg-body); border: 1px solid var(--border-box);
+    border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-main); font-size: 13.5px;
+  }
+  .form-row textarea { min-height: 75px; resize: vertical; }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1.2fr 2fr 1fr; gap: 10px; }
+  .modal-subbox {
+    border: 1px solid var(--border-box); background: var(--hover-bg);
+    border-radius: var(--radius-sm); padding: 12px; margin-bottom: 12px;
+  }
+  .modal-subbox-title { font-size: 13px; font-weight: bold; color: var(--accent-color); margin-bottom: 8px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-title); margin-bottom: 8px; }
+  .checkbox-row input[type="checkbox"] { width: auto; }
+  .tool-btn { background: var(--hover-bg); border: 1px solid var(--border-box); color: var(--text-main); padding: 4px 10px; border-radius: 5px; font-size: 12.5px; cursor: pointer; }
+  .tool-btn:hover { border-color: var(--accent-color); color: var(--accent-color); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .btn-primary { background: var(--accent-color); color: #141517; border: none; padding: 8px 14px; border-radius: var(--radius-sm); font-weight: bold; cursor: pointer; font-size: 13.5px; }
+  body.light-mode .btn-primary { color: #fff; }
+  .btn-secondary { background: var(--hover-bg); color: var(--text-main); border: 1px solid var(--border-box); padding: 8px 14px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13.5px; }
+  .btn-danger { background: #7f2424; color: #fff; border: none; padding: 6px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 12.5px; }
+  .history-item {
+    border: 1px solid var(--border-box); background: var(--hover-bg); border-radius: var(--radius-sm);
+    padding: 10px 12px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  .history-meta { font-size: 12.5px; color: var(--text-muted); }
+  .history-summary { font-size: 13.5px; color: var(--text-title); font-weight: 600; margin-top: 2px; }
+
+  .floating-nav { position: fixed; right: 14px; bottom: 14px; display: flex; flex-direction: column; border: 1px solid var(--border-box); border-radius: var(--radius-sm); background: var(--bg-card); overflow: hidden; z-index: 999; opacity: 0.92; }
+  .floating-nav button { width: 36px; height: 36px; border: none; border-bottom: 1px solid var(--border-color); background: transparent; color: var(--text-main); font-size: 14px; cursor: pointer; }
+  .floating-nav button:last-child { border-bottom: none; }
+  .floating-nav button:hover { background: var(--hover-bg); color: var(--accent-color); }
+
+  footer { max-width: 1200px; margin: 20px auto 60px; padding: 0 15px; font-size: 12px; color: var(--text-muted); text-align: center; }
+
+  @media (max-width: 850px) {
+    header { padding: 8px 12px; height: auto; }
+    .header-inner { flex-wrap: wrap; gap: 8px; }
+    .nav-left { width: 100%; justify-content: flex-start; align-items: center; gap: 6px 10px; margin-left: 0; padding-left: 0; }
+    .nav-left .logo { margin-right: 2px; }
+    .nav-item { font-size: 12.5px; padding: 2px 0; margin-left: 0; }
+    .nav-dropdown { position: static; }
+    .nav-dropdown-menu {
+      position: fixed; left: 12px; right: 12px; top: auto; margin-top: 8px;
+      min-width: 0; width: auto;
+    }
+    .nav-right { width: 100%; justify-content: space-between; }
+    .search-box { flex: 1; min-width: 0; }
+    .search-box input { width: 100%; min-width: 0; }
+    .container { flex-direction: column; margin: 10px auto; padding: 0 10px; gap: 12px; }
+    .main-content { padding: 18px 16px; }
+    .sidebar { width: 100%; }
+    .doc-title-area .doc-title { font-size: 22px; }
+    .btn-group { width: 100%; }
+    .btn-group > button { flex: 1; justify-content: center; padding: 6px 8px; font-size: 12.5px; }
+    .more-wrap { position: static; }
+    .more-menu { position: fixed; left: 12px; right: 12px; top: auto; margin-top: 6px; min-width: 0; }
+    .toc { width: 100%; min-width: 0; }
+    h2 { font-size: 19px; margin: 24px 0 12px; }
+    .numbers-grid { grid-template-columns: 1fr; }
+    .ingame-card { padding: 14px 15px; }
+    .card-title { font-size: 17.5px; }
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  }
+  /* ==================== 아이콘 (직접 그린 선 아이콘 · 글자색을 따라감) ==================== */
+  i[class^="ic-"] { display: inline-block; font-style: normal; width: 1.12em; height: 1.12em; vertical-align: -0.2em; flex-shrink: 0; background-color: currentColor;
+    -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+  .ic-history { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M12 7v5l3 2%22/%3E%3C/svg%3E"); }
+  .ic-plus { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 5v14M5 12h14%22/%3E%3C/svg%3E"); }
+  .ic-link { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1%22/%3E%3Cpath d=%22M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1%22/%3E%3C/svg%3E"); }
+  .ic-file { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z%22/%3E%3Cpath d=%22M14 3v5h5%22/%3E%3C/svg%3E"); }
+  .ic-tag { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z%22/%3E%3Ccircle cx=%228%22 cy=%228%22 r=%221.5%22/%3E%3C/svg%3E"); }
+  .ic-sun { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%224%22/%3E%3Cpath d=%22M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4%22/%3E%3C/svg%3E"); }
+  .ic-moon { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z%22/%3E%3C/svg%3E"); }
+  .ic-star { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z%22/%3E%3C/svg%3E"); }
+  .ic-star-fill { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z%22 fill=%22%23000%22/%3E%3C/svg%3E"); }
+  .ic-doclink { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z%22/%3E%3Cpath d=%22M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3%22/%3E%3Cpath d=%22M9 7.5h6M9 11h6%22/%3E%3C/svg%3E"); }
+  .ic-note { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M14 4H5v16h14v-9%22/%3E%3Cpath d=%22M18 3l3 3-8 8h-3v-3z%22/%3E%3C/svg%3E"); }
+  .ic-cards { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%226%22 width=%2212%22 height=%2215%22 rx=%222%22/%3E%3Cpath d=%22M8 3h11a2 2 0 0 1 2 2v12%22/%3E%3C/svg%3E"); }
+  .ic-shuffle { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4%22/%3E%3Cpath d=%22M18 4l3 3-3 3M18 14l3 3-3 3%22/%3E%3C/svg%3E"); }
+  .ic-search { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2211%22 cy=%2211%22 r=%227%22/%3E%3Cpath d=%22M20 20l-4-4%22/%3E%3C/svg%3E"); }
+  .ic-bell { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z%22/%3E%3Cpath d=%22M10 20a2 2 0 0 0 4 0%22/%3E%3C/svg%3E"); }
+  .ic-user { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%228%22 r=%224%22/%3E%3Cpath d=%22M4 21a8 8 0 0 1 16 0%22/%3E%3C/svg%3E"); }
+  .ic-chat { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 5h16v11H9l-5 4z%22/%3E%3C/svg%3E"); }
+  .ic-books { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 4h4v16H4zM10 4h4v16h-4z%22/%3E%3Cpath d=%22M16.5 5.5l3.4-.9 3.1 15-3.4.9z%22/%3E%3C/svg%3E"); }
+  .ic-chart { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 20V11M11 20V5M17 20v-7M3 20h18%22/%3E%3C/svg%3E"); }
+  .ic-eye { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%223%22/%3E%3C/svg%3E"); }
+  .ic-lock { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%225%22 y=%2211%22 width=%2214%22 height=%2210%22 rx=%222%22/%3E%3Cpath d=%22M8 11V7a4 4 0 0 1 8 0v4M12 15v2%22/%3E%3C/svg%3E"); }
+  .ic-trash { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6%22/%3E%3C/svg%3E"); }
+  .ic-area { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%222%22 stroke-dasharray=%223.5 3%22/%3E%3Cpath d=%22M9 15l6-6%22/%3E%3C/svg%3E"); }
+  .ic-image { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%224%22 width=%2218%22 height=%2216%22 rx=%222%22/%3E%3Ccircle cx=%229%22 cy=%2210%22 r=%222%22/%3E%3Cpath d=%22M21 16l-5-5-9 9%22/%3E%3C/svg%3E"); }
+  .ic-gear { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%226.5%22/%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%222.5%22/%3E%3Cpath d=%22M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2%22/%3E%3C/svg%3E"); }
+  .ic-folder { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z%22/%3E%3C/svg%3E"); }
+  .ic-refresh { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M20 12a8 8 0 1 1-2.3-5.7%22/%3E%3Cpath d=%22M20 4v5h-5%22/%3E%3C/svg%3E"); }
+  .ic-pin { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 21s-6-6.2-6-11a6 6 0 0 1 12 0c0 4.8-6 11-6 11z%22/%3E%3Ccircle cx=%2212%22 cy=%2210%22 r=%222%22/%3E%3C/svg%3E"); }
+  .ic-expand { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5%22/%3E%3C/svg%3E"); }
+  .ic-grid { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%221%22/%3E%3Cpath d=%22M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16%22/%3E%3C/svg%3E"); }
+  .ic-flask { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3%22/%3E%3Cpath d=%22M7.5 14h9%22/%3E%3C/svg%3E"); }
+  .ic-pencil { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 20l1-5L16 4l4 4L9 19z%22/%3E%3Cpath d=%22M14 6l4 4%22/%3E%3C/svg%3E"); }
+  .ic-book { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 5h6a4 4 0 0 1 4 4v11a3 3 0 0 0-3-3H2z%22/%3E%3Cpath d=%22M22 5h-6a4 4 0 0 0-4 4v11a3 3 0 0 1 3-3h7z%22/%3E%3C/svg%3E"); }
+  .ic-up { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 20V5M6 11l6-6 6 6%22/%3E%3C/svg%3E"); }
+  .ic-save { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z%22/%3E%3Cpath d=%22M8 3v5h7V3M8 21v-7h8v7%22/%3E%3C/svg%3E"); }
+  .ic-compass { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%2212%22 cy=%2212%22 r=%229%22/%3E%3Cpath d=%22M15.5 8.5l-2 5-5 2 2-5z%22/%3E%3C/svg%3E"); }
+  .ic-hand { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 10a1.5 1.5 0 0 1 3 0v4a7 7 0 0 1-7 7h-.5a7 7 0 0 1-5.6-2.8L4.3 15.6a1.5 1.5 0 0 1 2.4-1.8L8 15.5%22/%3E%3C/svg%3E"); }
+  .ic-shield { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z%22/%3E%3C/svg%3E"); }
+  .ic-battery { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%223%22 y=%227%22 width=%2216%22 height=%2210%22 rx=%222%22/%3E%3Cpath d=%22M22 11v2M7 10v4M11 10v4%22/%3E%3C/svg%3E"); }
+  .ic-leaf { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 19C5 10 11 4 20 4c0 9-6 15-15 15z%22/%3E%3Cpath d=%22M5 19l8-8%22/%3E%3C/svg%3E"); }
+  .ic-boot { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 3h6v9l5 2.5a2 2 0 0 1 1 1.8V20H7z%22/%3E%3Cpath d=%22M7 17h12%22/%3E%3C/svg%3E"); }
+  .ic-users { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Ccircle cx=%229%22 cy=%228%22 r=%223.5%22/%3E%3Cpath d=%22M2.5 20a6.5 6.5 0 0 1 13 0%22/%3E%3Ccircle cx=%2217%22 cy=%229%22 r=%222.5%22/%3E%3Cpath d=%22M16 14.5a5 5 0 0 1 5.5 5.5%22/%3E%3C/svg%3E"); }
+  .ic-map { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z%22/%3E%3Cpath d=%22M9 4v14M15 6v14%22/%3E%3C/svg%3E"); }
+  .ic-sparkle { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z%22/%3E%3Cpath d=%22M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z%22/%3E%3C/svg%3E"); }
+  .ic-pause { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M8.5 5v14M15.5 5v14%22 stroke-width=%223%22/%3E%3C/svg%3E"); }
+  .ic-play { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M7 4.5l12 7.5-12 7.5z%22 fill=%22%23000%22/%3E%3C/svg%3E"); }
+  .ic-play-left { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M17 4.5L5 12l12 7.5z%22 fill=%22%23000%22/%3E%3C/svg%3E"); }
+  .ic-check-off { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3C/svg%3E"); }
+  .ic-check-on { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Crect x=%224%22 y=%224%22 width=%2216%22 height=%2216%22 rx=%223%22/%3E%3Cpath d=%22M8 12l3 3 5-6%22/%3E%3C/svg%3E"); }
+  .ic-check { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M5 12l5 5 9-10%22/%3E%3C/svg%3E"); }
+  .ic-undo { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M9 14L4 9l5-5%22/%3E%3Cpath d=%22M4 9h11a5 5 0 0 1 0 10h-3%22/%3E%3C/svg%3E"); }
+  .ic-redo { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M15 14l5-5-5-5%22/%3E%3Cpath d=%22M20 9H9a5 5 0 0 0 0 10h3%22/%3E%3C/svg%3E"); }
+  .ic-reset { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12a8 8 0 1 0 2.3-5.7%22/%3E%3Cpath d=%22M4 4v5h5%22/%3E%3C/svg%3E"); }
+  .ic-arrow-right { --ic: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 12h15M13 6l6 6-6 6%22/%3E%3C/svg%3E"); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="nav-left">
+      <a href="newbie.html" class="logo">
+        <span class="logo-text">겜바바<span class="logo-sub">뉴비 가이드</span></span>
+      </a>
+      <span class="nav-item" onclick="openHistoryModal()"><i class=ic-history></i> 최근 변경</span>
+      <span class="nav-item" onclick="location.href='newbie.html'"><i class=ic-book></i> 대문 보기</span>
+      <div class="nav-dropdown" id="specialNavDropdown">
+        <span class="nav-item" onclick="toggleNavDropdown(event)"><i class=ic-star-fill></i> 특수 기능 ▾</span>
+        <div class="nav-dropdown-menu">
+          <button type="button" onclick="closeNavDropdown(); toggleEditMode(true);"><i class=ic-pencil></i> 편집 모드 켜기</button>
+          <button type="button" onclick="closeNavDropdown(); openItemEditor(null);"><i class=ic-plus></i> 넘버스 추가</button>
+          <button type="button" onclick="closeNavDropdown(); location.href='newbie-page.html?new=1';"><i class=ic-file></i> 새 문서 만들기</button>
+        </div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <button class="random-btn" title="랜덤 문서" onclick="location.href='newbie.html'"><i class=ic-shuffle></i></button>
+      <div class="search-box">
+        <input type="text" placeholder="여기에서 검색">
+        <button title="검색"><i class=ic-search></i></button>
+        <button title="이동"><i class=ic-arrow-right></i></button>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="라이트/다크모드 전환"><i class=ic-sun></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <main class="main-content">
+    <div class="parent-banner">
+      <span><i class=ic-up></i> 상위 문서:</span> <a href="newbie.html"><strong>던전 앤 스톤</strong></a>
+    </div>
+
+    <div class="doc-top">
+      <div class="doc-title-area">
+        <h1 class="doc-title" id="docTitleHeading">던전 앤 스톤/넘버스 정보</h1>
+        <div class="doc-meta" id="docMeta">최근 수정 시각: 2026-12-07 18:15:00</div>
+      </div>
+      <div class="btn-group">
+        <button onclick="location.href='newbie.html'">← 본문</button>
+        <button id="editModeToggleBtn" onclick="toggleEditMode()"><i class=ic-pencil></i> 편집</button>
+        <button onclick="openHistoryModal()"><i class=ic-history></i> 역사</button>
+        <div class="more-wrap" id="docMoreWrap">
+          <button type="button" class="more-btn" onclick="toggleDocMoreMenu(event)" title="더보기">⋮</button>
+          <div class="more-menu">
+            <button type="button" onclick="closeDocMoreMenu(); toggleEditMode(true);"><i class=ic-pencil></i> 편집 모드 켜기</button>
+            <button type="button" onclick="closeDocMoreMenu(); openTitleEditor();"><i class=ic-tag></i> 제목 변경</button>
+            <button type="button" onclick="closeDocMoreMenu(); openOverviewEditor();"><i class=ic-note></i> 개요 편집</button>
+            <button type="button" onclick="closeDocMoreMenu(); openItemEditor(null);"><i class=ic-plus></i> 넘버스 추가</button>
+            <button type="button" onclick="closeDocMoreMenu(); location.href='newbie-page.html?new=1';"><i class=ic-file></i> 새 문서 만들기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="edit-mode-bar">
+      <span><strong><i class=ic-pencil></i> 편집 모드 활성화됨</strong> — 개요, 넘버스 항목 추가·수정을 할 수 있습니다.</span>
+      <div class="edit-mode-actions">
+        <button type="button" class="tool-btn" onclick="openTitleEditor()"><i class=ic-pencil></i> 제목 변경</button>
+        <button type="button" class="tool-btn" onclick="openOverviewEditor()"><i class=ic-note></i> 개요 편집</button>
+        <button type="button" class="tool-btn" onclick="openItemEditor(null)"><i class=ic-plus></i> 넘버스 추가</button>
+        <button type="button" class="tool-btn" onclick="toggleEditMode(false)">읽기 모드로 돌아가기</button>
+      </div>
+    </div>
+
+    <div class="category-box">
+      <span>분류:</span> <a href="newbie.html">던전 앤 스톤</a> | <a href="newbie-numbers.html">넘버스</a> | <a href="#">아이템</a>
+    </div>
+
+    <div class="toc" id="tocBox">
+      <div class="toc-header" onclick="toggleToc()">
+        <span>목차</span>
+        <span id="tocArrow">⌄</span>
+      </div>
+      <ul id="tocList">
+        <li><a href="#s-1" class="toc-num-link">1.</a><a href="#s-1" class="toc-sec-link">개요</a></li>
+        <li><a href="#s-2" class="toc-num-link">2.</a><a href="#s-2" class="toc-sec-link">가르파스의 목걸이</a></li>
+        <li><a href="#s-3" class="toc-num-link">3.</a><a href="#s-3" class="toc-sec-link">넘버스 도감</a></li>
+      </ul>
+    </div>
+
+    <h2 id="s-1">
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
+      <span class="edit-link edit-only" onclick="openOverviewEditor()">[편집]</span>
+    </h2>
+    <p id="overviewText"><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.</p>
+    <div class="overview-note" id="overviewNote">※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.</div>
+
+    <h2 id="s-2">
+      <span class="sec-title garpas-fold" onclick="toggleGarpasSec(event)" title="접기 / 펼치기"><span class="toggle-arrow" id="garpasArrow">⌄</span> <a href="#s-2">2.</a> 가르파스의 목걸이</span>
+    </h2>
+    <div class="garpas-sec">
+      <button type="button" class="garpas-sec-art" id="garpasSecArt" onclick="startGacha()" title="눌러서 넘버스 뽑기" aria-label="가르파스의 목걸이로 넘버스 뽑기"></button>
+      <div class="garpas-sec-body">
+        <p><strong>No. 7777 가르파스의 목걸이</strong>는 마석을 바치면 넘버스를 만들어 낸다는 쿼드 넘버스다. 여기서는 <strong>재미로</strong> 그 흉내를 내 볼 수 있다. 목걸이를 누르면 아래 도감에 모인 넘버스 중 하나가 무작위로 나온다.</p>
+        <p class="garpas-note">번호가 작을수록, 번호가 없을수록 귀하다. 연출 중에 한 번 더 누르면 바로 결과로 넘어간다.</p>
+        <div class="garpas-odds" id="garpasOdds"></div>
+        <button type="button" class="garpas-go" onclick="startGacha()"><i class=ic-sparkle></i> 마석 바치고 뽑기</button>
+        <div class="garpas-log-wrap" id="garpasLogWrap" style="display:none;">
+          <div class="garpas-log-title">방금 뽑은 넘버스</div>
+          <div class="garpas-log" id="garpasLog"></div>
+        </div>
+      </div>
+      <button type="button" class="garpas-admin-link" onclick="openGarpasAdmin()" title="관리자 전용">관리자</button>
+    </div>
+
+    <h2 id="s-3">
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-3">3.</a> 넘버스 도감</span>
+      <span class="edit-link edit-only" onclick="openItemEditor(null)">[+ 항목 추가]</span>
+    </h2>
+
+    <div class="filter-toolbar">
+      <div class="filter-top-row">
+        <input type="text" id="numberSearchInput" class="filter-search" placeholder="번호(예: 24, 187), 이름, 스탯, 효과, 획득처 검색..." oninput="renderNumbers()">
+        <select id="numberSortSelect" class="sort-select" onchange="renderNumbers()">
+          <option value="no-asc">넘버스 번호 낮은순 (1 → 9999)</option>
+          <option value="no-desc">넘버스 번호 높은순 (9999 → 1)</option>
+          <option value="tier-desc">등급 높은순 (시크릿·싱글 → 쿼드)</option>
+          <option value="tier-asc">등급 낮은순 (쿼드 → 싱글·시크릿)</option>
+          <option value="newest">최신 추가순 (NEW 우선)</option>
+          <option value="name-asc">이름순 (가나다)</option>
+        </select>
+      </div>
+      <div class="filter-pills" id="slotFilterPills">
+        <button class="pill-btn active" data-slot="전체" onclick="setSlotFilter('전체', this)">전체</button>
+        <button class="pill-btn" data-slot="무기" onclick="setSlotFilter('무기', this)">무기</button>
+        <button class="pill-btn" data-slot="지팡이" onclick="setSlotFilter('지팡이', this)">지팡이</button>
+        <button class="pill-btn" data-slot="마도구" onclick="setSlotFilter('마도구', this)">마도구</button>
+        <button class="pill-btn" data-slot="방패" onclick="setSlotFilter('방패', this)">방패</button>
+        <button class="pill-btn" data-slot="투구" onclick="setSlotFilter('투구', this)">투구</button>
+        <button class="pill-btn" data-slot="갑옷" onclick="setSlotFilter('갑옷', this)">갑옷</button>
+        <button class="pill-btn" data-slot="신발" onclick="setSlotFilter('신발', this)">신발</button>
+        <button class="pill-btn" data-slot="팔목" onclick="setSlotFilter('팔목', this)">팔목</button>
+        <button class="pill-btn" data-slot="허리띠" onclick="setSlotFilter('허리띠', this)">허리띠</button>
+        <button class="pill-btn" data-slot="목걸이" onclick="setSlotFilter('목걸이', this)">목걸이</button>
+        <button class="pill-btn" data-slot="귀걸이" onclick="setSlotFilter('귀걸이', this)">귀걸이</button>
+        <button class="pill-btn" data-slot="반지" onclick="setSlotFilter('반지', this)">반지</button>
+        <button class="pill-btn" data-slot="부적" onclick="setSlotFilter('부적', this)">부적</button>
+        <button class="pill-btn" data-slot="도구" onclick="setSlotFilter('도구', this)">도구</button>
+        <button class="pill-btn" data-slot="소모품" onclick="setSlotFilter('소모품', this)">소모품</button>
+        <button class="pill-btn" data-slot="모름" onclick="setSlotFilter('모름', this)">모름</button>
+      </div>
+    </div>
+
+    <div class="result-count" id="resultCount">총 0개의 넘버스 아이템이 등록되어 있습니다.</div>
+
+    <div class="numbers-grid" id="numbersGrid"></div>
+  </main>
+
+  <aside class="sidebar">
+    <div class="widget garpas-widget">
+      <div class="widget-title"><span>No. 7777 가르파스의 목걸이</span></div>
+      <button type="button" class="garpas-btn" onclick="startGacha()" title="눌러서 넘버스 뽑기">
+        <span class="garpas-art" id="garpasSideArt"></span>
+        <span class="garpas-cap">마석을 바치고 넘버스 뽑기</span>
+        <span class="garpas-sub">재미용 · 도감에 모은 넘버스 중 하나가 나와요</span>
+      </button>
+    </div>
+    <div class="widget">
+      <div class="widget-title"><span><i class=ic-history></i> 최근 변경</span> <span style="cursor:pointer" onclick="openHistoryModal()">›</span></div>
+      <ul class="widget-list" id="recentChangesWidget">
+        <li><a href="newbie-numbers.html">던전 앤 스톤/넘버스 정보</a> <span class="time">방금 전</span></li>
+        <li><a href="newbie.html">던전 앤 스톤</a> <span class="time">1분 전</span></li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<div class="gacha-ov" id="gachaOv" onclick="gachaClick(event)">
+  <div class="gacha-stage" id="gachaStage">
+    <div class="gacha-rays"></div>
+    <div class="gacha-neck" id="gachaNeck"></div>
+    <div class="gacha-stones" id="gachaStones"></div>
+    <div class="gacha-flash"></div>
+    <div class="gacha-result" id="gachaResult"></div>
+  </div>
+  <div class="gacha-hint" id="gachaHint">클릭하면 건너뛰기</div>
+</div>
+
+<footer>
+  겜바바 팬위키 | 본 페이지는 팬메이드 위키 템플릿입니다.
+</footer>
+
+<div class="floating-nav">
+  <button onclick="document.getElementById('tocBox').scrollIntoView({behavior: 'smooth'})" title="목차로 이동">☰</button>
+  <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="맨 위로">↑</button>
+  <button onclick="window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'})" title="맨 아래로">↓</button>
+</div>
+
+<div class="wiki-modal-backdrop" id="garpasAdminModal">
+  <div class="wiki-modal" style="max-width:520px;">
+    <div class="modal-head">
+      <h3><i class=ic-lock></i> 사이트 · 뽑기 통계 (관리자)</h3>
+      <button class="modal-close" onclick="closeModal('garpasAdminModal')">✕</button>
+    </div>
+    <div id="garpasAdminLogin">
+      <div class="form-row">
+        <label>관리자 키</label>
+        <input type="password" id="garpasAdminKeyInput" placeholder="Supabase에 정해 둔 관리자 키" onkeydown="if(event.key==='Enter') loadGarpasStats(true)">
+      </div>
+      <div class="garpas-admin-msg" id="garpasAdminMsg"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal('garpasAdminModal')">취소</button>
+        <button class="btn-primary" onclick="loadGarpasStats(true)">확인</button>
+      </div>
+    </div>
+    <div id="garpasAdminView" style="display:none;">
+      <div id="garpasAdminStats"></div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="forgetGarpasAdmin()">잠그기</button>
+        <button class="btn-primary" onclick="loadGarpasStats(false)">새로고침</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-modal-backdrop" id="titleEditModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3><i class=ic-pencil></i> 문서 제목 변경</h3>
+      <button class="modal-close" onclick="closeModal('titleEditModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>새 문서 제목 *</label>
+      <input type="text" id="newDocTitleInput">
+    </div>
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="titleEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="titleSummaryInput" placeholder="예: 문서 제목 수정">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('titleEditModal')">취소</button>
+      <button class="btn-primary" onclick="saveDocTitle()">제목 저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-modal-backdrop" id="overviewModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3><i class=ic-note></i> 개요 편집</h3>
+      <button class="modal-close" onclick="closeModal('overviewModal')">✕</button>
+    </div>
+    <div class="form-row">
+      <label>작성자 닉네임</label>
+      <input type="text" id="ovEditor" placeholder="예: 탐험가A">
+    </div>
+    <div class="form-row">
+      <label>개요 본문</label>
+      <textarea id="ovTextInput"></textarea>
+    </div>
+    <div class="form-row">
+      <label>주석</label>
+      <input type="text" id="ovNoteInput">
+    </div>
+    <div class="form-row">
+      <label>편집 요약</label>
+      <input type="text" id="ovSummaryInput" placeholder="예: 개요 설명 보완">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('overviewModal')">취소</button>
+      <button class="btn-primary" onclick="saveOverview()">저장 및 이력 기록</button>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-modal-backdrop" id="itemModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3 id="itemModalTitle">넘버스 항목 편집</h3>
+      <button class="modal-close" onclick="closeModal('itemModal')">✕</button>
+    </div>
+    <input type="hidden" id="editItemIndex">
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>번호 (선택)</label>
+        <input type="text" id="itemNoInput" placeholder="예: 24, 187, ???">
+      </div>
+      <div class="form-row">
+        <label>아이템 이름 *</label>
+        <input type="text" id="itemNameInput" required placeholder="예: 노을 사냥꾼의 장궁">
+      </div>
+      <div class="form-row">
+        <label>부위/슬롯</label>
+        <select id="itemSlotInput">
+          <option value="무기">무기</option><option value="지팡이">지팡이</option><option value="마도구">마도구</option>
+          <option value="방패">방패</option><option value="투구">투구</option><option value="갑옷">갑옷</option>
+          <option value="신발">신발</option><option value="팔목">팔목</option><option value="허리띠">허리띠</option>
+          <option value="목걸이">목걸이</option><option value="귀걸이">귀걸이</option><option value="반지">반지</option>
+          <option value="부적">부적</option><option value="도구">도구</option><option value="소모품">소모품</option>
+          <option value="모름">모름</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>등급</label>
+        <input type="text" id="itemTierInput" placeholder="예: 싱글/더블/트리플/쿼드 넘버스">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>부가 슬롯 / 아이템 레벨 (선택)</label>
+      <input type="text" id="itemSubSlotInput" placeholder="예: 아이템 레벨 460">
+    </div>
+
+    <div class="modal-subbox">
+      <div class="modal-subbox-title">파괴불가 · 전용/경고 · 무기 태그(휘두르기/밀쳐내기 등)</div>
+      <div class="checkbox-row">
+        <input type="checkbox" id="itemIndestructibleInput" checked>
+        <label for="itemIndestructibleInput" style="margin:0; font-weight:600;">등급 옆 '파괴불가' 표시</label>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row">
+          <label>별도 파괴불가 문구</label>
+          <input type="text" id="itemIndestructibleLineInput" placeholder="예: 파괴불가 (하급)">
+        </div>
+        <div class="form-row">
+          <label>착용 가능 조건 (회색)</label>
+          <input type="text" id="itemReqInput" placeholder="예: 요정 전용">
+        </div>
+      </div>
+      <div class="form-row">
+        <label>경고 문구 (빨간색)</label>
+        <input type="text" id="itemWarningInput" placeholder="예: 바바리안·인간 전용 · 쓸 수 없음">
+      </div>
+      <div class="form-row" style="margin-bottom:0;">
+        <label>휘두르기 속도 · 밀쳐내기 · 무기 태그 (줄바꿈 또는 &lt;br&gt; 가능)</label>
+        <textarea id="itemWeaponTagsInput" style="min-height:55px;" placeholder="예: 휘두르기 느림 · 길다 · 밀어낸다&#10;양손 무기 · 방패 칸이 잠긴다"></textarea>
+      </div>
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>기본 스탯 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="itemStatsInput" style="min-height:65px;" placeholder="예: 무기 공격력 118"></textarea>
+      </div>
+      <div class="form-row">
+        <label>추가 스탯 (줄바꿈으로 여러 줄 입력)</label>
+        <textarea id="itemExtraStatsInput" style="min-height:65px;" placeholder="예: 근력 +25&#10;민첩성 +30"></textarea>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>설명 (Lore)</label>
+      <textarea id="itemLoreInput" style="min-height:65px;" placeholder="아이템 배경 설명을 입력하세요."></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="label-with-btn">
+        <label>특수 효과 / 부가 설명 (줄바꿈으로 여러 줄 입력)</label>
+        <button type="button" class="mini-insert-btn" onclick="insertBulletDot('itemEffectsInput')">+ · 점 추가</button>
+      </div>
+      <textarea id="itemEffectsInput" style="min-height:70px;" placeholder="예: · 근접 피해 20% 증가&#10;· 밀쳐내기 거리 증가"></textarea>
+    </div>
+
+    <div class="modal-subbox">
+      <div class="modal-subbox-title">액티브 스킬 · 부가 주석 · 발동 조건</div>
+      <div class="form-grid-3">
+        <div class="form-row">
+          <label>액티브 이름</label>
+          <input type="text" id="itemActiveNameInput" placeholder="예: (A) 천궁 개방">
+        </div>
+        <div class="form-row">
+          <label>액티브 설명</label>
+          <input type="text" id="itemActiveDescInput" placeholder="예: 10초 동안 이동 속도 15% 증가">
+        </div>
+        <div class="form-row">
+          <label>쿨타임/자원</label>
+          <input type="text" id="itemActiveCoolInput" placeholder="예: (쿨 60초)">
+        </div>
+      </div>
+      <div class="form-grid-2">
+        <div class="form-row" style="margin-bottom:0;">
+          <label>부가 설명 (subnote)</label>
+          <select id="subnotePresetSelect" onchange="applySubnotePreset(this)" style="margin-bottom:6px; font-size:12.5px; padding:6px 8px;">
+            <option value="">-- 자주 쓰는 부가 설명 선택해서 추가 --</option>
+            <option value="넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)">넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)</option>
+            <option value="넘버스의 힘은 도시 밖에서만 깨어난다">넘버스의 힘은 도시 밖에서만 깨어난다</option>
+            <option value="동료가 껴도 같은 힘을 낸다">동료가 껴도 같은 힘을 낸다</option>
+            <option value="동료가 끼면 능력치만 적용된다">동료가 끼면 능력치만 적용된다</option>
+          </select>
+          <textarea id="itemSubnoteInput" style="min-height:55px;" placeholder="위에서 선택하거나 직접 입력하세요."></textarea>
+        </div>
+        <div class="form-row" style="margin-bottom:0;">
+          <label>발동 조건 (condition)</label>
+          <textarea id="itemConditionInput" style="min-height:55px;" placeholder="예: 효과는 7층 아이스록 안에서만 나타난다."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>획득처</label>
+      <input type="text" id="itemSourceInput" placeholder="예: 획득처 미상 또는 드랍 위치">
+    </div>
+
+    <div class="form-grid-2">
+      <div class="form-row">
+        <label>작성자 닉네임</label>
+        <input type="text" id="itemEditorInput" placeholder="예: 기여자">
+      </div>
+      <div class="form-row">
+        <label>편집 요약</label>
+        <input type="text" id="itemSummaryInput" placeholder="예: 무기 태그 및 부가 설명 추가">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-danger" id="deleteItemBtn" style="display:none; margin-right:auto;" onclick="deleteCurrentItem()">항목 삭제</button>
+      <button class="btn-secondary" onclick="closeModal('itemModal')">취소</button>
+      <button class="btn-primary" onclick="saveItemEdit()">저장</button>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-modal-backdrop" id="historyModal">
+  <div class="wiki-modal">
+    <div class="modal-head">
+      <h3><i class=ic-history></i> 문서 역사 및 복원</h3>
+      <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--text-muted); margin-bottom:12px;">저장된 이전 스냅샷을 선택해 즉시 되돌리거나, 기본 상태로 초기화할 수 있습니다.</p>
+    <div id="historyList"></div>
+    <div class="modal-actions" style="justify-content:space-between;">
+      <button class="btn-danger" onclick="resetToInitialState()">초기 기본 상태로 복원</button>
+      <button class="btn-secondary" onclick="closeModal('historyModal')">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* 사용자가 입력하는 모든 칸: '•'는 자동으로 '·'로 바꿈 (입력·붙여넣기 모두) */
+  function normalizeBulletChar(el) {
+    if (!el || typeof el.value !== "string" || el.type === "file" || !el.value.includes("•")) return;
+    const start = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.replace(/•/g, "·");
+    try { if (start !== null) el.setSelectionRange(start, end); } catch (err) {}
+  }
+  /* 글자를 직접 고칠 수 있는 칸(contenteditable)도 같은 규칙: 커서 위치는 그대로 */
+  function normalizeBulletEditable(target) {
+    const root = target && target.nodeType === 1 && target.isContentEditable ? target : (target && target.parentElement && target.parentElement.isContentEditable ? target.parentElement : null);
+    if (!root || !root.textContent.includes("•")) return false;
+    const sel = window.getSelection();
+    const an = sel.rangeCount ? sel.anchorNode : null, ao = sel.rangeCount ? sel.anchorOffset : 0;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n, changed = false;
+    while ((n = walker.nextNode())) {
+      if (!n.nodeValue.includes("•")) continue;
+      n.nodeValue = n.nodeValue.replace(/•/g, "·");
+      changed = true;
+      if (n === an) { const r = document.createRange(); r.setStart(n, Math.min(ao, n.length)); r.collapse(true); sel.removeAllRanges(); sel.addRange(r); }
+    }
+    return changed;
+  }
+  function normalizeBulletAny(t) { normalizeBulletChar(t); if (normalizeBulletEditable(t) && t.dispatchEvent) t.dispatchEvent(new Event("input", { bubbles: true })); }
+  document.addEventListener("input", e => { if (!e.isComposing) { normalizeBulletChar(e.target); normalizeBulletEditable(e.target); } }, true);
+  document.addEventListener("compositionend", e => normalizeBulletAny(e.target), true);
+  // 편집 칸을 여는 순간 원래 들어 있던 '•'도 바로 '·'로
+  document.addEventListener("focusin", e => normalizeBulletAny(e.target), true);
+  // 입력되는 '•'는 처음부터 '·'로 넣기 (칸마다 따로 처리하지 않은 곳)
+  document.addEventListener("beforeinput", e => {
+    if (e.defaultPrevented || e.inputType !== "insertText" || !e.data || !e.data.includes("•")) return;
+    const t = e.target;
+    if (t && t.isContentEditable) { e.preventDefault(); document.execCommand("insertText", false, e.data.replace(/•/g, "·")); }
+  });
+  // 붙여넣기한 글에 들어 있는 '•'도 바꾸기
+  document.addEventListener("paste", e => { const t = e.target; setTimeout(() => normalizeBulletAny(t && t.nodeType === 3 ? t.parentElement : t), 0); }, true);
+
+  function toggleEditMode(forceState) {
+    const next = typeof forceState === "boolean" ? forceState : !document.body.classList.contains("edit-mode");
+    document.body.classList.toggle("edit-mode", next);
+    const btn = document.getElementById("editModeToggleBtn");
+    if (btn) {
+      btn.classList.toggle("active-edit", next);
+      btn.innerHTML = next ? "<i class=ic-check></i> 편집 중" : "<i class=ic-pencil></i> 편집";
+    }
+  }
+
+  function toggleNavDropdown(e) {
+    e.stopPropagation();
+    closeDocMoreMenu();
+    const dd = document.getElementById("specialNavDropdown");
+    const menu = dd.querySelector(".nav-dropdown-menu");
+    dd.classList.toggle("open");
+    if (dd.classList.contains("open") && window.innerWidth <= 850 && menu) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      menu.style.top = (rect.bottom + 4) + "px";
+    }
+  }
+  function closeNavDropdown() {
+    const el = document.getElementById("specialNavDropdown");
+    if (el) el.classList.remove("open");
+  }
+  function toggleDocMoreMenu(e) {
+    e.stopPropagation();
+    closeNavDropdown();
+    const wrap = document.getElementById("docMoreWrap");
+    const menu = wrap.querySelector(".more-menu");
+    wrap.classList.toggle("open");
+    if (wrap.classList.contains("open") && window.innerWidth <= 850 && menu) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      menu.style.top = (rect.bottom + 4) + "px";
+    }
+  }
+  function closeDocMoreMenu() {
+    const el = document.getElementById("docMoreWrap");
+    if (el) el.classList.remove("open");
+  }
+  document.addEventListener("click", function() {
+    closeNavDropdown();
+    closeDocMoreMenu();
+  });
+
+  function insertBulletDot(textareaId) {
+    const ta = document.getElementById(textareaId);
+    if (!ta) return;
+    const start = ta.selectionStart ?? ta.value.length;
+    const end = ta.selectionEnd ?? ta.value.length;
+    const needsNewline = start > 0 && ta.value[start - 1] !== "\n";
+    const insertStr = (needsNewline ? "\n· " : "· ");
+    ta.value = ta.value.substring(0, start) + insertStr + ta.value.substring(end);
+    const nextPos = start + insertStr.length;
+    ta.focus();
+    ta.setSelectionRange(nextPos, nextPos);
+  }
+
+  function applySubnotePreset(selectEl) {
+    const val = selectEl.value;
+    if (!val) return;
+    const ta = document.getElementById("itemSubnoteInput");
+    if (ta) {
+      const current = ta.value.trim();
+      if (!current) {
+        ta.value = val;
+      } else if (!current.includes(val)) {
+        ta.value = current + "\n" + val;
+      }
+    }
+    selectEl.value = "";
+  }
+
+  const INITIAL_OVERVIEW = {
+    docTitle: "던전 앤 스톤/넘버스 정보",
+    text: "<strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.",
+    note: "※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.",
+    updatedAt: "2026-12-07 18:15:00"
+  };
+
+  const INITIAL_NUMBERS = [
+    { no: "", name: "고뇌의 화관", slot: "투구", itemLevel: "아이템 레벨 0", tier: "넘버스", indestructible: false, indestructibleLine: "파괴불가 (하급)", stats: [], lore: "블랙 · 화이트 꽃이 하나씩 번갈아 끼워진 화관. 번호가 없다.", effects: ["· 정신 계열의 해로운 효과를 받지 않는다", "· 대가: 신성력도 받지 않는다 (신성 피해 · 치유 · 축복)"], subnote: "착용하기 전에 충분한 고민이 필요하다.<br>넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "???", name: "허공을 딛는 장화", slot: "신발", tier: "시크릿 넘버스", indestructible: true, stats: [], lore: "어느 목록에도 번호가 없는 장화. 발목의 바람 깃이 허공을 붙잡는다.", active: { name: "(A) 허공 걸음", desc: "바라보는 쪽으로 허공을 딛고 단숨에 건너뛴다. 벽 · 바위 · 나무 · 낭떠러지가 길을 막으면 발이 떨어지지 않는다.", cool: "(쿨 1초 · 영혼력 2)" }, effects: [], condition: "", source: "5층 대마경에서 밀라로든을 잡으면 확률적으로 드랍한다고는 하지만 확실하지 않은 정보입니다." },
+    { no: "3", name: "아이기스의 장벽", slot: "방패", subSlot: "아이템 레벨 520", tier: "싱글 넘버스", indestructible: false, warning: "바바리안·인간 전용 · 쓸 수 없음", stats: ["막기 피해 감소 75% · 6등급 이상 몬스터의 일격 45%", "방어 각도 150°", "물리내성 +40", "골강도 +40", "항마력 +40"], lore: "번호가 한 자리뿐인 보구. 회색, 보석 장식 하나 없는 방패. 절대 파괴되지 않는다고 기록되어 있다.", effects: ["· 방패로 막으면 모든 피해를 흡수한다 (방패보다 큰 투사체 · 광역은 막지 못한다)", "· 둘레의 결속한 동료가 받는 마법 피해 감소 · 약한 마법은 듣지 않는다", "· 위협 수치가 500 이상일 시 모든 몬스터가 착용자를 우선적으로 공격함", "· 모든 방어 계열 능력치 증가", "· 아이기스의 유물을 두 개 이상 착용하면 영혼의 조각이 공명한다 — 모든 재생 속도 대폭 상승", "· 사용 효과: 지정 대상 효과를 대신해서 받습니다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 아이기스의 장벽 「지정 대상 효과를 대신해서 받습니다.」", desc: "지정한 동료(커서가 가리키는 동료, 없으면 가장 가까운 동료)에게 오는 대상 지정 효과를 잠시 대신 맞는다. 막기 · 흡수는 그대로 적용된다.", cool: "(쿨 60초 · 영혼력 25)" }, condition: "", source: "획득처 미상" },
+    { no: "7", name: "밀라옐의 신록거창", slot: "무기", subSlot: "아이템 레벨 460", tier: "싱글 넘버스", indestructible: false, indestructibleLine: "파괴불가 (하급)", stats: ["무기 공격력 84"], weaponTags: "휘두르기 느림 · 길다 · 멀리 날려 보낸다<br>양손 무기 · 방패 칸이 잠긴다 · 둘레를 크게 베는 연격<br>검 쳐내기 45% · 6등급 이상 몬스터의 일격 27% · 120°", extraStats: ["근력 +12", "민첩성 +12", "자연재생력 +10"], lore: "싱글 넘버스. 붉은 거창 — 창 계열의 졸업 무기로 꼽힌다.<br>최후의 창지기가 부르면 본래의 청록빛을 되찾는다고 한다.", effects: ["· 창을 이용한 관통 피해량 1,200% 증가.", "· 전투 지속 시간 비례해 자연 재생력 상승.", "· 신성 피해 면역 및 최상급 파괴 불가.", "· 스킬 사용 시 소모한 자원의 50%를 1분 동안 나눠서 돌려받습니다.", "· 정신 계열 스킬 피격 시 반사.", "· 사용 효과 [신록거창]: 창을 이용한 모든 피해량 3배 · 모든 회복 계열 효과 3배 · 최상급 관통 보정."], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 신록거창", desc: "창을 이용한 모든 피해량이 3배 상승합니다. 모든 회복 계열 효과가 3배 상승합니다. 최상급 관통 보정. (20초)", cool: "(쿨 180초 · 영혼력 20)" }, condition: "", source: "획득처 미상" },
+    { no: "8", name: "바람지기 엘리넬의 천궁", slot: "무기", subSlot: "아이템 레벨 500", tier: "싱글 넘버스", indestructible: false, warning: "요정 전용 · 쓸 수 없음", stats: ["무기 공격력 145"], weaponTags: "휘두르기 보통 · 거의 밀지 않는다", extraStats: ["민첩성 +40", "명중률 +40", "시각 +20"], lore: "번호가 한 자리뿐인 보구. 바람을 길들였다는 요정 사수 엘리넬의 활. 시위를 놓는 순간 바람이 화살을 떠민다.", effects: ["· 화살 · 볼트 피해 25% 증가", "· 18m 넘게 떨어진 적에게 주는 피해 20% 증가", "· 사용 효과 [천궁 개방]: 10초 동안 화살 피해 40% · 이동 속도 15% 증가 (대기 60초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)", activeAfterSubnote: { name: "(A) 천궁 개방", desc: "10초 동안 화살 피해 40% · 이동 속도 15% 증가", cool: "(쿨 60초 · 영혼력 25)" }, condition: "", source: "획득처 미상" },
+    { no: "10", name: "공명자 테실라의 띠", slot: "무기", subSlot: "아이템 레벨 490", tier: "더블 넘버스", indestructible: true, warning: "인간(이능술사) 전용 · 쓸 수 없음", stats: ["이능 배율 ×2.10"], weaponTags: "전격구 = (기본 + 이능 × 3) × 이능 배율", extraStats: ["정신력 +40", "항마력 +25"], lore: "번호가 두 자리뿐인 보구. 이능을 울림으로 다뤘다는 이능술사 테실라의 띠. 손목에서 낮은 울림이 그치지 않는다.", effects: ["· 마법 · 스킬 피해 20% 증가", "· 정수 액티브 스킬 대기시간 12% 감소", "· 사용 효과 [공명 폭주]: 둘레 7m 안의 적에게 공격력의 3배 번개 피해 (대기 45초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)", activeAfterSubnote: { name: "(A) 공명 폭주", desc: "둘레 7m 안의 적에게 공격력의 3배 번개 피해", cool: "(쿨 45초 · 영혼력 30)" }, condition: "", source: "획득처 미상" },
+    { no: "11", name: "쓰러진 거인 바르곤의 대검", slot: "무기", subSlot: "아이템 레벨 500", tier: "더블 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["무기 공격력 215"], weaponTags: "휘두르기 느림 · 길다<br>양손 무기 · 방패 칸이 잠긴다 · 둘레를 크게 베는 연격<br>검 쳐내기 49% · 6등급 이상 몬스터의 일격 29% · 120°", extraStats: ["근력 +45", "절삭력 +40"], lore: "번호가 두 자리뿐인 보구. 거인을 베어 넘겼다는 전사 바르곤의 대검. 너무 무거워 바바리안이 아니면 들어 올리지도 못한다.", effects: ["· 근접 피해 20% 증가", "· 생명력이 50% 이상인 적에게 주는 피해 15% 증가", "· 사용 효과 [거인 베기]: 둘레 4.5m 를 크게 베어 공격력의 4배 물리 피해 · 1초 동안 굳힌다 (보스급은 절반) (대기 40초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)", activeAfterSubnote: { name: "(A) 거인 베기", desc: "둘레 4.5m 를 크게 베어 공격력의 4배 물리 피해 · 1초 동안 굳힌다 (보스급은 절반)", cool: "(쿨 40초 · 영혼력 25)" }, condition: "", source: "획득처 미상" },
+    { no: "15", name: "순례자 아벨린의 목걸이", slot: "목걸이", tier: "더블 넘버스", indestructible: true, stats: ["항마력 +30", "신성내성 +20", "자연재생력 +15"], lore: "번호가 두 자리뿐인 보구. 미궁에서 일곱 번 죽었다 살아났다는 순례자 아벨린의 목걸이.", effects: ["· 받는 마법(원소) 피해 15% 감소", "· 죽음에 이르는 피해를 받으면 생명력 30%로 버티고 1.5초 동안 피해를 받지 않는다 (대기 300초 · 즉사기는 막지 못한다)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "17", name: "명계의 지팡이", slot: "무기", subSlot: "아이템 레벨 470", tier: "더블 넘버스", indestructible: true, warning: "인간(이능술사) 전용 · 쓸 수 없음", stats: ["이능 배율 ×2.12"], weaponTags: "전격구 = (기본 + 이능 × 3) × 이능 배율", extraStats: ["정신력 +45", "항마력 +20"], lore: "더블 넘버스 중에서도 최상위 넘버에 속하는 보구이자, 네크로맨서의 졸업 무구로 여겨지는 지팡이. 여러모로 리스크가 있는 무구다.", effects: ["· 사용 효과 [명계의 부름]: 대상을 지정해 캐릭터와 함께 명계로 — 30초 동안 외부의 그 어느 누구도 간섭할 수 없다", "· 명계의 축복: 명계에서 캐릭터는 '비생명체' 판정을 받으며 절대 죽지 않는다 · 지정한 대상에게 주는 피해 30% 증가", "· 반드시 둘 중 하나가 죽어야만 돌아올 수 있다 — 끝날 때 대상이 살아 있으면 캐릭터가 쓰러진다", "· 보스급은 지정할 수 없다"], subnote: "동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 명계의 부름 「캐릭터와 지정한 대상이 명계의 부름을 받습니다.」", desc: "지정한 적과 함께 30초 동안 명계로 — 외부의 누구도 간섭할 수 없고, 캐릭터는 죽지 않는다. 끝날 때 대상이 살아 있으면 캐릭터가 쓰러진다. 보스급은 지정할 수 없다.", cool: "(쿨 300초 · 영혼력 40)" }, condition: "", source: "획득처 미상" },
+    { no: "19", name: "이그제니스 마룡검", slot: "무기", subSlot: "아이템 레벨 470", tier: "더블 넘버스", indestructible: true, req: "용인 · 인간 전용", stats: ["무기 공격력 202"], weaponTags: "휘두르기 빠름 · 길다", extraStats: ["근력 +30", "절삭력 +40", "민첩성 +20"], lore: "물리 피해를 크게 증폭시키며, 상황에 따라 물리 피해를 마법 피해로 전환시킬 수 있는 변환계 장검.", effects: ["· 물리 피해 35% 증가", "· 마법 피해로 들어가는 쪽이 더 아프면 일격이 마법 피해로 전환된다 (항마력이 약한 적)"], condition: "", source: "획득처 미상" },
+    { no: "20", name: "왕관 없는 왕의 투구", slot: "투구", itemLevel: "아이템 레벨 260", tier: "더블 넘버스", indestructible: true, req: "바바리안 전용", stats: ["물리내성 +45", "골강도 +30", "항마력 +20"], lore: "번호가 두 자리뿐인 보구. 왕관 대신 이 투구를 썼다는 어느 부족장의 유품. 무릎이 꺾이는 순간 터져 나온 일갈에 적들이 얼어붙었다고 한다.", effects: ["· 받는 모든 피해 8% 감소", "· [일갈] 생명력이 40% 아래로 떨어지면 둘레 6m의 적을 2초 동안 굳힌다 (보스급은 절반 · 대기 60초)", "· [일갈] 뒤 8초 동안 받는 모든 피해 30% 감소"], condition: "", source: "획득처 미상" },
+    { no: "23", name: "현자 오르펠의 메아리", slot: "귀걸이", tier: "더블 넘버스", indestructible: true, stats: ["정신력 +35", "항마력 +30"], lore: "번호가 두 자리뿐인 보구. 한 번 외운 주문을 두 번 울리게 했다는 현자 오르펠의 귀걸이.", effects: ["· [메아리] 마법 · 스킬이 맞으면 때때로 0.6초 뒤 같은 자리에 메아리가 울려 그 피해의 50%를 한 번 더 준다", "· 정수 액티브 스킬 대기시간 10% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "24", name: "성좌술사 이렌의 성표", slot: "마도구", subSlot: "아이템 레벨 290", tier: "더블 넘버스", indestructible: true, warning: "인간(마법사) 전용 · 쓸 수 없음", stats: ["마력 +90", "마력 회복 +7"], lore: "번호가 두 자리뿐인 보구. 별자리를 읽어 마력을 길어 올렸다는 성좌술사 이렌의 성표. 마법이 닿은 자리마다 별이 하나씩 새겨진다.", effects: ["· 마법 · 스킬 피해 12% 증가", "· [성좌] 마법 · 스킬이 닿을 때마다 별을 하나 새긴다 — 7번째 별에 별자리가 이어져 둘레 5m 의 적 모두에게 공격력의 3배 신성 피해", "· 사용 효과 [별의 되돌림]: 마력(영혼력)을 최대치의 40%만큼 곧바로 채운다 (대기 120초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다 (사용 효과는 동료가 스스로 쓴다)", activeAfterSubnote: { name: "(A) 별의 되돌림", desc: "마력(영혼력)을 최대치의 40%만큼 곧바로 채운다", cool: "(쿨 120초)" }, condition: "", source: "획득처 미상" },
+    { no: "26", name: "백은 기사단장의 판금", slot: "갑옷", itemLevel: "아이템 레벨 300", tier: "더블 넘버스", indestructible: true, warning: "기사 전용 · 쓸 수 없음", stats: ["물리내성 +170", "골강도 +40", "항마력 +30"], lore: "번호가 두 자리뿐인 보구. 왕가 백은 기사단의 단장만이 입었다는 판금 갑옷. 단장은 언제나 적장과 일대일로 맞섰다.", effects: ["· [일대일] 곁(12m)에 적이 하나뿐이면 주는 모든 피해 20% 증가", "· [일대일] 곁(12m)에 적이 하나뿐이면 받는 모든 피해 15% 감소"], condition: "", source: "획득처 미상" },
+    { no: "29", name: "은빛 사슴왕의 가죽옷", slot: "갑옷", itemLevel: "아이템 레벨 290", tier: "더블 넘버스", indestructible: true, req: "요정 전용", stats: ["물리내성 +85", "민첩성 +50", "명중률 +30"], lore: "번호가 두 자리뿐인 보구. 숲의 사슴왕이 내어 준 가죽으로 지었다는 요정의 가죽옷. 덤벼드는 사냥꾼을 비웃듯 튀어 오른다.", effects: ["· 화살 · 볼트 피해 12% 증가", "· [도약] 맞으면 3초 동안 이동 속도 35% · 화살 피해 25% 증가 (대기 8초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "30", name: "흑표 무리왕의 털가죽", slot: "갑옷", itemLevel: "아이템 레벨 300", tier: "더블 넘버스", indestructible: false, indestructibleLine: "파괴불가 (하급)", req: "수인 전용", stats: ["물리내성 +130", "민첩성 +40", "유연성 +40"], lore: "번호가 두 자리뿐인 보구. 흑표 무리를 이끌던 왕의 털가죽. 무리와 함께 사냥할 때 가장 사납다.", effects: ["· [무리 사냥] 결속 동료가 친 적을 캐릭터가 치면 피해 25% 증가, 캐릭터가 친 적을 동료가 치면 동료 피해 25% 증가 (4초 표식)", "· 생명력이 50% 이하일 때 받는 피해 15% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "33", name: "떠돌이 점술사의 부적", slot: "부적", tier: "더블 넘버스", indestructible: true, stats: ["시각 +25", "정신력 +20", "항마력 +20"], lore: "번호가 두 자리뿐인 보구. 이름 모를 떠돌이 점술사가 남긴 부적. 들어서는 곳마다 그날의 점괘를 속삭인다.", effects: ["· [점괘] 하루 · 들어서는 곳마다 점괘가 하나 뜬다 — 주는 피해 · 받는 피해 · 이동 속도 · 대기시간 가운데 하나가 15% 좋아진다", "· 적을 쓰러뜨리면 영혼력(마법사는 마력) 4% 회복"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "72", name: "겨울 마녀의 눈물", slot: "목걸이", tier: "더블 넘버스", indestructible: true, stats: ["냉기내성 +20", "항마력 +10"], lore: "번호가 두 자리뿐인 보구. 겨울 마녀가 흘렸다는 얼어붙은 눈물방울. 주인을 해치는 자를 얼린다.", effects: ["· 맞으면 때때로 둘레 4m 에 냉기 폭발 — 공격력의 1.2배 · 1초 동안 얼어붙게 한다", "· 일격마다 한기가 스며든다 — 쌓이면 얼어붙는다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "93", name: "심연 낚시꾼의 지팡이", slot: "지팡이", subSlot: "아이템 레벨 360", tier: "더블 넘버스", indestructible: true, warning: "인간(마법사) 전용 · 쓸 수 없음", stats: ["주문 위력 150"], weaponTags: "화염구 · 주문 피해 = 주문 위력 × (1 + 마력/100)", extraStats: ["마력 +55", "마력 회복 +3"], lore: "번호가 두 자리뿐인 보구. 빛이 닿지 않는 곳에서 마력을 낚았다는 마법사의 지팡이.", effects: ["· 마법 · 스킬마다 곁의 다른 적(6m 안)에게 튀어 그 피해의 40%를 어둠 피해로 준다", "· 어두운 곳에서 마법 · 스킬 피해 15% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "177", name: "하늘 계단의 귀걸이", slot: "귀걸이", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "하늘로 이어진 계단을 본뜬 귀걸이. 바닥에 퍼지는 장판형 범위 공격에 받는 피해가 30% 줄어든다.", effects: [], condition: "", source: "4층 천공의 탑에서 77층까지 올라간 뒤, 77번 점프하시면 획득할 수 있습니다." },
+    { no: "187", name: "노을 사냥꾼의 장궁", slot: "무기", subSlot: "아이템 레벨 360", tier: "트리플 넘버스", indestructible: true, warning: "요정 전용 · 쓸 수 없음", stats: ["무기 공격력 118"], weaponTags: "휘두르기 보통 · 거의 밀지 않는다", extraStats: ["민첩성 +30", "명중률 +30"], lore: "트리플 넘버스. 해가 지기 전에 사냥을 끝냈다는 노을 사냥꾼의 장궁. 숨이 붙은 것을 오래 두지 않는다.", effects: ["· 생명력이 12% 이하인 적(보스급 제외)을 치면 숨통을 끊는다", "· 화살 · 볼트 피해 10% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "6층 균열 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "233", name: "강철비 쇠뇌", slot: "무기", subSlot: "아이템 레벨 360", tier: "트리플 넘버스", indestructible: true, warning: "인간 전용 · 쓸 수 없음", stats: ["무기 공격력 112"], weaponTags: "석궁 · 장전 보통 · 한 발이 묵직하다 · 방패와 함께 든다", extraStats: ["명중률 +35"], lore: "트리플 넘버스. 볼트가 박히면 파편이 비처럼 흩어진다는 길잡이의 쇠뇌. 발을 붙이고 쏠 때 가장 무섭다.", effects: ["· 화살 · 볼트마다 곁의 다른 적(3m 안)에게 튀어 그 피해의 35%를 물리 피해로 준다", "· 멈춰 서 있으면 화살 · 볼트 피해 20% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "302", name: "둘째 맹세 — 검의 반지", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: ["근력 +10", "명중률 +15"], lore: "트리플 넘버스. '세 맹세' 가운데 둘째. 함께 싸우는 자의 칼끝을 벼린다.", effects: ["· 결속 동료가 주는 피해 12% 증가", "· [세트] 셋째 맹세 — 귀환의 귀걸이와 함께 끼면 — 주는 모든 피해 5% 증가"], condition: "", source: "획득처 미상" },
+    { no: "303", name: "셋째 맹세 — 귀환의 귀걸이", slot: "귀걸이", tier: "트리플 넘버스", indestructible: true, stats: ["지구력 +15", "자연재생력 +10"], lore: "트리플 넘버스. '세 맹세' 가운데 셋째. 모두 함께 돌아가겠다는 맹세.", effects: ["· 결속 동료가 둘 넘게 곁에 있으면 생명력이 초당 0.4% 찬다", "· [세트] 첫째 맹세 — 방패의 목걸이와 함께 끼면 — 정수 액티브 스킬 대기시간 8% 감소"], condition: "", source: "획득처 미상" },
+    { no: "399", name: "침묵의 우리", slot: "부적", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "트리플 넘버스. 그 안에서는 이능이 봉인되는 건 물론, 마법도 신성력도 오러도 쓸 수 없다.", effects: ["· 사용 효과 [침묵의 우리]: 10초 동안 둘레 8m 에 우리를 세운다 — 안의 몬스터는 기술을 쓰지 못하고(보스급은 짧게), 캐릭터도 정수의 스킬을 쓸 수 없다. 우리 밖의 공격은 우리 안에 닿지 않는다 (대기 180초)"], subnote: "동료가 끼면 능력치만 적용된다", activeAfterSubnote: { name: "(A) 침묵의 우리", desc: "10초 동안 둘레 8m 에 우리를 세운다 — 안의 몬스터는 기술을 쓰지 못하고(보스급은 짧게), 캐릭터도 정수의 스킬을 쓸 수 없다. 우리 밖의 공격은 우리 안에 닿지 않는다", cool: "(쿨 180초 · 영혼력 30)" }, condition: "", source: "획득처 미상" },
+    { no: "444", name: "데드리우스의 초대장", slot: "부적", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "밀랍 봉인까지 되어 있는 우편물. 이걸 지니고 있으면 불사종으로 분류된 마물에게 공격을 받지 않게 된다. 설령 소유자가 공격을 할지라도.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", activeAfterSubnote: { name: "(A) 밀랍 봉인", desc: "밀랍으로 봉인된 우편물. 「절대 밀랍을 뜯거나 하면 안 돼요.」", cool: "(쿨 3초)" }, condition: "", source: "획득처 미상" },
+    { no: "512", name: "세르벤의 빌린 숨", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "미궁에서 죽음이 닿는 순간, 빌려 둔 숨 한 모금이 너를 라프도니아로 데려간다. 미궁에서 얻은 것은 가져가지 못한다. (도시 밖에서만)", effects: [], subnote: "한 번 쓰면 숨은 돌아오지 않는다.", condition: "", source: "5층 대마경 지옥불 협곡에 있는 클랜이 점거 중인 거울에서 나오는 이스톨토스를 처치하면 확률적으로 드랍합니다." },
+    { no: "535", name: "극지 방패", slot: "방패", subSlot: "아이템 레벨 300", tier: "트리플 넘버스", indestructible: true, warning: "바바리안·인간 전용 · 쓸 수 없음", stats: ["막기 피해 감소 70% · 6등급 이상 몬스터의 일격 42%", "방어 각도 160°", "냉기내성 +30", "물리내성 +25"], lore: "트리플 넘버스. 방패를 든 바바리안이 졸업 방패를 구하기 전까지 요긴하게 쓰는 물건.", effects: ["· 방패로 막으면 가까운 공격자를 2초 동안 느리게 만든다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "1층 균열 빙하굴 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "555", name: "광전사의 사슬 허리띠", slot: "허리띠", tier: "트리플 넘버스", indestructible: false, stats: ["근력 +20", "고통내성 +15"], lore: "트리플 넘버스. 사슬을 끊고 날뛰었다는 광전사의 허리띠. 다칠수록 강해지지만, 몸을 사리지 않게 만든다.", effects: ["· 캐릭터의 생명력이 50% 이하일 때 주는 피해 35% 증가", "· 받는 모든 피해 6% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "588", name: "심판관의 저울", slot: "목걸이", tier: "트리플 넘버스", indestructible: true, stats: ["정신력 +15", "신성내성 +15"], lore: "트리플 넘버스. 기울어진 쪽을 끝내 떨어뜨린다는 심판관의 저울 목걸이.", effects: ["· 생명력이 8% 이하인 적(보스급 제외)을 치면 숨통을 끊는다", "· 생명력이 30% 이하인 적에게 주는 피해 15% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "3층 균열 백색신전 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "687", name: "공성 살육자", slot: "무기", subSlot: "아이템 레벨 400", tier: "트리플 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["무기 공격력 95"], weaponTags: "휘두르기 느림 · 길다 · 밀어낸다", lore: "트리플 넘버스. 팔아도 좋고, 바꿔 드는 무기로 써도 좋을 귀한 철퇴. 성벽을 부수려고 만든 듯 무겁다.", effects: ["· 「근력 수치가 40% 증가합니다.」", "· 「민첩성 수치가 80% 감소합니다.」"], condition: "", source: "획득처 미상" },
+    { no: "760", name: "화룡의 반지", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: ["화염내성 +25"], lore: "트리플 넘버스. 화룡의 숨결이 깃들었다는 화염 계열 반지.", effects: ["· 화염 피해 20% 증가", "· 일격이 때때로 적을 불태운다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "761", name: "로암의 용광로 망치", slot: "무기", subSlot: "아이템 레벨 360", tier: "트리플 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["무기 공격력 80"], weaponTags: "휘두르기 느림 · 밀어낸다", extraStats: ["근력 +25", "화염내성 +15"], lore: "트리플 넘버스. 대장장이 로암의 용광로에서 식지 않은 채 꺼냈다는 망치.", effects: ["· 근접 일격마다 그 피해의 25%만큼 화염 피해가 더 들어간다 (방어 · 항마력 무시)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "3층 균열 백색신전 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "777", name: "마카이로의 보관함", slot: "소모품", tier: "트리플 넘버스", indestructible: true, stats: [], lore: "검은 정육면체 상자. 손을 올리면 면이 하나씩 펼쳐지며 안의 것이 드러난다 — 무엇이 나올지는 열어 봐야 안다. 한 번 쓰면 사라진다.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "4층 균열 황금 유적에서 계단 반대로 쭉 위로 올라가면 획득할 수 있습니다." },
+    { no: "981", name: "반딧불 반지", slot: "반지", tier: "트리플 넘버스", indestructible: true, stats: ["시각 +15", "후각 +10"], lore: "트리플 넘버스. 숨겨진 것을 찾으면 반딧불처럼 깜빡인다는 반지.", effects: ["· 쓰러뜨린 적이 때때로 마석을 하나 더 떨군다"], condition: "", source: "획득처 미상" },
+    { no: "989", name: "순환의 보주", slot: "목걸이", tier: "트리플 넘버스", indestructible: true, stats: ["영혼력 +15", "정신력 +10"], lore: "트리플 넘버스. 부상을 입지 않은 동안 힘이 끝없이 돈다는 보주. 신관이 꼈을 때 가장 효율이 좋다고 한다.", effects: ["· 부상을 입지 않은 상태(생명력 95% 이상)에서 영혼력 · 마력 회복 속도 150% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "1001", name: "알론소의 여행 가방", slot: "부적", tier: "쿼드 넘버스", indestructible: true, stats: ["지구력 +10", "인식방해 +5"], lore: "가방 모양이지만 부적이다. 번호는 낮지 않아도 아주 귀한 물건.", effects: ["· 마물들에게 공격받지 않을 확률이 오른다 — 몬스터가 잘 알아채지 못한다", "· 반경 15m 안에서 몬스터가 죽으면 때때로 마석을 하나 더 얻는다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "1846", name: "약초꾼 미라의 풀물 팔찌", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: ["독내성 +10"], lore: "평생 독초와 약초를 가려 캤다는 미라의 팔찌. 풀물이 배어 아무리 씻어도 초록빛이 남는다.", effects: ["· 생명력이 초당 0.4% 찬다", "· 받는 지속 피해 15% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "2390", name: "주정뱅이 볼코의 술병", slot: "부적", tier: "쿼드 넘버스", indestructible: true, stats: ["고통내성 +10", "독내성 +5"], lore: "바닥이 보이지 않는다는 볼코의 술병. 언제 마셔도 독하고, 언제 마셔도 조금 남아 있다.", effects: ["· 취기 동안 주는 피해 15% 증가 · 받는 피해 10% 증가", "· 사용 효과 [한 모금]: 생명력을 최대치의 20%만큼 곧바로 채우고 15초 동안 취한다 (대기 90초)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", activeAfterSubnote: { name: "(A) 한 모금", desc: "생명력을 최대치의 20%만큼 곧바로 채우고 15초 동안 취한다.", cool: "(쿨 90초)" }, condition: "", source: "획득처 미상" },
+    { no: "2578", name: "하늘갑주", slot: "갑옷", itemLevel: "아이템 레벨 240", tier: "쿼드 넘버스", indestructible: true, warning: "바바리안 전용 · 쓸 수 없음", stats: ["물리내성 +165", "골강도 +30", "항마력 +25"], lore: "스탯이나 재생을 올려 주지는 않지만, 방어력 하나만큼은 상위권에 속하는 갑옷. '구명 조끼'라고도 부른다.", effects: [], condition: "", source: "획득처 미상" },
+    { no: "2764", name: "황금 독니", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: ["근력 +25", "민첩성 +20", "독내성 +40"], lore: "황금 유적 보물방에 봉인되어 있던 반지. 수호자의 독니를 본뜬 송곳니가 솟아 있다.", effects: [], condition: "", source: "4층 균열 황금 유적 보스를 처치한 뒤 왼쪽 방으로 이동해 중앙쪽 철창을 선택하면 획득할 수 있습니다." },
+    { no: "2988", name: "수호병단의 징표", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "별다른 능력치나 사용 효과는 없지만, 착용 시 방패에 충격 흡수 옵션을 50% 붙여 준다. (방패로 막을 때 받는 피해가 절반이 되고, 무거운 일격에도 밀려나지 않는다)", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "3112", name: "수호자의 팔목 보호대", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "받는 모든 피해가 늘 조금 줄어든다. 사용하면 적들을 강하게 밀쳐내며, 잠시 아군에게 부여된 모든 해로운 효과에 면역을 갖는다 — 그동안 얼마나 맞아 왔는지에 따라 길어진다.", active: { name: "(A) 수호자의 팔목 보호대", desc: "적들을 강하게 밀쳐내며, 일시적으로 아군에게 부여된 모든 해로운 효과에 면역을 갖습니다. (평소 줄여 온 피해가 많을수록 오래 간다)", cool: "(쿨 120초)" }, effects: [], condition: "", source: "1층 균열 핏빛 성채 보스방 입구에 있는 가고일 석상 두 개를 부수면, 보스방 왼쪽 위 상자에서 드랍됩니다." },
+    { no: "3120", name: "두 번째 심장", slot: "부적", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "심장에 즉사 판정 대미지가 들어왔을 때 발동되는 소모품형 넘버스 아이템. 한 번 되살리고 사라진다.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "3150", name: "룩베르타의 비둘기 장화", slot: "신발", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "3천 번대 넘버스 아이템. 비전투 시에만 쓸 수 있다는 제약이 있지만, 미궁에서 아주 유용하다.", effects: ["· 착용자가 3초 동안 싸우지 않으면(치기 · 맞기 · 휘두르기 · 시전) 지면에서 살짝 떠올라 이동 속도가 1.8배가 된다", "· 그동안 영혼력이 조금씩 든다 · 싸움에 끼어드는 순간 풀린다", "· 배 위 · 물속 · 탈것 위에서는 듣지 않는다"], condition: "", source: "클랜 상점에서 판매하는 건 7일 기간제지만, 황혼의 비탈길에 스폰되는 황혼 늑대를 처치하면 낮은 확률로 영구제를 드랍합니다." },
+    { no: "3348", name: "드워프 광부 도른의 곡괭이 펜던트", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["근력 +5"], lore: "백 년 동안 같은 갱도를 판 드워프 광부 도른의 펜던트. 단단한 것을 보면 손이 근질거린다.", effects: ["· 물리 방어가 단단한 몬스터에게 주는 피해 20% 증가", "· 둔기로 치면 근접 피해가 8% 더 증가", "· 단단한 몬스터를 쓰러뜨리면 때때로 마석을 하나 더 캐낸다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "3417", name: "흩어지지 않는 별", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "별빛 하나가 박힌 낡은 금반지. 손가락에 끼면 숨이 고르게 가라앉는다. 모으는 기술(차징 · 영창)이 피해를 받아도 흩어지지 않는다. 넉백 · 혼란 · 기절 · 정신착란에는 그대로 풀린다.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "3666", name: "웃는 광대의 가면", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["인식방해 +10", "투쟁심 +10"], lore: "벗겨 내도 웃음소리가 남는다는 가면. 광대는 늘 공평했다 — 웃음은 양쪽 모두에게 돌아간다.", effects: ["· 일격이 때때로 2배로 들어간다", "· 받는 일격도 때때로 1.5배로 들어온다 (저주)"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "3819", name: "문지기의 수수께끼", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "작은 금속 얼굴이 매달린 목걸이. 가끔 혼잣말을 한다.", effects: ["[구역질] 지속 시간 절반.", "얼음 폭풍이 오기 30초 전에 미리 알려 준다."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다." },
+    { no: "3873", name: "항해사의 나침반", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "어느 항해사가 목에 걸고 다녔다는 놋쇠 나침반. 바늘은 늘 물길이 트인 쪽을 가리킨다고 한다. 이것을 걸고 직접 키를 잡으면 배가 15% 더 빠르게 나아간다.", effects: [], condition: "", source: "칠흑의 강어귀에 스폰되는 갈대숨 늪도롱뇽을 처치하면 확률적으로 드랍합니다." },
+    { no: "4188", name: "눈먼 검객 타린의 눈가리개", slot: "부적", tier: "쿼드 넘버스", indestructible: false, stats: ["청각 +15"], lore: "앞을 보지 못하고도 결투에서 진 적이 없다는 검객 타린의 눈가리개. 끼면 세상이 좁아지는 대신 소리가 넓어진다.", effects: ["· 시야가 30% 좁아진다 (저주)", "· 근접 피해 20% 증가", "· 등 뒤에서 오는 일격에 받는 피해 20% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치와 일부 효과만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "4241", name: "폭풍 추적자 에이다의 귀걸이", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["번개내성 +10"], lore: "평생 폭풍을 쫓아다녔다는 에이다의 세 가지 유품 중 하나. 천둥이 치기 전에 먼저 운다.", effects: ["· 번개 피해 12% 증가", "· 에이다의 유품 둘: 일격이 때때로 벼락을 부른다 (그 일격의 40%)", "· 에이다의 유품 셋: 벼락이 더 자주 떨어지고, 떨어질 때마다 2초 동안 이동 속도 20% 증가"], condition: "", source: "획득처 미상" },
+    { no: "4404", name: "영혼 세정의 성배", slot: "소모품", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "영혼에 스며든 것을 씻어 낸다는 은빛 성배. 잔에 고인 물은 아무리 기울여도 흘러넘치지 않는다.", effects: ["· 사용하면 영혼에 스며든 정수 하나를 골라 지운다 — 어떤 정수든 지울 수 있다 (스톤이 들지 않는다)", "· 지우고 나면 성배는 부서져 사라진다"], subnote: "몸에 지니는 물건이 아니다 — 동료에게는 효과가 없다", condition: "", source: "획득처 미상" },
+    { no: "4471", name: "머미의 수의", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "은빛 쇳가루가 배어 든 낡은 수의를 감아 만든 허리띠.", effects: ["[한기]가 쌓이는 속도 40% 감소.", "냉기 내성 +40."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 나오는 머미를 처치하면 확률적으로 드랍합니다." },
+    { no: "4521", name: "태양신의 눈", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["시각 +30", "화염감응도 +30", "화염내성 +30"], lore: "황금 유적 보물방에 봉인되어 있던 목걸이. 한가운데 붉은 눈이 박힌 태양 원반.", effects: [], condition: "", source: "4층 균열 황금 유적 보스를 처치한 뒤 왼쪽 방으로 이동해 왼쪽 철창을 선택하면 획득할 수 있습니다." },
+    { no: "4528", name: "수호자의 의안", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "강철 구 속에 비스듬한 청백 렌즈가 박힌 귀걸이.", effects: ["반투명한 몬스터가 다가오면 발밑에 붉은 테두리가 보인다.", "얼음 폭풍 속 시야 60% 증가."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다." },
+    { no: "4702", name: "철비늘 손목 갑", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "검은 쇠비늘을 겹겹이 엮은 손목 갑.", effects: ["발 묶임 · 동결 시간 40% 감소.", "[한기]로 걸음이 느려지는 몫 40% 감소."], condition: "효과는 7층 아이스록 안에서만 나타난다.", source: "1층 균열 강철의 묘에서 서쪽을 바라보는 속이 빈 석상을 부수면 확률적으로 드랍합니다." },
+    { no: "5207", name: "종자 에델의 닳은 검대", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, warning: "기사 전용 · 쓸 수 없음", stats: ["물리내성 +10", "골강도 +5"], lore: "끝내 기사 서임을 받지 못한 종자 에델의 검대. 지킬 사람이 곁에 있을 때만 그는 기사였다.", effects: ["· 반경 12m 안의 결속 동료 누군가의 생명력이 50% 아래면: 주는 피해 12% 증가 · 받는 피해 12% 감소", "· 방패를 들고 있으면 받는 물리 피해 5% 감소"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "1층 균열 핏빛성채 보스를 처치하면 확률적으로 드랍합니다." },
+    { no: "5328", name: "무리왕 그르의 송곳니 목걸이", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, warning: "수인 전용 · 쓸 수 없음", stats: ["후각 +10"], lore: "한 번 문 사냥감은 놓지 않았다는 수인 무리왕 그르의 송곳니. 피 냄새를 맡으면 목걸이가 떨린다.", effects: ["· 같은 대상을 연달아 칠 때마다 그 대상에게 주는 피해 3% 증가 (최대 8겹 · 3초 쉬거나 대상을 바꾸면 사라진다)", "· 적을 쓰러뜨리면 3초 동안 이동 속도 20% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" },
+    { no: "5683", name: "마탑 사서 오벨의 책갈피", slot: "반지", tier: "쿼드 넘버스", indestructible: true, warning: "인간(마법사) 전용 · 쓸 수 없음", stats: ["마력 +10"], lore: "마탑 서고의 모든 금서를 한 번씩은 펼쳐 봤다는 사서 오벨의 책갈피. 주인의 학파를 알아본다.", effects: ["· 주문 · 스킬 피해 8% 증가 · 적을 쓰러뜨리면 마력 2% 회복", "· 학파의 결: 알테미온 — 번개 · 냉기 주문 피해가 10% 더 증가 / 렝만 — 주문에 맞은 적의 회복이 3초 동안 줄어든다 / 스페리스 — 주문이 때때로 마력을 3%만큼 돌려준다 / 파멸학자 — 화염 주문 피해가 10% 더 증가"], condition: "", source: "획득처 미상" },
+    { no: "5991", name: "독사의 송곳니", slot: "무기", subSlot: "아이템 레벨 300", tier: "쿼드 넘버스", indestructible: true, warning: "수인 전용 · 쓸 수 없음", stats: ["무기 공격력 72"], weaponTags: "휘두르기 아주 느림 · 짧다 · 거의 밀지 않는다", extraStats: ["민첩성 +30", "절삭력 +30"], lore: "사용 효과는 없지만 코어 아이템으로 꼽히는 쌍검.", effects: ["· 근접 일격이 방어(물리내성)를 35% 꿰뚫는다 — 관통력 보너스", "· 캐릭터가 입힌 중독 피해 2배"], condition: "", source: "획득처 미상" },
+    { no: "6111", name: "운명 추적자", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "감지 계열의 마도구. 주변에 무슨 일이 생기면 반지에 불이 들어와 앞날을 점친다.", effects: ["<span class='c-green'>녹색</span>은 좋은 일, <span class='c-red'>적색</span>은 나쁜 일, <span class='c-yellow'>황색</span>은 좋을 수도 나쁠 수도 있는 일."], subnote: "탐험가들은 신호등 반지라고 부른다.", condition: "", source: "6층 피오네 섬에서 라플레 미믹을 처치하면 드랍합니다." },
+    { no: "6198", name: "잠든 왕의 허리띠", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: ["골강도 +35", "물리내성 +25", "지구력 +30"], lore: "황금 유적 보물방에 봉인되어 있던 허리띠. 차면 몸이 관처럼 단단해진다.", effects: [], condition: "", source: "획득처 미상" },
+    { no: "6362", name: "마녀 사냥꾼의 팔찌", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "은 말뚝이 마녀의 눈을 꿰뚫은 문양의 가죽 팔찌.", effects: ["마녀의 숲에서 [마녀의 눈]이 더디게 뜨이고, 카니바로의 [추격 화살] · [마력 지뢰]에 덜 다친다.", "이것을 찬 자는 언젠가 작위를 받을 가능성이 조금 오른다고 한다."], condition: "", source: "3층 마녀의 숲에서 나오는 카니바로를 잡으면 확률적으로 드랍합니다." },
+    { no: "6831", name: "세 번째 토끼발", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: ["유연성 +10"], lore: "행운의 토끼발은 늘 세 번째 것이 진짜라고들 한다. 앞의 두 개를 가졌던 사람들은 이야기를 남기지 못했다.", effects: ["· 살아남은 일격으로 생명력이 15% 아래로 떨어지면 생명력 20% 회복 · 2초 동안 받는 피해 50% 감소 (숨 고르기 5분)", "· 죽음 그 자체를 막지는 못한다"], condition: "", source: "획득처 미상" },
+    { no: "7046", name: "묘지기의 반지", slot: "반지", tier: "쿼드 넘버스", indestructible: false, stats: [], lore: "무덤을 지키던 자의 반지. 되살아난 망자에게 주는 피해가 25% 커지고, 언데드를 쓰러뜨릴 때마다 생명력을 조금 되찾는다.", effects: [], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 끼면 능력치만 적용된다", condition: "", source: "획득처 미상" },
+    { no: "7319", name: "떠버리 시인 로엘의 깃펜", slot: "귀걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["정신력 +10"], lore: "원정대를 따라다니며 영웅담을 지어 팔던 시인 로엘의 깃펜. 주인이 싸우면 저절로 움직인다.", effects: ["· 적을 쓰러뜨린 뒤 8초 안에 또 쓰러뜨릴 때마다 주는 피해 2.5% 증가 (최대 8겹)", "· 5겹째에는 깃펜이 영웅담 한 줄을 끄적인다"], condition: "", source: "획득처 미상" },
+    { no: "7611", name: "시체술사의 기만", slot: "팔목", tier: "쿼드 넘버스", indestructible: true, stats: ["어둠내성 +10", "영혼력 +5"], lore: "보석 세 개가 박힌 팔찌. 보석 셋 — 3회 쓰면 부서진다.", effects: ["· 착용자가 죽음에 달하는 피해를 받으면 가사 상태에 빠지며 4초 동안 피해를 받지 않는다 · 쓸 때마다 보석 하나가 꺼진다 (즉사기는 막지 못한다)", "· 공명: 시체술사의 오만과 함께 착용하면, 둘 중 하나의 효과가 발동될 때 생명력이 50% 더 찬다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "7612", name: "시체술사의 오만", slot: "허리띠", tier: "쿼드 넘버스", indestructible: true, stats: ["어둠내성 +10", "골강도 +5"], lore: "해골 모양의 허리띠. 시체술사의 기만과 짝을 이룬다.", effects: ["· 생명력이 25% 아래로 떨어지면 [오만] — 8초 동안 주는 피해 30% 증가 (대기 180초)", "· 공명: 시체술사의 기만과 함께 착용하면, 둘 중 하나의 효과가 발동될 때 생명력이 50% 더 찬다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "7777", name: "가르파스의 목걸이", slot: "도구", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "보석 안에 무언가가 일렁인다. 마석을 바치면 무언가를 만든다.", effects: [], condition: "", source: "황도 카르논 왼쪽에 문이 열린 곳으로 들어가, 안에 있는 기사와 대련해 승리하면 획득할 수 있습니다. 또한 5층 균열에서 확률적으로 드랍합니다." },
+    { no: "8820", name: "철벽", slot: "신발", tier: "쿼드 넘버스", indestructible: true, stats: [], lore: "사용 시 3초간 물리 내성 및 항마력이 2배 상승한다.", active: { name: "(A) 철벽", desc: "사용 시 3초간 물리 내성 및 항마력이 2배 상승합니다.", cool: "(쿨 60초)" }, effects: [], condition: "", source: "원래 잡화 상점에서 팔았었지만 한정 수량이 정해져 있어 지금은 판매하지 않으며, 탐험가들의 누적 사망 수가 쌓여야만 다시 판매될 것으로 추측됩니다." },
+    { no: "9367", name: "수도승 하인의 백팔 염주", slot: "목걸이", tier: "쿼드 넘버스", indestructible: true, stats: ["정신력 +10"], lore: "백팔 번 고개를 넘으며 한 알씩 꿰었다는 수도승 하인의 염주. 쥐고 있으면 숨이 고르게 된다.", effects: ["· 정수 액티브 스킬 대기시간 6% 감소", "· 부상을 입지 않은 상태(생명력 90% 이상)에서 영혼력 · 마력 회복 속도 10% 증가"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)<br>동료가 껴도 같은 힘을 낸다", condition: "", source: "획득처 미상" },
+    { no: "9981", name: "조난자의 기력 반지", slot: "반지", tier: "쿼드 넘버스", indestructible: true, stats: ["지구력 +10", "냉기내성 +5"], lore: "배를 잃고 홀로 떠돌던 이가 끝까지 버텼다는 반지. 넘버스라고 전부 비싼 것은 아니다.", effects: ["· 곁에 결속 동료가 없으면(홀로) 기력이 초당 3% 찬다", "· 곁에 결속 동료가 없으면(홀로) 생명력이 초당 0.3% 찬다"], subnote: "넘버스의 힘은 도시 밖에서만 깨어난다 (능력치 +수치는 늘 듣는다)", condition: "", source: "획득처 미상" }
+  ];
+
+  const DOC_KEY_NUMBERS = "dungeon_and_stone_numbers";
+
+  let numbersData = [];
+  let overviewData = {};
+  let historyLog = [];
+  let currentSlot = "전체";
+
+  function nowStr() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function buildInitialPayload() {
+    return {
+      overview: JSON.parse(JSON.stringify(INITIAL_OVERVIEW)),
+      items: JSON.parse(JSON.stringify(INITIAL_NUMBERS))
+    };
+  }
+
+  async function loadState() {
+    const fallback = buildInitialPayload();
+    const loaded = await WikiSync.loadDoc(DOC_KEY_NUMBERS, fallback);
+    overviewData = (loaded && loaded.overview) ? loaded.overview : JSON.parse(JSON.stringify(INITIAL_OVERVIEW));
+    numbersData = (loaded && Array.isArray(loaded.items)) ? loaded.items : JSON.parse(JSON.stringify(INITIAL_NUMBERS));
+
+    historyLog = await WikiSync.loadRevisions(DOC_KEY_NUMBERS);
+    if (!historyLog.length) {
+      historyLog = [{
+        id: "init-1",
+        time: overviewData.updatedAt || INITIAL_OVERVIEW.updatedAt,
+        editor: "초기 문서",
+        summary: "넘버스 도감 초기 버전",
+        snapshot: {
+          overview: JSON.parse(JSON.stringify(overviewData)),
+          items: JSON.parse(JSON.stringify(numbersData))
+        }
+      }];
+    }
+
+    applyOverviewToDom();
+    renderRecentWidget();
+    renderNumbers();
+  }
+
+  async function persistState(editor, summary) {
+    editor = nickOr(editor);
+
+    const ts = nowStr();
+    overviewData.updatedAt = ts;
+    const snapshotCopy = {
+      overview: JSON.parse(JSON.stringify(overviewData)),
+      items: JSON.parse(JSON.stringify(numbersData))
+    };
+
+    const rev = await WikiSync.saveDocAndRevision(DOC_KEY_NUMBERS, snapshotCopy, editor, summary, ts);
+    historyLog.unshift({
+      id: rev.id,
+      time: rev.created_at_str,
+      editor: rev.editor,
+      summary: rev.summary,
+      snapshot: snapshotCopy
+    });
+    if (historyLog.length > 30) historyLog = historyLog.slice(0, 30);
+
+    applyOverviewToDom();
+    renderRecentWidget();
+  }
+
+  function applyOverviewToDom() {
+    const title = overviewData.docTitle || INITIAL_OVERVIEW.docTitle;
+    document.title = `${title} - 겜바바 뉴비 가이드`;
+    document.getElementById("docTitleHeading").textContent = title;
+    document.getElementById("overviewText").innerHTML = overviewData.text;
+    document.getElementById("overviewNote").innerHTML = overviewData.note;
+    document.getElementById("docMeta").textContent = `최근 수정 시각: ${overviewData.updatedAt}`;
+  }
+
+  function renderRecentWidget() {
+    const ul = document.getElementById("recentChangesWidget");
+    if (!ul || !historyLog.length) return;
+    const top = historyLog.slice(0, 3).map(h =>
+      `<li><a href="javascript:void(0)" onclick="openHistoryModal()">${h.summary}</a> <span class="time">${h.editor}</span></li>`
+    ).join("");
+    ul.innerHTML = top + `
+      <li><a href="newbie.html">던전 앤 스톤</a> <span class="time">본문</span></li>
+      <li><a href="newbie-page.html?new=1">새 문서 만들기</a> <span class="time">도구</span></li>
+    `;
+  }
+
+  /* ==================== 작성자 닉네임 기억 ====================
+     한 번 적은 닉네임을 이 브라우저에 기억해 두고, 다음 편집 창부터 자동으로 채움 */
+  const NICK_KEY = "gembaba_wiki_nickname";
+  const NICK_SEL = "#secEditorInput, #itemEditorInput, #titleEditorInput, #newPageEditorInput, #ovEditor";
+  function getSavedNick() { try { return (localStorage.getItem(NICK_KEY) || "").trim(); } catch (err) { return ""; } }
+  function fillSavedNick(root) {
+    const nick = getSavedNick();
+    if (!nick || !root) return;
+    root.querySelectorAll(NICK_SEL).forEach(i => { if (!i.value.trim()) i.value = nick; });
+  }
+  document.addEventListener("input", e => {
+    if (!e.target.matches || !e.target.matches(NICK_SEL)) return;
+    const v = e.target.value.trim();
+    try { if (v) localStorage.setItem(NICK_KEY, v); } catch (err) {}
+  });
+  // 닉네임 칸이 없는 작은 편집(분류 추가 등)도 기억한 닉네임으로 기록
+  const nickOr = editor => {
+    const e = String(editor || "").trim();
+    return (!e || e === "편집자" || e === "익명 편집자") ? (getSavedNick() || e) : e;
+  };
+  function openModal(id) { const m = document.getElementById(id); m.classList.add("open"); fillSavedNick(m); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function openTitleEditor() {
+    document.getElementById("newDocTitleInput").value = overviewData.docTitle || INITIAL_OVERVIEW.docTitle;
+    document.getElementById("titleEditorInput").value = "";
+    document.getElementById("titleSummaryInput").value = "";
+    openModal("titleEditModal");
+  }
+
+  async function saveDocTitle() {
+    const t = document.getElementById("newDocTitleInput").value.trim();
+    if (!t) { alert("제목을 입력해주세요."); return; }
+    const prev = overviewData.docTitle || INITIAL_OVERVIEW.docTitle;
+    overviewData.docTitle = t;
+    const editor = document.getElementById("titleEditorInput").value;
+    const summary = document.getElementById("titleSummaryInput").value || `제목 변경: '${prev}' → '${t}'`;
+    await persistState(editor, summary);
+    closeModal("titleEditModal");
+  }
+
+  function openOverviewEditor() {
+    document.getElementById("ovEditor").value = "";
+    document.getElementById("ovTextInput").value = overviewData.text;
+    document.getElementById("ovNoteInput").value = overviewData.note;
+    document.getElementById("ovSummaryInput").value = "";
+    openModal("overviewModal");
+  }
+
+  async function saveOverview() {
+    overviewData.text = document.getElementById("ovTextInput").value;
+    overviewData.note = document.getElementById("ovNoteInput").value;
+    const editor = document.getElementById("ovEditor").value;
+    const summary = document.getElementById("ovSummaryInput").value || "개요 수정";
+    await persistState(editor, summary);
+    closeModal("overviewModal");
+  }
+
+  function openItemEditor(dataIndex) {
+    const delBtn = document.getElementById("deleteItemBtn");
+    const presetSel = document.getElementById("subnotePresetSelect");
+    if (presetSel) presetSel.value = "";
+
+    if (dataIndex === null || dataIndex === undefined) {
+      document.getElementById("itemModalTitle").innerHTML = "<i class=ic-plus></i> 새 넘버스 항목 추가";
+      document.getElementById("editItemIndex").value = "";
+      document.getElementById("itemNoInput").value = "";
+      document.getElementById("itemNameInput").value = "";
+      document.getElementById("itemSlotInput").value = "반지";
+      document.getElementById("itemTierInput").value = "쿼드 넘버스";
+      document.getElementById("itemSubSlotInput").value = "";
+      document.getElementById("itemIndestructibleInput").checked = true;
+      document.getElementById("itemIndestructibleLineInput").value = "";
+      document.getElementById("itemReqInput").value = "";
+      document.getElementById("itemWarningInput").value = "";
+      document.getElementById("itemWeaponTagsInput").value = "";
+      document.getElementById("itemStatsInput").value = "";
+      document.getElementById("itemExtraStatsInput").value = "";
+      document.getElementById("itemLoreInput").value = "";
+      document.getElementById("itemEffectsInput").value = "";
+      document.getElementById("itemActiveNameInput").value = "";
+      document.getElementById("itemActiveDescInput").value = "";
+      document.getElementById("itemActiveCoolInput").value = "";
+      document.getElementById("itemSubnoteInput").value = "";
+      document.getElementById("itemConditionInput").value = "";
+      document.getElementById("itemSourceInput").value = "획득처 미상";
+      delBtn.style.display = "none";
+    } else {
+      const it = numbersData[dataIndex];
+      document.getElementById("itemModalTitle").innerHTML = `<i class=ic-note></i> 넘버스 수정: ${String(it.name || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]))}`;
+      document.getElementById("editItemIndex").value = String(dataIndex);
+      document.getElementById("itemNoInput").value = it.no || "";
+      document.getElementById("itemNameInput").value = it.name || "";
+      document.getElementById("itemSlotInput").value = it.slot || "모름";
+      document.getElementById("itemTierInput").value = it.tier || "";
+      document.getElementById("itemSubSlotInput").value = it.subSlot || "";
+      document.getElementById("itemIndestructibleInput").checked = Boolean(it.indestructible);
+      document.getElementById("itemIndestructibleLineInput").value = it.indestructibleLine || "";
+      document.getElementById("itemReqInput").value = it.req || "";
+      document.getElementById("itemWarningInput").value = it.warning || "";
+      document.getElementById("itemWeaponTagsInput").value = (it.weaponTags || "").replace(/<br\s*\/?>/gi, "\n");
+      document.getElementById("itemStatsInput").value = (it.stats || []).join("\n");
+      document.getElementById("itemExtraStatsInput").value = (it.extraStats || []).join("\n");
+      document.getElementById("itemLoreInput").value = it.lore || "";
+      document.getElementById("itemEffectsInput").value = (it.effects || []).join("\n");
+      const act = it.active || it.activeAfterSubnote || {};
+      document.getElementById("itemActiveNameInput").value = act.name || "";
+      document.getElementById("itemActiveDescInput").value = act.desc || "";
+      document.getElementById("itemActiveCoolInput").value = act.cool || "";
+      document.getElementById("itemSubnoteInput").value = (it.subnote || "").replace(/<br\s*\/?>/gi, "\n");
+      document.getElementById("itemConditionInput").value = it.condition || "";
+      document.getElementById("itemSourceInput").value = it.source || "";
+      delBtn.style.display = "inline-block";
+    }
+    document.getElementById("itemEditorInput").value = "";
+    document.getElementById("itemSummaryInput").value = "";
+    openModal("itemModal");
+  }
+
+  async function saveItemEdit() {
+    const name = document.getElementById("itemNameInput").value.trim();
+    if (!name) { alert("아이템 이름을 입력해주세요."); return; }
+    const idxStr = document.getElementById("editItemIndex").value;
+    const prevItem = idxStr !== "" ? (numbersData[parseInt(idxStr, 10)] || {}) : {};
+
+    const statsLines = document.getElementById("itemStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const extraStatsLines = document.getElementById("itemExtraStatsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const effectLines = document.getElementById("itemEffectsInput").value.split("\n").map(s => s.trim()).filter(Boolean);
+    const weaponTagsRaw = document.getElementById("itemWeaponTagsInput").value.trim().replace(/\n/g, "<br>");
+    const subnoteRaw = document.getElementById("itemSubnoteInput").value.trim().replace(/\n/g, "<br>");
+
+    const actName = document.getElementById("itemActiveNameInput").value.trim();
+    const actDesc = document.getElementById("itemActiveDescInput").value.trim();
+    const actCool = document.getElementById("itemActiveCoolInput").value.trim();
+    const activeObj = (actName || actDesc || actCool) ? { name: actName, desc: actDesc, cool: actCool } : null;
+
+    const payload = {
+      no: document.getElementById("itemNoInput").value.trim(),
+      name,
+      slot: document.getElementById("itemSlotInput").value,
+      subSlot: document.getElementById("itemSubSlotInput").value.trim(),
+      tier: document.getElementById("itemTierInput").value.trim() || "넘버스",
+      indestructible: document.getElementById("itemIndestructibleInput").checked,
+      indestructibleLine: document.getElementById("itemIndestructibleLineInput").value.trim(),
+      req: document.getElementById("itemReqInput").value.trim(),
+      warning: document.getElementById("itemWarningInput").value.trim(),
+      weaponTags: weaponTagsRaw,
+      stats: statsLines,
+      extraStats: extraStatsLines,
+      lore: document.getElementById("itemLoreInput").value.trim(),
+      effects: effectLines,
+      subnote: subnoteRaw,
+      condition: document.getElementById("itemConditionInput").value.trim(),
+      source: document.getElementById("itemSourceInput").value.trim() || "획득처 미상"
+    };
+
+    if (prevItem.activeAfterSubnote && !prevItem.active) {
+      payload.activeAfterSubnote = activeObj;
+      payload.active = null;
+    } else {
+      payload.active = activeObj;
+      if (prevItem.activeAfterSubnote) payload.activeAfterSubnote = null;
+    }
+
+    let defaultSummary = "";
+    if (idxStr !== "") {
+      const idx = parseInt(idxStr, 10);
+      numbersData[idx] = Object.assign({}, prevItem, payload);
+      defaultSummary = `'${name}' 항목 수정`;
+    } else {
+      payload.createdAt = Date.now();
+      numbersData.push(payload);
+      defaultSummary = `'${name}' 항목 추가`;
+    }
+
+    const editor = document.getElementById("itemEditorInput").value;
+    const summary = document.getElementById("itemSummaryInput").value || defaultSummary;
+    await persistState(editor, summary);
+    closeModal("itemModal");
+    renderNumbers();
+  }
+
+  async function deleteCurrentItem() {
+    const idxStr = document.getElementById("editItemIndex").value;
+    if (idxStr === "") return;
+    const idx = parseInt(idxStr, 10);
+    const removed = numbersData[idx];
+    if (!confirm(`'${removed.name}' 항목을 삭제하시겠습니까?`)) return;
+    numbersData.splice(idx, 1);
+    const editor = document.getElementById("itemEditorInput").value;
+    const summary = document.getElementById("itemSummaryInput").value || `'${removed.name}' 항목 삭제`;
+    await persistState(editor, summary);
+    closeModal("itemModal");
+    renderNumbers();
+  }
+
+  async function openHistoryModal() {
+    historyLog = await WikiSync.loadRevisions(DOC_KEY_NUMBERS);
+    const list = document.getElementById("historyList");
+    if (!historyLog.length) {
+      list.innerHTML = "<p>저장된 수정 이력이 없습니다.</p>";
+    } else {
+      list.innerHTML = historyLog.map((h, i) => `
+        <div class="history-item">
+          <div>
+            <div class="history-meta">${h.time} · 작성자: <strong>${h.editor}</strong> ${i === 0 ? "(현재 버전)" : ""}</div>
+            <div class="history-summary">${h.summary}</div>
+          </div>
+          <button class="btn-secondary" onclick="restoreRevision('${h.id}')">이 버전으로 복원</button>
+        </div>
+      `).join("");
+    }
+    openModal("historyModal");
+  }
+
+  async function restoreRevision(revId) {
+    const found = historyLog.find(h => h.id === revId);
+    if (!found || !found.snapshot) return;
+    if (!confirm(`${found.time} (${found.summary}) 버전으로 복원하시겠습니까?`)) return;
+    overviewData = JSON.parse(JSON.stringify(found.snapshot.overview || INITIAL_OVERVIEW));
+    numbersData = JSON.parse(JSON.stringify(found.snapshot.items || INITIAL_NUMBERS));
+    await persistState("복원 기능", `'${found.time}' 버전 복원`);
+    closeModal("historyModal");
+    renderNumbers();
+  }
+
+  async function resetToInitialState() {
+    if (!confirm("초기 기본 상태로 되돌리고 이력을 남기시겠습니까?")) return;
+    overviewData = JSON.parse(JSON.stringify(INITIAL_OVERVIEW));
+    numbersData = JSON.parse(JSON.stringify(INITIAL_NUMBERS));
+    await persistState("초기화", "초기 기본 상태로 복원");
+    closeModal("historyModal");
+    renderNumbers();
+  }
+
+  function setSlotFilter(slot, btnEl) {
+    currentSlot = slot;
+    document.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btnEl.classList.add('active');
+    renderNumbers();
+  }
+
+  /* 이름만 알고 나머지를 모를 때: ? 로 잠긴 칸 보여주기 */
+  function lockedInfoHtml(small, what) {
+    if (small) return `<div class="card-locked small"><i class=ic-lock></i> ${what || "능력치 · 효과"} <b>???</b></div>`;
+    return `<div class="card-locked big"><span class="lk-big">?</span><span class="lk-small">아직 밝혀지지 않은 정보입니다</span></div>`;
+  }
+  function numbersCardHtml(item, idx, nowMs, DAY_MS) {
+    const isNew = item.createdAt && (nowMs - Number(item.createdAt) <= DAY_MS);
+    const newBadgeHtml = isNew ? `<span class="new-badge">NEW</span>` : '';
+    const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
+    const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
+    const slotKnown = item.slot && item.slot !== "모름" ? item.slot : "";
+    const slotDisplay = slotKnown ? (item.subSlot ? `${slotKnown} · ${item.subSlot}` : slotKnown) : (item.subSlot ? `??? · ${item.subSlot}` : "???");
+    const hasDetail = (item.stats || []).length || (item.extraStats || []).length || (item.effects || []).length || item.weaponTags
+      || (item.active && (item.active.name || item.active.desc)) || (item.activeAfterSubnote && (item.activeAfterSubnote.name || item.activeAfterSubnote.desc));
+    const loreHtml = item.lore ? `<div class="card-lore">${item.lore}</div>` : "";
+    const lockHtml = (hasDetail || item.lore) ? "" : lockedInfoHtml(false);
+    const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : '';
+    const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : '';
+    const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
+    const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : '';
+    const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
+    const statsHtml = (item.stats && item.stats.length > 0) ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
+    const extraStatsHtml = (item.extraStats && item.extraStats.length > 0) ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
+    const activeHtml = item.active ? `<div class="card-active"><span class="active-name">${item.active.name}</span> ${item.active.desc} <span class="active-cool">${item.active.cool}</span></div>` : '';
+    const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join('')}</ul>` : '';
+    const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
+    const activeAfterHtml = item.activeAfterSubnote ? `<div class="card-active"><span class="active-name">${item.activeAfterSubnote.name}</span> ${item.activeAfterSubnote.desc} <span class="active-cool">${item.activeAfterSubnote.cool}</span></div>` : '';
+    const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
+    const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
+
+    return `
+      <div class="card-title">${titleDisplay}</div>
+      <div class="card-slot">${slotDisplay}</div>
+      ${itemLevelHtml}
+      <div class="card-meta-line">
+        <span class="meta-gold">${metaPrefix}</span>${indestructibleHtml}
+      </div>
+      ${indestructibleLineHtml}
+      ${warningHtml}
+      ${reqHtml}
+      ${statsHtml}
+      ${weaponTagsHtml}
+      ${extraStatsHtml}
+      ${loreHtml}
+      ${lockHtml}
+      ${activeHtml}
+      ${effectsHtml}
+      ${subnoteHtml}
+      ${activeAfterHtml}
+      ${conditionHtml}
+      <div class="card-source">
+        <div><span class="card-source-label">획득처:</span>${item.source || '정보 없음'}</div>
+        <div class="card-actions edit-only">
+          <button class="card-mini-btn" onclick="openItemEditor(${idx})"><i class=ic-pencil></i> 이 항목 수정</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderNumbers() {
+    let query = document.getElementById('numberSearchInput').value.trim().toLowerCase();
+    { const nm = query.match(/^no\.?\s*(\d+|\?\?\?)$/); if (nm) query = nm[1]; } // "No. 24" → "24"
+    const grid = document.getElementById('numbersGrid');
+    const countEl = document.getElementById('resultCount');
+
+    const indexed = numbersData.map((item, idx) => ({ item, idx }));
+    const filtered = indexed.filter(({ item }) => {
+      const matchSlot = (currentSlot === "전체") || (item.slot === currentSlot) || (currentSlot === "모름" && !item.slot);
+      const activeText = item.active ? `${item.active.name} ${item.active.desc}` : "";
+      const activeAfterText = item.activeAfterSubnote ? `${item.activeAfterSubnote.name} ${item.activeAfterSubnote.desc}` : "";
+      const searchableText = [
+        item.no, item.name, item.slot, item.subSlot || "", item.itemLevel || "", item.tier,
+        item.indestructibleLine || "", item.warning || "", item.req || "", item.weaponTags || "",
+        (item.stats || []).join(" "), (item.extraStats || []).join(" "),
+        item.lore, activeText, activeAfterText,
+        (item.effects || []).join(" "), item.subnote || "", item.condition, item.source
+      ].join(" ").toLowerCase();
+      const matchQuery = !query || searchableText.includes(query);
+      return matchSlot && matchQuery;
+    });
+
+    const getNumbersTierRank = (tierStr) => {
+      const t = String(tierStr || "");
+      if (t.includes("시크릿")) return 6;
+      if (t.includes("싱글")) return 5;
+      if (t.includes("더블")) return 4;
+      if (t.includes("트리플")) return 3;
+      if (t.includes("쿼드")) return 2;
+      return 1;
+    };
+
+    const sortMode = (document.getElementById('numberSortSelect') || {}).value || 'no-asc';
+    filtered.sort((a, b) => {
+      const numA = parseInt(a.item.no, 10);
+      const numB = parseInt(b.item.no, 10);
+
+      if (sortMode === 'no-desc') {
+        if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, 'ko');
+        if (isNaN(numA)) return 1;
+        if (isNaN(numB)) return -1;
+        return numB - numA;
+      }
+      if (sortMode === 'tier-desc') {
+        const diff = getNumbersTierRank(b.item.tier) - getNumbersTierRank(a.item.tier);
+        if (diff !== 0) return diff;
+      }
+      if (sortMode === 'tier-asc') {
+        const diff = getNumbersTierRank(a.item.tier) - getNumbersTierRank(b.item.tier);
+        if (diff !== 0) return diff;
+      }
+      if (sortMode === 'newest') {
+        const timeDiff = (b.item.createdAt || 0) - (a.item.createdAt || 0);
+        if (timeDiff !== 0) return timeDiff;
+        return b.idx - a.idx;
+      }
+      if (sortMode === 'name-asc') {
+        return a.item.name.localeCompare(b.item.name, 'ko');
+      }
+
+      if (isNaN(numA) && isNaN(numB)) return a.item.name.localeCompare(b.item.name, 'ko');
+      if (isNaN(numA)) return -1;
+      if (isNaN(numB)) return 1;
+      return numA - numB;
+    });
+
+    // 검색칸에 번호만 적으면 (예: 24, No.24) 그 번호의 항목을 맨 앞에
+    {
+      const m = query.match(/^(?:no\.?\s*)?(\d+|\?\?\?)$/i);
+      if (m) {
+        const want = m[1];
+        const isHit = it => { const no = String(it.no || "").trim(); return want === "???" ? no === "???" : (no !== "" && /^\d+$/.test(no) && Number(no) === Number(want)); };
+        const hits = filtered.filter(x => isHit(x.item));
+        if (hits.length) { const rest = filtered.filter(x => !isHit(x.item)); filtered.length = 0; filtered.push(...hits, ...rest); }
+      }
+    }
+
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const nowMs = Date.now();
+
+    countEl.textContent = `검색 결과: 총 ${filtered.length}개의 넘버스 아이템`;
+    grid.innerHTML = "";
+
+    filtered.forEach(({ item, idx }) => {
+      const card = document.createElement('div');
+      card.className = 'ingame-card';
+
+      card.innerHTML = numbersCardHtml(item, idx, nowMs, DAY_MS);
+      grid.appendChild(card);
+    });
+    if (typeof renderGarpasOdds === "function") { renderGarpasOdds(); restoreGachaLog(); }
+  }
+
+  /* ===== 가르파스의 목걸이: 넘버스 뽑기 (재미용) ===== */
+  // 목걸이 그림 (직접 그린 SVG). gem 색은 --gem 으로 바꿀 수 있음
+  function garpasSvg(uid) {
+    const g = "gp" + uid;
+    return `<svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" aria-label="가르파스의 목걸이">
+      <defs>
+        <radialGradient id="${g}gem" cx="40%" cy="35%" r="70%">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
+          <stop offset="0.25" style="stop-color:var(--gem, #5fd0d8)"/>
+          <stop offset="1" style="stop-color:var(--gem-deep, #12505a)"/>
+        </radialGradient>
+        <linearGradient id="${g}gold" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f6dc8e"/><stop offset="0.5" stop-color="#d4a447"/><stop offset="1" stop-color="#9c6d22"/>
+        </linearGradient>
+        <radialGradient id="${g}glow"><stop offset="0" style="stop-color:var(--gem, #5fd0d8)" stop-opacity="0.9"/><stop offset="1" style="stop-color:var(--gem, #5fd0d8)" stop-opacity="0"/></radialGradient>
+        <clipPath id="${g}clip"><circle cx="100" cy="150" r="23"/></clipPath>
+      </defs>
+      <path d="M22 6 C 30 70, 70 104, 100 108 C 130 104, 170 70, 178 6" fill="none" stroke="#7a5418" stroke-width="6.5" stroke-linecap="round" stroke-dasharray="0 8.5"/>
+      <path d="M22 6 C 30 70, 70 104, 100 108 C 130 104, 170 70, 178 6" fill="none" stroke="url(#${g}gold)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="0 8.5"/>
+      <circle class="g-glow" cx="100" cy="150" r="70" fill="url(#${g}glow)"/>
+      <ellipse cx="100" cy="112" rx="6" ry="7.5" fill="none" stroke="url(#${g}gold)" stroke-width="3.2"/>
+      <g fill="url(#${g}gold)" stroke="#7a5418" stroke-width="1">
+        <path d="M100 116 L108 124 L100 128 L92 124 Z"/>
+        <path d="M100 194 L106 186 L100 182 L94 186 Z"/>
+        <path d="M60 150 L68 144 L72 150 L68 156 Z"/>
+        <path d="M140 150 L132 144 L128 150 L132 156 Z"/>
+        <circle cx="100" cy="150" r="33"/>
+      </g>
+      <circle cx="100" cy="150" r="28" fill="none" stroke="#7a5418" stroke-width="1.2" stroke-dasharray="2 3"/>
+      <circle class="g-gem" cx="100" cy="150" r="23" fill="url(#${g}gem)" stroke="#2a1a05" stroke-width="1.5"/>
+      <g clip-path="url(#${g}clip)" opacity="0.55">
+        <g class="gem-swirl">
+          <path d="M100 150 m-16 0 a16 16 0 0 1 16 -16 a8 8 0 0 1 0 16 a8 8 0 0 0 0 16 a16 16 0 0 1 -16 -16" fill="#ffffff" opacity="0.35"/>
+          <circle cx="112" cy="160" r="3" fill="#ffffff" opacity="0.5"/>
+          <circle cx="88" cy="140" r="2" fill="#ffffff" opacity="0.6"/>
+        </g>
+      </g>
+      <ellipse cx="92" cy="140" rx="7" ry="4" fill="#ffffff" opacity="0.55" transform="rotate(-30 92 140)"/>
+      <text x="100" y="214" text-anchor="middle" font-size="11" font-weight="800" fill="#d4a447" letter-spacing="2">7777</text>
+    </svg>`;
+  }
+  (function () {
+    const el = document.getElementById("garpasSideArt"); if (el) el.innerHTML = garpasSvg("side");
+    const sec = document.getElementById("garpasSecArt"); if (sec) sec.innerHTML = garpasSvg("sec");
+  })();
+
+  // 등급별 연출 색 (단계가 오를수록 희귀)
+  const GACHA_STEPS = [
+    { key: "quad", label: "쿼드 넘버스", c: "#67baf0", deep: "#153e66" },
+    { key: "triple", label: "트리플 넘버스", c: "#b07cff", deep: "#3a1a6e" },
+    { key: "double", label: "더블 넘버스", c: "#f2c265", deep: "#6e4a0c" },
+    { key: "single", label: "싱글 넘버스", c: "#ff5a4f", deep: "#6e1410" },
+    { key: "secret", label: "???", c: "#ffffff", deep: "#555577" }
+  ];
+  function gachaLevel(item) {
+    const t = String(item.tier || "");
+    if (t.includes("쿼드")) return 0;
+    if (t.includes("트리플")) return 1;
+    if (t.includes("더블")) return 2;
+    if (t.includes("싱글")) return 3;
+    return 4; // 시크릿 · 번호 없는 넘버스
+  }
+  // 뽑기 후보: 도감에 모은 넘버스 전부 (목걸이 자신은 빼고)
+  // 희귀한 순서: 번호가 클수록 흔하고, 작을수록 · 번호가 없을수록 귀하다 (도감 '번호순'에서 아래로 갈수록 흔함)
+  // 등급별로 나올 확률 (%) — 여기 숫자만 바꾸면 확률이 바뀜
+  const GACHA_TIER_RATES = [76, 16, 6.5, 1.2, 0.3]; // 쿼드, 트리플, 더블, 싱글, 시크릿·번호 없음
+  // 같은 등급 안에서는 번호가 작을수록 조금 더 귀하게 (가장 흔한 것 대비 가장 귀한 것)
+  const GACHA_IN_TIER_RATIO = 1 / 3;
+  function gachaPool() {
+    const pool = numbersData.map((item, idx) => ({ item, idx })).filter(({ item }) => item && item.name && !/가르파스의 목걸이/.test(item.name));
+    const rank = it => { const n = parseInt(it.no, 10); return isNaN(n) ? -1 : n; };
+    const lv = it => gachaLevel(it);
+    // 흔한 것 → 귀한 것 순서로 정렬
+    pool.sort((a, b) => (lv(a.item) - lv(b.item)) || (rank(b.item) - rank(a.item)));
+    const groups = [[], [], [], [], []];
+    pool.forEach(p => groups[lv(p.item)].push(p));
+    const used = GACHA_TIER_RATES.reduce((t, r, i) => t + (groups[i].length ? r : 0), 0) || 1;
+    groups.forEach((g, i) => {
+      if (!g.length) return;
+      const ratio = g.length > 1 ? Math.pow(GACHA_IN_TIER_RATIO, 1 / (g.length - 1)) : 1;
+      let w = 0;
+      g.forEach((p, k) => { p.w = Math.pow(ratio, k); w += p.w; });
+      g.forEach(p => { p.rate = (GACHA_TIER_RATES[i] / used) * (p.w / w); });
+    });
+    return pool;
+  }
+  function gachaPick() {
+    const pool = gachaPool();
+    let r = Math.random(), acc = 0;
+    for (const p of pool) { acc += p.rate; if (r < acc) return p; }
+    return pool[pool.length - 1];
+  }
+
+  // 등급별 확률 (도감 내용이 바뀌면 다시 계산)
+  function renderGarpasOdds() {
+    const box = document.getElementById("garpasOdds");
+    if (!box) return;
+    const sum = [0, 0, 0, 0, 0];
+    gachaPool().forEach(p => { sum[gachaLevel(p.item)] += p.rate * 100; });
+    box.innerHTML = GACHA_STEPS.map((st, i) => {
+      if (!sum[i]) return "";
+      const v = sum[i] >= 1 ? sum[i].toFixed(1) : sum[i].toFixed(2);
+      return `<span class="${st.key === "secret" ? "secret" : ""}" style="${st.key === "secret" ? "" : `color:${st.c}`}">${st.key === "secret" ? "시크릿 · 번호 없음" : st.label} ${v}%</span>`;
+    }).join("");
+  }
+  // 문단 접기 (이 브라우저에 기억)
+  const GARPAS_FOLD_KEY = "gembaba_garpas_folded";
+  const GARPAS_LOG_KEY = "gembaba_garpas_log";
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function applyGarpasFold(folded) {
+    const sec = document.querySelector(".garpas-sec"), arrow = document.getElementById("garpasArrow");
+    if (sec) sec.classList.toggle("folded", folded);
+    if (arrow) arrow.textContent = folded ? "›" : "⌄";
+  }
+  function toggleGarpasSec(e) {
+    if (e && e.target.closest("a")) return; // '2.' 링크는 그대로 이동
+    const folded = !document.querySelector(".garpas-sec").classList.contains("folded");
+    applyGarpasFold(folded);
+    lsSet(GARPAS_FOLD_KEY, folded ? "1" : "0");
+  }
+  applyGarpasFold(lsGet(GARPAS_FOLD_KEY) === "1");
+
+  const gachaLog = [];
+  let gachaLogRestored = false;
+  // 저장해 둔 뽑기 기록을 도감 항목과 다시 이어 붙이기
+  function restoreGachaLog() {
+    if (gachaLogRestored || !Array.isArray(numbersData) || !numbersData.length) return;
+    gachaLogRestored = true;
+    let saved = [];
+    try { saved = JSON.parse(lsGet(GARPAS_LOG_KEY) || "[]"); } catch (e) { saved = []; }
+    if (!Array.isArray(saved)) return;
+    const pool = gachaPool();
+    saved.slice(0, 1).forEach(s => {
+      const p = pool.find(x => x.item.name === s.name && String(x.item.no || "") === String(s.no || ""));
+      if (p) gachaLog.push(p);
+    });
+    renderGachaLog();
+  }
+  function addGachaLog(pick) {
+    gachaLog.unshift(pick);
+    gachaLog.length = 1; // 방금 뽑은 것 하나만
+    lsSet(GARPAS_LOG_KEY, JSON.stringify(gachaLog.map(p => ({ no: p.item.no || "", name: p.item.name }))));
+    renderGachaLog();
+  }
+  function renderGachaLog() {
+    const wrap = document.getElementById("garpasLogWrap"), box = document.getElementById("garpasLog");
+    if (!wrap || !box) return;
+    wrap.style.display = gachaLog.length ? "" : "none";
+    box.innerHTML = gachaLog.map((p, i) => {
+      const st = GACHA_STEPS[gachaLevel(p.item)];
+      const no = p.item.no ? `No. ${p.item.no} ` : "";
+      return `<a data-i="${i}" style="color:${st.key === "secret" ? "var(--text-title)" : st.c}" title="눌러서 다시 보기">${no}${escapeGachaText(p.item.name)}</a>`;
+    }).join("");
+  }
+  function escapeGachaText(t) { return String(t || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  document.addEventListener("click", e => {
+    const a = e.target.closest("#garpasLog a");
+    if (!a) return;
+    const p = gachaLog[Number(a.dataset.i)];
+    if (!p) return;
+    gachaState = { pick: p, level: gachaLevel(p.item), done: false, replay: true };
+    const ov = document.getElementById("gachaOv");
+    ov.className = "gacha-ov open";
+    document.body.style.overflow = "hidden";
+    gachaShowResult(false);
+  });
+
+  /* ===== 가르파스 뽑기 통계: 뽑을 때마다 Supabase 에 한 줄 기록 (방문자는 쓰기만, 읽기는 관리자 키로만) ===== */
+  const GARPAS_VISITOR_KEY = "gembaba_visitor_id";
+  const GARPAS_ADMIN_KEY = "gembaba_garpas_admin_key";
+  function garpasVisitorId() {
+    let id = lsGet(GARPAS_VISITOR_KEY);
+    if (!id || id.length < 8) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : (Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+      lsSet(GARPAS_VISITOR_KEY, id);
+    }
+    return id;
+  }
+  function garpasApi(path, body, prefer) {
+    if (typeof SUPABASE_URL === "undefined" || typeof SUPABASE_ANON_KEY === "undefined") return Promise.reject(new Error("no-supabase"));
+    return fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, Prefer: prefer || "return=minimal" },
+      body: JSON.stringify(body)
+    });
+  }
+  function recordGarpasPull(item) {
+    try {
+      garpasApi("garpas_pulls", {
+        visitor_id: garpasVisitorId(),
+        item_no: String(item.no || "").slice(0, 16),
+        item_name: String(item.name || "").slice(0, 80),
+        tier: String(item.tier || "").slice(0, 30)
+      }).catch(() => {});
+    } catch (e) {}
+  }
+  function openGarpasAdmin() {
+    openModal("garpasAdminModal");
+    document.getElementById("garpasAdminMsg").textContent = "";
+    try { localStorage.removeItem(GARPAS_ADMIN_KEY); } catch (e) {} // 예전 버전이 기억해 둔 키 지우기
+    if (garpasAdminKeyMem) { loadGarpasStats(false); }
+    else {
+      document.getElementById("garpasAdminLogin").style.display = "";
+      document.getElementById("garpasAdminView").style.display = "none";
+      setTimeout(() => document.getElementById("garpasAdminKeyInput").focus(), 50);
+    }
+  }
+  let garpasAdminKeyMem = ""; // 관리자 키는 브라우저에 저장하지 않고, 이 페이지를 연 동안만 기억
+  function forgetGarpasAdmin() {
+    garpasAdminKeyMem = "";
+    try { localStorage.removeItem(GARPAS_ADMIN_KEY); } catch (e) {}
+    document.getElementById("garpasAdminKeyInput").value = "";
+    closeModal("garpasAdminModal");
+  }
+  async function loadGarpasStats(fromInput) {
+    const key = (fromInput ? document.getElementById("garpasAdminKeyInput").value.trim() : "") || garpasAdminKeyMem;
+    const msg = document.getElementById("garpasAdminMsg");
+    const showLogin = text => {
+      document.getElementById("garpasAdminLogin").style.display = "";
+      document.getElementById("garpasAdminView").style.display = "none";
+      msg.textContent = text || "";
+    };
+    if (!key) { showLogin("관리자 키를 입력해 주세요."); return; }
+    msg.style.color = "var(--text-muted)"; msg.textContent = "불러오는 중...";
+    let data = null;
+    try {
+      const res = await garpasApi("rpc/garpas_stats", { p_key: key }, "return=representation");
+      if (!res.ok) throw new Error("http " + res.status);
+      data = await res.json();
+    } catch (e) {
+      msg.style.color = "#e5484d";
+      showLogin("통계를 불러오지 못했어요. Supabase에 통계용 SQL을 먼저 실행했는지 확인해 주세요.");
+      return;
+    }
+    msg.style.color = "#e5484d";
+    if (!data) {
+      garpasAdminKeyMem = "";
+      showLogin("관리자 키가 맞지 않아요.");
+      return;
+    }
+    garpasAdminKeyMem = key;
+    document.getElementById("garpasAdminKeyInput").value = "";
+    msg.textContent = "";
+    const esc = t => String(t == null ? "" : t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const fmtDate = d => { if (!d) return "-"; const x = new Date(d); return isNaN(x) ? "-" : x.toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }); };
+    // 사이트 방문 통계 (Supabase에 site_stats 함수가 있어야 나옴)
+    let site = null;
+    try {
+      const sr = await garpasApi("rpc/site_stats", { p_key: key }, "return=representation");
+      if (sr.ok) site = await sr.json();
+    } catch (e) {}
+    let docTitles = {};
+    try {
+      const idx = (typeof WikiSync !== "undefined" && WikiSync.loadDoc) ? await WikiSync.loadDoc("wiki_doc_index", []) : [];
+      (Array.isArray(idx) ? idx : []).forEach(it => { if (it && it.slug) docTitles[it.slug] = it.title; });
+    } catch (e) {}
+    const pageName = p => {
+      const raw = String(p || "");
+      if (raw.startsWith("뉴비:")) return "[뉴비] " + pageName(raw.slice(3));
+      const s = raw;
+      if (s === "newbie.html" || s === "") return "대문 (던전 앤 스톤)";
+      if (s === "newbie-numbers.html") return "던전 앤 스톤/넘버스 정보";
+      const m = s.match(/doc=([^&]+)/);
+      if (m) { let slug = m[1]; try { slug = decodeURIComponent(slug); } catch (e) {} return docTitles[slug] || slug; }
+      return s;
+    };
+    const n = v => Number(v || 0).toLocaleString();
+    const days = site && Array.isArray(site.daily) ? site.daily : [];
+    const tpages = site && Array.isArray(site.top_pages) ? site.top_pages : [];
+    const todayKey = site && site.today ? String(site.today) : "";
+    const siteHtml = site ? `
+      <div class="ga-sec">사이트 방문</div>
+      <div class="ga-grid three">
+        <div class="ga-box"><div class="ga-k">들어온 사람 (전체)</div><div class="ga-v">${n(site.total_people)}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">들어온 횟수 (전체)</div><div class="ga-v">${n(site.total_visits)}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">문서 본 횟수 (전체)</div><div class="ga-v">${n(site.total_views)}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 들어온 사람</div><div class="ga-v">${n(site.today_people)}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 들어온 횟수</div><div class="ga-v">${n(site.today_visits)}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 문서 본 횟수</div><div class="ga-v">${n(site.today_views)}<small> 번</small></div></div>
+      </div>
+      <div class="ga-h">최근 7일</div>
+      ${days.length ? `<table class="ga-days"><tr><th>날짜</th><th>사람</th><th>들어온 횟수</th><th>문서 본 횟수</th></tr>${days.map(d => `<tr class="${String(d.day) === todayKey ? "today" : ""}"><td>${esc(String(d.day).slice(5).replace("-", "/"))}${String(d.day) === todayKey ? " (오늘)" : ""}</td><td>${n(d.people)}</td><td>${n(d.visits)}</td><td>${n(d.views)}</td></tr>`).join("")}</table>` : `<ul class="ga-list"><li><span>아직 기록이 없어요</span></li></ul>`}
+      <div class="ga-h">많이 본 문서</div>
+      <ul class="ga-list">${tpages.length ? tpages.map(t => `<li><span>${esc(pageName(t.page))}</span><b>${n(t.cnt)}번</b></li>`).join("") : "<li><span>아직 기록이 없어요</span></li>"}</ul>
+      <div class="ga-note">'사람'은 브라우저 기준이에요(같은 사람이 폰과 PC로 오면 2명). '들어온 횟수'는 30분 넘게 쉬었다가 다시 오면 1번 더 세요. 날짜는 한국 시간 기준.${site.first_visit ? "<br>기록 시작: " + fmtDate(site.first_visit) : ""}</div>
+      <hr class="ga-divider">
+      <div class="ga-sec">가르파스 뽑기</div>`
+      : `<div class="ga-note" style="margin:0 0 10px;">사이트 방문 통계는 Supabase에 방문 통계용 SQL(site_stats)을 실행하면 여기 같이 나와요.</div><div class="ga-sec">가르파스 뽑기</div>`;
+    const tiers = Array.isArray(data.by_tier) ? data.by_tier : [];
+    const tops = Array.isArray(data.top_items) ? data.top_items : [];
+    document.getElementById("garpasAdminStats").innerHTML = siteHtml + `
+      <div class="ga-grid">
+        <div class="ga-box"><div class="ga-k">뽑은 사람 (전체)</div><div class="ga-v">${Number(data.total_people || 0).toLocaleString()}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">뽑기 횟수 (전체)</div><div class="ga-v">${Number(data.total_pulls || 0).toLocaleString()}<small> 번</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 뽑은 사람</div><div class="ga-v">${Number(data.today_people || 0).toLocaleString()}<small> 명</small></div></div>
+        <div class="ga-box"><div class="ga-k">오늘 뽑기 횟수</div><div class="ga-v">${Number(data.today_pulls || 0).toLocaleString()}<small> 번</small></div></div>
+      </div>
+      <div class="ga-h">등급별로 나온 횟수</div>
+      <ul class="ga-list">${tiers.length ? tiers.map(t => `<li><span>${esc(t.tier)}</span><b>${Number(t.cnt).toLocaleString()}번</b></li>`).join("") : "<li><span>아직 기록이 없어요</span></li>"}</ul>
+      <div class="ga-h">가장 많이 나온 넘버스</div>
+      <ul class="ga-list">${tops.length ? tops.map(t => `<li><span>${t.item_no ? "No. " + esc(t.item_no) + " " : ""}${esc(t.item_name)}</span><b>${Number(t.cnt).toLocaleString()}번</b></li>`).join("") : "<li><span>아직 기록이 없어요</span></li>"}</ul>
+      <div class="ga-note">첫 뽑기 ${fmtDate(data.first_pull)} · 마지막 뽑기 ${fmtDate(data.last_pull)}<br>'사람 수'는 브라우저 기준이에요. 같은 사람이 폰과 PC에서 하면 2명으로 세요.</div>`;
+    document.getElementById("garpasAdminLogin").style.display = "none";
+    document.getElementById("garpasAdminView").style.display = "";
+  }
+
+  let gachaTimers = [], gachaState = null;
+  function gachaLater(ms, fn) { gachaTimers.push(setTimeout(fn, ms)); }
+  function gachaClearTimers() { gachaTimers.forEach(clearTimeout); gachaTimers = []; }
+  function gachaSetColor(step) {
+    const ov = document.getElementById("gachaOv");
+    const s = GACHA_STEPS[step];
+    ov.style.setProperty("--tc", s.key === "secret" ? "#f2f2ff" : s.c);
+    const neck = document.getElementById("gachaNeck");
+    neck.style.setProperty("--gem", s.c);
+    neck.style.setProperty("--gem-deep", s.deep);
+    ov.classList.remove("lv0", "lv1", "lv2", "lv3", "lv4");
+    ov.classList.add("lv" + step);
+  }
+
+  function startGacha() {
+    const pool = gachaPool();
+    if (!pool.length) { alert("도감에 넘버스가 아직 없어요."); return; }
+    const pick = gachaPick();
+    const level = gachaLevel(pick.item);
+    gachaState = { pick, level, done: false };
+    addGachaLog(pick);
+    recordGarpasPull(pick.item);
+    const ov = document.getElementById("gachaOv");
+    gachaClearTimers();
+    ov.className = "gacha-ov open";
+    document.getElementById("gachaNeck").innerHTML = garpasSvg("big");
+    document.getElementById("gachaStones").innerHTML = "";
+    document.getElementById("gachaResult").innerHTML = "";
+    document.getElementById("gachaHint").textContent = "클릭하면 건너뛰기";
+    gachaSetColor(0);
+    document.getElementById("gachaNeck").style.setProperty("--gem", "#5fd0d8");
+    document.getElementById("gachaNeck").style.setProperty("--gem-deep", "#12505a");
+    document.body.style.overflow = "hidden";
+
+    // 1) 목걸이 등장
+    ov.classList.add("ph-in");
+    // 2) 마석이 빨려 들어감
+    gachaLater(650, () => {
+      const box = document.getElementById("gachaStones");
+      for (let i = 0; i < 9; i++) {
+        const st = document.createElement("span");
+        st.className = "gacha-stone";
+        const ang = (i / 9) * Math.PI * 2 + Math.random() * 0.4;
+        const dist = 190 + Math.random() * 60;
+        st.style.setProperty("--sx", Math.round(Math.cos(ang) * dist) + "px");
+        st.style.setProperty("--sy", Math.round(Math.sin(ang) * dist + 25) + "px");
+        st.style.animationDelay = (i * 55) + "ms";
+        box.appendChild(st);
+      }
+    });
+    // 3) 보석이 빛나며 등급 색이 한 단계씩 올라감
+    const chargeAt = 1500, stepMs = 650;
+    gachaLater(chargeAt, () => { ov.classList.remove("ph-in"); ov.classList.add("ph-charge"); gachaSetColor(0); });
+    for (let s = 1; s <= level; s++) gachaLater(chargeAt + s * stepMs, () => gachaSetColor(s));
+    // 4) 펑 → 결과
+    const burstAt = chargeAt + level * stepMs + 700;
+    gachaLater(burstAt, () => { ov.classList.remove("ph-charge"); ov.classList.add("ph-burst"); });
+    gachaLater(burstAt + 380, () => gachaShowResult(true));
+  }
+
+  function gachaShowResult(animate) {
+    if (!gachaState) return;
+    gachaClearTimers();
+    const { pick, level } = gachaState;
+    gachaState.done = true;
+    const ov = document.getElementById("gachaOv");
+    gachaSetColor(level);
+    ov.classList.remove("ph-in", "ph-charge", "ph-burst");
+    ov.classList.add("ph-result");
+    ov.classList.toggle("tier-secret", level === 4);
+    const item = pick.item;
+    const pct = pick.rate * 100;
+    const rateText = pct >= 1 ? pct.toFixed(1) : pct >= 0.1 ? pct.toFixed(2) : pct.toFixed(3);
+    const noText = item.no ? `No. ${item.no}` : "No. ???";
+    document.getElementById("gachaResult").innerHTML = `
+      <div class="gacha-banner">
+        <span class="gb-tier">${item.tier || GACHA_STEPS[level].label}</span>
+        <div class="gb-no" id="gachaNo">${noText}</div>
+        <div class="gb-rate">이번에 나올 확률 ${rateText}%</div>
+      </div>
+      <div class="ingame-card gacha-card">${numbersCardHtml(item, pick.idx, Date.now(), 24 * 60 * 60 * 1000)}</div>
+      <div class="gacha-btns">
+        <button type="button" class="primary" onclick="event.stopPropagation(); startGacha()">한 번 더</button>
+        <button type="button" onclick="event.stopPropagation(); closeGacha()">닫기</button>
+      </div>`;
+    // 번호가 굴러가다 멈추는 연출
+    const n = parseInt(item.no, 10);
+    if (animate && !isNaN(n)) {
+      const el = document.getElementById("gachaNo");
+      const digits = String(n).length;
+      const t0 = performance.now(), dur = 650;
+      const roll = now => {
+        if (!gachaState || !el.isConnected) return;
+        const k = Math.min(1, (now - t0) / dur);
+        el.textContent = k < 1 ? "No. " + String(Math.floor(Math.random() * Math.pow(10, digits))).padStart(digits, "0").replace(/^0+(?=\d)/, "") : noText;
+        if (k < 1) gachaTimers.push(requestAnimationFrame(roll));
+      };
+      requestAnimationFrame(roll);
+    }
+  }
+  function closeGacha() {
+    gachaClearTimers();
+    gachaState = null;
+    document.getElementById("gachaOv").className = "gacha-ov";
+    document.body.style.overflow = "";
+  }
+  // 연출 중 클릭 → 바로 결과 / 결과 화면에서 바깥 클릭 → 닫기
+  function gachaClick(e) {
+    if (!gachaState) return;
+    if (!gachaState.done) { gachaShowResult(false); return; }
+    if (!e.target.closest(".gacha-result")) closeGacha();
+  }
+  document.addEventListener("keydown", e => {
+    if (!gachaState) return;
+    if (e.key === "Escape") closeGacha();
+    else if ((e.key === " " || e.key === "Enter") && !gachaState.done) { e.preventDefault(); gachaShowResult(false); }
+  });
+
+  /* 검색·필터로 카드 수가 바뀌어도 화면이 위아래로 튀지 않게: 검색칸 위치를 그대로 붙잡아 둠 */
+  (function () {
+    const orig = renderNumbers;
+    renderNumbers = function () {
+      const tb = document.querySelector(".filter-toolbar");
+      const grid = document.getElementById("numbersGrid");
+      if (!tb || !grid) return orig.apply(this, arguments);
+      const before = tb.getBoundingClientRect().top;
+      // 결과가 적어져도 페이지가 짧아지지 않도록 카드 칸에 최소 높이를 줌
+      grid.style.minHeight = Math.max(window.innerHeight - 40, 300) + "px";
+      const out = orig.apply(this, arguments);
+      const after = tb.getBoundingClientRect().top;
+      if (Math.abs(after - before) > 1 && before < window.innerHeight) window.scrollBy(0, after - before);
+      return out;
+    };
+  })();
+
+  function toggleTheme() {
+    document.body.classList.toggle('light-mode');
+    const icon = document.getElementById('themeIcon');
+    icon.innerHTML = document.body.classList.contains('light-mode') ? '<i class=ic-moon></i>' : '<i class=ic-sun></i>';
+  }
+
+  function toggleToc() {
+    const list = document.getElementById('tocList');
+    const arrow = document.getElementById('tocArrow');
+    if (list.style.display === 'none') {
+      list.style.display = 'block';
+      arrow.textContent = '⌄';
+    } else {
+      list.style.display = 'none';
+      arrow.textContent = '›';
+    }
+  }
+
+  loadState();
+</script>
+
+</body>
+</html>
