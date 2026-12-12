@@ -1367,6 +1367,17 @@ const CatTags = (function () {
     if (toolbar) toolbar.addEventListener("mousedown", e => { if (e.target.closest("button") && veActive(taId)) e.preventDefault(); });
 
     el.addEventListener("beforeinput", e => {
+      // Enter: 새 문단(위아래 간격 큼) 대신 한 줄만 내리기. 빈 줄을 띄우려면 Enter 두 번
+      if (e.inputType === "insertParagraph" && !e.isComposing) {
+        const sel = window.getSelection();
+        const node = sel.rangeCount ? sel.getRangeAt(0).startContainer : null;
+        const inList = node && (node.nodeType === 1 ? node : node.parentElement).closest("li");
+        if (!inList) {
+          e.preventDefault();
+          if (!document.execCommand("insertLineBreak")) document.execCommand("insertHTML", false, "<br>");
+          return;
+        }
+      }
       if (e.inputType === "insertText" && e.data && e.data.includes("•")) {
         e.preventDefault();
         document.execCommand("insertText", false, e.data.replace(/•/g, "·"));
@@ -1386,8 +1397,11 @@ const CatTags = (function () {
     });
     el.addEventListener("paste", e => {
       e.preventDefault();
-      const t = ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/•/g, "·");
-      document.execCommand("insertText", false, t);
+      const t = ((e.clipboardData || window.clipboardData).getData("text/plain") || "").replace(/•/g, "·").replace(/\r\n?/g, "\n");
+      // 줄바꿈은 문단이 아니라 한 줄 내림으로 (붙여넣은 글의 줄 간격 그대로)
+      if (!t.includes("\n")) { document.execCommand("insertText", false, t); return; }
+      const html = t.split("\n").map(line => line.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")).join("<br>");
+      document.execCommand("insertHTML", false, html + (t.endsWith("\n") ? "<br>" : ""));
     });
     el.addEventListener("click", e => {
       const del = e.target.closest(".ve-del");
