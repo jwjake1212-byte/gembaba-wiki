@@ -420,6 +420,15 @@ const CatTags = (function () {
   h2 { font-size: 23px; border-bottom: 1px solid var(--border-box); padding-bottom: 6px; margin: 28px 0 14px; color: var(--text-title); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   h2 .sec-title { display: flex; align-items: center; gap: 8px; min-width: 0; }
   h2 .toggle-arrow { font-size: 14px; color: var(--text-muted); cursor: pointer; flex-shrink: 0; }
+  .nb-sec { display: block; }
+  /* 문단 위로·아래로 옮기기 */
+  .sec-move { display: inline-flex; border: 1px solid var(--border-box); border-radius: 5px; overflow: hidden; }
+  .sec-move-btn { background: transparent; border: none; color: var(--text-muted); font-size: 10.5px; line-height: 1; padding: 4px 7px; cursor: pointer; }
+  .sec-move-btn + .sec-move-btn { border-left: 1px solid var(--border-box); }
+  .sec-move-btn:hover:not(:disabled) { background: var(--hover-bg); color: var(--accent-color); }
+  .sec-move-btn:disabled { opacity: 0.3; cursor: default; }
+  .just-moved { animation: secMoved 0.9s ease; }
+  @keyframes secMoved { 0% { background: rgba(230, 157, 53, 0.25); } 100% { background: transparent; } }
   .edit-link { font-size: 12.5px; font-weight: normal; color: var(--accent-color); white-space: nowrap; flex-shrink: 0; cursor: pointer; }
   p { margin-bottom: 12px; line-height: 1.5; }
   .br-gap { display: block; height: 0.15em; }
@@ -934,15 +943,20 @@ const CatTags = (function () {
       </ul>
     </div>
 
+    <section class="nb-sec" data-sec="overview" data-title="개요">
     <h2 id="s-1">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1">1.</a> 개요</span>
-      <span class="edit-link edit-only" onclick="openOverviewEditor()">[편집]</span>
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-1" class="sec-num">1.</a> 개요</span>
+      <span class="sec-actions edit-only" style="gap:10px; align-items:center;"><span class="sec-move edit-only" data-move="overview"><button type="button" class="sec-move-btn" title="위로 옮기기" onclick="moveNbSection('overview', -1)">▲</button><button type="button" class="sec-move-btn" title="아래로 옮기기" onclick="moveNbSection('overview', 1)">▼</button></span><span class="edit-link" onclick="openOverviewEditor()">[편집]</span></span>
     </h2>
     <p id="overviewText"><strong>던전 앤 스톤</strong>에 등장하는 고유 번호가 부여된 특수 장비군 <strong>넘버스</strong>의 정보를 정리한 도감이다. 번호와 등급(싱글·더블·트리플·쿼드·시크릿 등)에 따라 고유한 특수 효과와 발동 조건을 지니며, 트리플 넘버스부터 파괴불가 옵션이 붙는다.</p>
     <div class="overview-note" id="overviewNote">※ 주석: 트리플 넘버스부터 파괴불가 속성이 부여되는 것으로 보이나, 정확한 기준은 아직 확실하지 않습니다.</div>
 
+    </section>
+
+    <section class="nb-sec" data-sec="garpas" data-title="가르파스의 목걸이">
     <h2 id="s-2">
-      <span class="sec-title garpas-fold" onclick="toggleGarpasSec(event)" title="접기 / 펼치기"><span class="toggle-arrow" id="garpasArrow">⌄</span> <a href="#s-2">2.</a> 가르파스의 목걸이</span>
+      <span class="sec-title garpas-fold" onclick="toggleGarpasSec(event)" title="접기 / 펼치기"><span class="toggle-arrow" id="garpasArrow">⌄</span> <a href="#s-2" class="sec-num">2.</a> 가르파스의 목걸이</span>
+      <span class="sec-actions edit-only" style="gap:10px; align-items:center;"><span class="sec-move edit-only" data-move="garpas"><button type="button" class="sec-move-btn" title="위로 옮기기" onclick="moveNbSection('garpas', -1)">▲</button><button type="button" class="sec-move-btn" title="아래로 옮기기" onclick="moveNbSection('garpas', 1)">▼</button></span></span>
     </h2>
     <div class="garpas-sec">
       <button type="button" class="garpas-sec-art" id="garpasSecArt" onclick="startGacha()" title="눌러서 넘버스 뽑기" aria-label="가르파스의 목걸이로 넘버스 뽑기"></button>
@@ -959,9 +973,12 @@ const CatTags = (function () {
       <button type="button" class="garpas-admin-link" onclick="openGarpasAdmin()" title="관리자 전용">관리자</button>
     </div>
 
+    </section>
+
+    <section class="nb-sec" data-sec="catalog" data-title="넘버스 도감">
     <h2 id="s-3">
-      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-3">3.</a> 넘버스 도감</span>
-      <span class="edit-link edit-only" onclick="openItemEditor(null)">[+ 항목 추가]</span>
+      <span class="sec-title"><span class="toggle-arrow">⌄</span> <a href="#s-3" class="sec-num">3.</a> 넘버스 도감</span>
+      <span class="sec-actions edit-only" style="gap:10px; align-items:center;"><span class="sec-move edit-only" data-move="catalog"><button type="button" class="sec-move-btn" title="위로 옮기기" onclick="moveNbSection('catalog', -1)">▲</button><button type="button" class="sec-move-btn" title="아래로 옮기기" onclick="moveNbSection('catalog', 1)">▼</button></span><span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span></span>
     </h2>
 
     <div class="filter-toolbar">
@@ -1000,6 +1017,7 @@ const CatTags = (function () {
     <div class="result-count" id="resultCount">총 0개의 넘버스 아이템이 등록되어 있습니다.</div>
 
     <div class="numbers-grid" id="numbersGrid"></div>
+    </section>
   </main>
 
   <aside class="sidebar">
@@ -1567,6 +1585,60 @@ const CatTags = (function () {
       setTags: t => { overviewData.docTags = t; },
       persist: summary => persistState("편집자", summary)
     });
+    applyNbSectionOrder();
+  }
+
+  /* ==================== 문단 위로·아래로 옮기기 ====================
+     순서는 문서(개요 데이터)에 같이 저장됨. 문단 주소(#s-1 등)는 그대로 두고 번호만 새로 매김 */
+  const NB_SEC_DEFAULT = ["overview", "garpas", "catalog"];
+  function getNbSecOrder() {
+    const saved = overviewData && Array.isArray(overviewData.secOrder) ? overviewData.secOrder.filter(k => NB_SEC_DEFAULT.includes(k)) : [];
+    NB_SEC_DEFAULT.forEach(k => { if (!saved.includes(k)) saved.push(k); });
+    return saved;
+  }
+  function applyNbSectionOrder() {
+    const secs = [...document.querySelectorAll(".nb-sec")];
+    if (!secs.length) return;
+    const parent = secs[0].parentNode;
+    const after = secs[secs.length - 1].nextSibling;
+    const order = getNbSecOrder();
+    const byKey = k => secs.find(el => el.dataset.sec === k);
+    order.forEach(k => { const el = byKey(k); if (el) parent.insertBefore(el, after); });
+    const toc = document.getElementById("tocList");
+    const lis = [];
+    order.forEach((k, i) => {
+      const el = byKey(k);
+      if (!el) return;
+      const h = el.querySelector("h2");
+      const num = el.querySelector(".sec-num");
+      if (num) num.textContent = `${i + 1}.`;
+      el.querySelectorAll(".sec-move-btn").forEach((b, bi) => { b.disabled = bi === 0 ? i === 0 : i === order.length - 1; });
+      lis.push(`<li><a href="#${h.id}" class="toc-num-link">${i + 1}.</a><a href="#${h.id}" class="toc-sec-link">${el.dataset.title}</a></li>`);
+    });
+    if (toc) toc.innerHTML = lis.join("");
+  }
+  async function moveNbSection(key, dir) {
+    const order = getNbSecOrder();
+    const i = order.indexOf(key), j = i + dir;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    const prev = overviewData.secOrder;
+    [order[i], order[j]] = [order[j], order[i]];
+    overviewData.secOrder = order;
+    const title = (document.querySelector(`.nb-sec[data-sec="${key}"]`) || {}).dataset?.title || key;
+    try {
+      await persistState("", `'${title}' 문단 ${dir < 0 ? "위로" : "아래로"} 옮김`);
+    } catch (e) {
+      overviewData.secOrder = prev;
+      applyNbSectionOrder();
+      alert("저장하지 못했어요. 잠시 후 다시 시도해주세요.");
+      return;
+    }
+    const h = document.querySelector(`.nb-sec[data-sec="${key}"] h2`);
+    if (h) {
+      h.scrollIntoView({ block: "center" });
+      h.classList.add("just-moved");
+      setTimeout(() => h.classList.remove("just-moved"), 900);
+    }
   }
 
   function renderRecentWidget() {
