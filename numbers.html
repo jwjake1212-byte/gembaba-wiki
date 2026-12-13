@@ -91,6 +91,12 @@ function isOwnWikiUrl(u) {
   } catch (e) { return false; }
 }
 function isExternalUrl(u) { return /^https?:\/\//i.test(String(u || "").trim()) && !isOwnWikiUrl(u); }
+/* 도감 카드 줄: '·'로 시작하는 줄은 점을 따로 떼어서, 길어서 넘어간 글이 점 오른쪽에 맞춰 서도록 */
+function cardLiHtml(x) {
+  const s = String(x == null ? "" : x);
+  const m = s.match(/^\s*([·•∙ㆍ\-])\s*/);
+  return m ? `<li class="bul-li"><span class="bul">${m[1]}</span><span class="bul-text">${s.slice(m[0].length)}</span></li>` : `<li>${s}</li>`;
+}
 document.addEventListener("click", e => {
   if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   const a = e.target.closest && e.target.closest('a[target="_blank"][href]');
@@ -871,6 +877,11 @@ const CatTags = (function () {
   h3 .toggle-arrow { width: 18px; height: 18px; }
   #tocArrow:hover, .toggle-arrow:hover { background-color: var(--text-main); }
   #tocArrow.is-folded, .toggle-arrow.is-folded { transform: rotate(-90deg); }
+
+  /* 도감 카드: 점(·) 줄이 넘어가면 점 오른쪽에 맞춰 정렬 */
+  .card-effects li.bul-li, .card-stats li.bul-li { display: flex; align-items: baseline; gap: 0.35em; }
+  .bul-li > .bul { flex-shrink: 0; }
+  .bul-li > .bul-text { min-width: 0; }
 </style>
 </head>
 <body>
@@ -1931,10 +1942,10 @@ const CatTags = (function () {
     const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : '';
     const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : '';
     const weaponTagsHtml = item.weaponTags ? `<div class="card-weapon-tags">${item.weaponTags}</div>` : '';
-    const statsHtml = (item.stats && item.stats.length > 0) ? `<ul class="card-stats">${item.stats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
-    const extraStatsHtml = (item.extraStats && item.extraStats.length > 0) ? `<ul class="card-stats">${item.extraStats.map(st => `<li>${st}</li>`).join('')}</ul>` : '';
+    const statsHtml = (item.stats && item.stats.length > 0) ? `<ul class="card-stats">${item.stats.map(cardLiHtml).join('')}</ul>` : '';
+    const extraStatsHtml = (item.extraStats && item.extraStats.length > 0) ? `<ul class="card-stats">${item.extraStats.map(cardLiHtml).join('')}</ul>` : '';
     const activeHtml = item.active ? `<div class="card-active"><span class="active-name">${item.active.name}</span> ${item.active.desc} <span class="active-cool">${item.active.cool}</span></div>` : '';
-    const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(eff => `<li>${eff}</li>`).join('')}</ul>` : '';
+    const effectsHtml = (item.effects && item.effects.length > 0) ? `<ul class="card-effects">${item.effects.map(cardLiHtml).join('')}</ul>` : '';
     const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
     const activeAfterHtml = item.activeAfterSubnote ? `<div class="card-active"><span class="active-name">${item.activeAfterSubnote.name}</span> ${item.activeAfterSubnote.desc} <span class="active-cool">${item.activeAfterSubnote.cool}</span></div>` : '';
     const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
