@@ -5817,9 +5817,9 @@ const CatTags = (function () {
       const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
       const metaPrefix = item.no ? `No. ${item.no} · ${item.tier || "일반"}` : (item.tier || "일반");
       // 카드에는 분류(필터) 이름을 표시하지 않음. 부가 슬롯/레벨만 있을 때 표시
-      const slotHtml = item.subSlot ? `<div class="card-slot">${item.subSlot}</div>` : "";
+      const slotHtml = item.subSlot ? `<div class="card-slot">${(v => /^\s*\d[\d,]*\s*$/.test(String(v || "")) ? `아이템 레벨 ${String(v).trim()}` : v)(item.subSlot)}</div>` : "";
       const itemLevelHtml = item.itemLevel ? `<div class="card-item-level">${item.itemLevel}</div>` : "";
-      const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : "";
+      const indestructibleHtml = (item.indestructible && !item.indestructibleLine) ? ` · <span class="meta-indestructible">파괴불가</span>` : "";
       const indestructibleLineHtml = item.indestructibleLine ? `<div class="card-indestructible-line">${item.indestructibleLine}</div>` : "";
       const warningHtml = item.warning ? `<div class="card-warning">${item.warning}</div>` : "";
       const reqHtml = item.req ? `<div class="card-req">${item.req}</div>` : "";
