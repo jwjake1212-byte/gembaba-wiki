@@ -1932,7 +1932,9 @@ const CatTags = (function () {
     const titleDisplay = (item.no ? `No. ${item.no} ${item.name}` : item.name) + newBadgeHtml;
     const metaPrefix = item.no ? `No. ${item.no} · ${item.tier}` : item.tier;
     const slotKnown = item.slot && item.slot !== "모름" ? item.slot : "";
-    const slotDisplay = slotKnown ? (item.subSlot ? `${slotKnown} · ${item.subSlot}` : slotKnown) : (item.subSlot ? `??? · ${item.subSlot}` : "???");
+    // 세부 칸에 숫자만 적었으면 아이템 레벨로 보여주기 (예: 500 → 아이템 레벨 500)
+    const subSlotText = (v => /^\s*\d[\d,]*\s*$/.test(String(v || "")) ? `아이템 레벨 ${String(v).trim()}` : v)(item.subSlot);
+    const slotDisplay = slotKnown ? (subSlotText ? `${slotKnown} · ${subSlotText}` : slotKnown) : (subSlotText ? `??? · ${subSlotText}` : "???");
     const hasDetail = (item.stats || []).length || (item.extraStats || []).length || (item.effects || []).length || item.weaponTags
       || (item.active && (item.active.name || item.active.desc)) || (item.activeAfterSubnote && (item.activeAfterSubnote.name || item.activeAfterSubnote.desc));
     const loreHtml = item.lore ? `<div class="card-lore">${item.lore}</div>` : "";
@@ -1949,7 +1951,8 @@ const CatTags = (function () {
     const subnoteHtml = item.subnote ? `<div class="card-subnote">${item.subnote}</div>` : '';
     const activeAfterHtml = item.activeAfterSubnote ? `<div class="card-active"><span class="active-name">${item.activeAfterSubnote.name}</span> ${item.activeAfterSubnote.desc} <span class="active-cool">${item.activeAfterSubnote.cool}</span></div>` : '';
     const conditionHtml = item.condition ? `<div class="card-condition">${item.condition}</div>` : '';
-    const indestructibleHtml = item.indestructible ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
+    // '파괴불가 (하급)' 줄이 따로 있으면 위쪽 '· 파괴불가'는 겹치므로 빼기
+    const indestructibleHtml = (item.indestructible && !item.indestructibleLine) ? ` · <span class="meta-indestructible">파괴불가</span>` : '';
 
     return `
       <div class="card-title">${titleDisplay}</div>
