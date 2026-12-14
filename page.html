@@ -1904,6 +1904,7 @@ const CatTags = (function () {
           <span class="edit-link" onclick="openCardSectionTitleModal()">[이름 변경]</span>
           <span class="edit-link" onclick="openFilterGroupModal()">[카테고리 관리]</span>
           <span class="edit-link" onclick="openItemEditor(null)">[+ 항목 추가]</span>
+          <span class="edit-link" onclick="BulkImport.open()">[📥 한꺼번에 추가]</span>
         </span>
       </h2>
 
@@ -7978,6 +7979,231 @@ const CatTags = (function () {
   setupVisualEditor("newPageFirstBodyInput");
   initPage();
   if (params.get("new") === "1") openCreateDocModal();
+</script>
+<script>
+/* ==================== 도감 항목 한꺼번에 추가 (파일 · 붙여넣기) ====================
+   형식(JSON): { "items": [ { "name": "...", "분류": { "층": "1층", "균열": "없음" }, ... } ] }
+   - '분류'는 카테고리 이름 그대로 적으면 됨 (없는 분류 값은 자동으로 추가)
+   - 같은 이름이 이미 있으면: 덮어쓰기 / 건너뛰기 / 둘 다 두기 중 고름 */
+const BulkImport = (function () {
+  const SAMPLE = {
+    items: [
+      {
+        name: "고블린 정수",
+        "분류": { "색깔": "초록", "등급": "9등급", "층": "1층" },
+        stats: ["민첩성 +3", "근력 +1"],
+        lore: "고블린에게서 드물게 나오는 정수.",
+        skills: [
+          { type: "P", name: "잔꾀", desc: "회피율이 조금 오른다." },
+          { type: "A", name: "도주", desc: "잠시 이동 속도가 크게 오른다.", cool: "30초", cost: "10" }
+        ],
+        source: "1층 고블린"
+      }
+    ]
+  };
+  const KEYMAP = { "이름": "name", "번호": "no", "능력치": "stats", "추가능력치": "extraStats", "설명": "lore", "효과": "effects",
+    "획득처": "source", "조건": "condition", "메모": "subnote", "등급태그": "tier", "스킬": "skills", "링크": "linkUrl", "세부": "subSlot" };
+  const asList = v => Array.isArray(v) ? v.map(x => String(x).trim()).filter(Boolean) : (v ? String(v).split("\n").map(x => x.trim()).filter(Boolean) : []);
+  const str = v => (v == null ? "" : String(v)).trim();
+
+  function ensureModal() {
+    if (document.getElementById("bulkImportModal")) return;
+    const m = document.createElement("div");
+    m.className = "wiki-modal-backdrop";
+    m.id = "bulkImportModal";
+    m.innerHTML = `
+      <div class="wiki-modal" style="max-width:760px;">
+        <div class="modal-head">
+          <h3>📥 도감 항목 한꺼번에 추가</h3>
+          <button class="modal-close" type="button" onclick="closeModal('bulkImportModal')">✕</button>
+        </div>
+        <div class="helper-tip">받은 코드를 아래 칸에 <strong>붙여넣거나</strong>, <strong>.json 파일</strong>을 고르세요. '분류'에는 카테고리 이름을 그대로 쓰면 되고, 없는 분류 값은 자동으로 만들어집니다.</div>
+        <div class="form-row" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <label class="tool-btn" style="margin:0; cursor:pointer;">📂 파일 고르기<input type="file" id="bulkImportFile" accept=".json,.txt,application/json,text/plain" style="display:none;"></label>
+          <button type="button" class="tool-btn" onclick="BulkImport.fillSample()">형식 예시 넣기</button>
+          <span id="bulkImportFileName" style="font-size:12.5px; color:var(--text-muted);"></span>
+        </div>
+        <div class="form-row">
+          <textarea id="bulkImportText" style="min-height:220px; font-family: Consolas, monospace; font-size:12.5px;" placeholder='{ "items": [ { "name": "...", "분류": { "층": "1층" } } ] }'></textarea>
+        </div>
+        <div class="form-row">
+          <label>같은 이름의 항목이 이미 있으면</label>
+          <select id="bulkImportDup">
+            <option value="merge">적힌 칸만 바꾸기 (나머지는 그대로)</option>
+            <option value="overwrite">통째로 바꾸기 (새 내용으로 교체)</option>
+            <option value="skip">건너뛰기 (원래 것 유지)</option>
+            <option value="both">둘 다 두기</option>
+          </select>
+        </div>
+        <div id="bulkImportPreview" class="helper-tip" style="display:none;"></div>
+        <div class="form-grid-2">
+          <div class="form-row"><label>작성자 닉네임</label><input type="text" id="bulkImportEditor" placeholder="예: 기여자"></div>
+          <div class="form-row"><label>편집 요약</label><input type="text" id="bulkImportSummary" placeholder="예: 3층 정수 한꺼번에 추가"></div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" onclick="BulkImport.preview()">미리 확인</button>
+          <button type="button" class="btn-secondary" onclick="closeModal('bulkImportModal')">취소</button>
+          <button type="button" class="btn-primary" onclick="BulkImport.run()">추가하기</button>
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+    m.querySelector("#bulkImportFile").addEventListener("change", async e => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      document.getElementById("bulkImportText").value = await f.text();
+      document.getElementById("bulkImportFileName").textContent = f.name;
+      e.target.value = "";
+      preview();
+    });
+  }
+
+  function open() {
+    ensureModal();
+    document.getElementById("bulkImportPreview").style.display = "none";
+    openModal("bulkImportModal");
+  }
+  function fillSample() { document.getElementById("bulkImportText").value = JSON.stringify(SAMPLE, null, 2); preview(); }
+
+  function parse() {
+    let raw = document.getElementById("bulkImportText").value.trim();
+    if (!raw) throw new Error("붙여넣은 내용이 없어요.");
+    raw = raw.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, ""); // 코드 블록째 붙여넣어도 됨
+    let data;
+    try { data = JSON.parse(raw); } catch (e) { throw new Error("코드 형식이 맞지 않아요. 받은 코드를 처음부터 끝까지 그대로 붙여넣어 주세요.\n(" + e.message + ")"); }
+    const list = Array.isArray(data) ? data : (data && (data.items || data["항목"]));
+    if (!Array.isArray(list) || !list.length) throw new Error("항목(items)을 찾지 못했어요.");
+    return list.map(o => {
+      const it = {};
+      Object.keys(o || {}).forEach(k => { it[KEYMAP[k] || k] = o[k]; });
+      return it;
+    });
+  }
+
+  // 카테고리 이름 → 카테고리 (없으면 새로 만듦), 값이 없으면 분류 추가
+  function resolveAttrs(src, report) {
+    const out = {};
+    const groups = docState.filterGroups = Array.isArray(docState.filterGroups) ? docState.filterGroups : [];
+    Object.entries(src || {}).forEach(([label, val]) => {
+      const v = str(val);
+      if (!v) return;
+      let g = groups.find(x => x.label === label || x.id === label) || groups.find(x => x.label.replace(/\s/g, "") === String(label).replace(/\s/g, ""));
+      if (!g) {
+        g = { id: "fg-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), label: str(label), values: [] };
+        groups.push(g);
+        report.newGroups.add(g.label);
+      }
+      if (!g.values.includes(v)) { g.values.push(v); report.newValues.add(`${g.label}: ${v}`); }
+      out[g.id] = v;
+    });
+    return out;
+  }
+
+  function build(o, cats, report) {
+    const name = str(o.name);
+    if (!name) return null;
+    const category = str(o.category) || cats[0] || "기타";
+    const it = {
+      no: str(o.no), name, category,
+      tier: str(o.tier) || "일반",
+      subSlot: str(o.subSlot), indestructible: !!o.indestructible, indestructibleLine: str(o.indestructibleLine),
+      req: str(o.req), warning: str(o.warning), weaponTags: str(o.weaponTags).replace(/\n/g, "<br>"),
+      stats: asList(o.stats), extraStats: asList(o.extraStats), lore: str(o.lore), effects: asList(o.effects),
+      active: o.active && (o.active.name || o.active.desc) ? { name: str(o.active.name), desc: str(o.active.desc), cool: str(o.active.cool) } : null,
+      subnote: str(o.subnote).replace(/\n/g, "<br>"), condition: str(o.condition), source: str(o.source), linkUrl: str(o.linkUrl),
+      attrs: resolveAttrs(o["분류"] || o.attrs || o.categories, report)
+    };
+    const skills = (Array.isArray(o.skills) ? o.skills : (o.essence && o.essence.skills) || [])
+      .map(s => ({ type: /^a/i.test(str(s.type)) || str(s.type) === "액티브" ? "A" : "P", name: str(s.name), desc: str(s.desc), cool: str(s.cool), cost: str(s.cost) }))
+      .filter(s => s.name || s.desc);
+    if (isEssenceCategory(category) || skills.length || o.essence) {
+      it.essence = { color: str((o.essence && o.essence.color) || o.color), foot: str((o.essence && o.essence.foot) || o.foot), skills };
+      const cg = findColorGroup(), gg = findGradeGroup();
+      const cv = cg ? (it.attrs[cg.id] || "") : "", gv = gg ? (it.attrs[gg.id] || "") : "";
+      if (cv && colorOfName(cv)) it.essence.color = stripEssenceWord(cv);
+      if (gv) it.tier = gv;
+    }
+    return it;
+  }
+
+  function preview() {
+    const box = document.getElementById("bulkImportPreview");
+    box.style.display = "block";
+    try {
+      const list = parse();
+      const items = docState.items || [];
+      const names = list.map(o => str(o.name)).filter(Boolean);
+      const dup = names.filter(n => items.some(x => x.name === n));
+      const noName = list.length - names.length;
+      const labels = new Set(); list.forEach(o => Object.keys(o["분류"] || o.attrs || {}).forEach(k => labels.add(k)));
+      const unknown = [...labels].filter(l => !(docState.filterGroups || []).some(g => g.label === l || g.id === l));
+      box.innerHTML = `항목 <strong>${names.length}개</strong>를 읽었어요.`
+        + (dup.length ? `<br>· 이미 있는 이름 ${dup.length}개: ${dup.slice(0, 8).map(escapeHtmlText).join(", ")}${dup.length > 8 ? " …" : ""}` : "")
+        + (noName ? `<br>· 이름이 없어서 빠지는 항목 ${noName}개` : "")
+        + (unknown.length ? `<br>· 새로 만들어질 카테고리: ${unknown.map(escapeHtmlText).join(", ")}` : "");
+      return true;
+    } catch (e) {
+      box.innerHTML = `<span style="color:#e06363;">${escapeHtmlText(e.message).replace(/\n/g, "<br>")}</span>`;
+      return false;
+    }
+  }
+
+  async function run() {
+    let list;
+    try { list = parse(); } catch (e) { alert(e.message); return; }
+    const dupMode = document.getElementById("bulkImportDup").value;
+    const backup = JSON.stringify({ items: docState.items || [], filterGroups: docState.filterGroups || [] });
+    if (!Array.isArray(docState.items)) docState.items = [];
+    const cats = getDocCategories();
+    const report = { newGroups: new Set(), newValues: new Set() };
+    let added = 0, updated = 0, skipped = 0;
+    const now = Date.now();
+    list.forEach((o, k) => {
+      const it = build(o, cats, report);
+      if (!it) { skipped++; return; }
+      const i = dupMode === "both" ? -1 : docState.items.findIndex(x => x.name === it.name);
+      if (i >= 0 && dupMode === "skip") { skipped++; return; }
+      if (i >= 0 && dupMode === "merge") {
+        // 코드에 적힌 칸만 바꾸고, 분류는 기존 것에 더하기
+        const old = docState.items[i], keys = Object.keys(o);
+        const m = JSON.parse(JSON.stringify(old));
+        keys.forEach(key => {
+          if (["분류", "attrs", "categories"].includes(key)) m.attrs = Object.assign({}, old.attrs || {}, it.attrs);
+          else if (key === "skills" || key === "essence" || key === "color" || key === "foot") m.essence = Object.assign({}, old.essence || {}, it.essence || {}, key === "skills" || key === "essence" ? {} : { skills: (old.essence && old.essence.skills) || [] });
+          else if (key in it) m[key] = it[key];
+        });
+        if (it.essence && it.attrs && Object.keys(it.attrs).length) { // 색깔·등급 카테고리를 바꿨으면 같이 맞춤
+          const gg = findGradeGroup(); if (gg && it.attrs[gg.id]) m.tier = it.attrs[gg.id];
+          const cg = findColorGroup(); if (cg && it.attrs[cg.id] && colorOfName(it.attrs[cg.id])) m.essence = Object.assign({}, m.essence || {}, { color: stripEssenceWord(it.attrs[cg.id]) });
+        }
+        docState.items[i] = m; updated++;
+      } else if (i >= 0) {
+        it.createdAt = docState.items[i].createdAt || now;
+        if (docState.items[i].itemLevel) it.itemLevel = docState.items[i].itemLevel;
+        docState.items[i] = it; updated++;
+      } else {
+        it.createdAt = now + k; docState.items.push(it); added++;
+      }
+    });
+    if (!added && !updated) { alert("추가하거나 바꿀 항목이 없어요."); return; }
+    const parts = [added && `${added}개 추가`, updated && `${updated}개 ${dupMode === "merge" ? "고침" : "바꿈"}`].filter(Boolean).join(", ");
+    const summary = str(document.getElementById("bulkImportSummary").value) || `도감 항목 한꺼번에: ${parts}`;
+    try {
+      await persistCurrentDoc(document.getElementById("bulkImportEditor").value || "편집자", summary);
+    } catch (e) {
+      const b = JSON.parse(backup); docState.items = b.items; docState.filterGroups = b.filterGroups;
+      alert("저장하지 못했어요. 잠시 후 다시 시도해주세요.");
+      return;
+    }
+    closeModal("bulkImportModal");
+    document.getElementById("bulkImportText").value = "";
+    if (typeof renderFilterGroups === "function") renderFilterGroups();
+    alert(`완료! ${parts}${skipped ? `, ${skipped}개 건너뜀` : ""}`
+      + (report.newGroups.size ? `\n새 카테고리: ${[...report.newGroups].join(", ")}` : "")
+      + (report.newValues.size ? `\n새로 생긴 분류 ${report.newValues.size}개` : ""));
+  }
+
+  return { open, fillSample, preview, run };
+})();
 </script>
 <script>
 /* ==================== 뉴비용 위키 처음 채우기 ====================
