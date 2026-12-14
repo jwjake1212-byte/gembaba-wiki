@@ -5744,7 +5744,7 @@ const CatTags = (function () {
     const floorGroup = (docState.filterGroups || []).find(g => String(g.label).includes("층"));
     const floorRank = item => {
       if (!floorGroup) return 0;
-      const i = floorGroup.values.indexOf(getItemGroupValue(item, floorGroup));
+      const i = floorGroup.values.indexOf(filterValueOf(item, floorGroup));
       return i < 0 ? Number.MAX_SAFE_INTEGER : i; // 층이 없는 항목은 맨 뒤
     };
     filtered.sort((a, b) => {
@@ -6022,7 +6022,9 @@ const CatTags = (function () {
   const getItemGroupValue = (item, g) => String((item.attrs && item.attrs[g.id]) || "").trim();
   // 편집 창에서 숨긴 카테고리(균열·히든 필드 등): 값을 안 넣은 항목은 그 카테고리의 '없음'으로 취급
   const groupNoneValue = g => (g.values || []).find(v => /^(없음|해당\s*없음|없다)$/.test(String(v).trim())) || "";
-  const filterValueOf = (item, g) => getItemGroupValue(item, g) || (g.hidden ? groupNoneValue(g) : "");
+  // 아무 카테고리나: 값을 안 넣은 항목은 그 카테고리의 '모름' 분류로 취급 (예: 층이 없는 정수 → 모름)
+  const groupUnknownValue = g => (g.values || []).find(v => String(v).trim() === "모름") || "";
+  const filterValueOf = (item, g) => getItemGroupValue(item, g) || (g.hidden ? groupNoneValue(g) : "") || groupUnknownValue(g);
   const findGroup = gid => (docState.filterGroups || []).find(g => g.id === gid);
 
   // multi=true(Shift+클릭 또는 '여러 개 선택' 켜짐)면 기존 선택에 더하거나 빼고, 아니면 하나만 선택
@@ -8125,6 +8127,20 @@ const BulkImport = (function () {
     return it;
   }
 
+  // 같은 항목인지: 이름이 같고, 색깔이 둘 다 적혀 있으면 색깔도 같아야 함 (색깔이 다르면 다른 정수)
+  const colorKeyOf = item => { const cg = findColorGroup(); return cg ? getItemGroupValue(item, cg) : ""; };
+  function sameItem(a, b) {
+    if (a.name !== b.name) return false;
+    const ca = colorKeyOf(a), cb = colorKeyOf(b);
+    return !ca || !cb || ca === cb;
+  }
+  // 미리 보기용: 코드 속 '분류'로 색깔만 대충 맞춰 보기
+  function previewColor(o) {
+    const cg = findColorGroup(); if (!cg) return "";
+    const src = o["분류"] || o.attrs || {};
+    return String(src[cg.label] || src[cg.id] || "").trim();
+  }
+
   function preview() {
     const box = document.getElementById("bulkImportPreview");
     box.style.display = "block";
@@ -8132,7 +8148,7 @@ const BulkImport = (function () {
       const list = parse();
       const items = docState.items || [];
       const names = list.map(o => str(o.name)).filter(Boolean);
-      const dup = names.filter(n => items.some(x => x.name === n));
+      const dup = list.filter(o => str(o.name) && items.some(x => x.name === str(o.name) && (!previewColor(o) || !colorKeyOf(x) || colorKeyOf(x) === previewColor(o)))).map(o => str(o.name) + (previewColor(o) ? `(${previewColor(o)})` : ""));
       const noName = list.length - names.length;
       const labels = new Set(); list.forEach(o => Object.keys(o["분류"] || o.attrs || {}).forEach(k => labels.add(k)));
       const unknown = [...labels].filter(l => !(docState.filterGroups || []).some(g => g.label === l || g.id === l));
@@ -8160,7 +8176,7 @@ const BulkImport = (function () {
     list.forEach((o, k) => {
       const it = build(o, cats, report);
       if (!it) { skipped++; return; }
-      const i = dupMode === "both" ? -1 : docState.items.findIndex(x => x.name === it.name);
+      const i = dupMode === "both" ? -1 : docState.items.findIndex(x => sameItem(x, it));
       if (i >= 0 && dupMode === "skip") { skipped++; return; }
       if (i >= 0 && dupMode === "merge") {
         // 코드에 적힌 칸만 바꾸고, 분류는 기존 것에 더하기
