@@ -5709,7 +5709,7 @@ const CatTags = (function () {
       const matchCat = (docState.filterGroups || []).every(g => {
         const sel = activeFilters[g.id];
         if (!sel || !sel.length) return true;
-        return sel.includes(getItemGroupValue(item, g)); // 같은 카테고리 안에서는 "또는"
+        return sel.includes(filterValueOf(item, g)); // 같은 카테고리 안에서는 "또는"
       });
       const activeText = item.active ? `${item.active.name || ""} ${item.active.desc || ""} ${item.active.cool || ""}` : "";
       const searchable = [
@@ -6019,6 +6019,9 @@ const CatTags = (function () {
   }
 
   const getItemGroupValue = (item, g) => String((item.attrs && item.attrs[g.id]) || "").trim();
+  // 편집 창에서 숨긴 카테고리(균열·히든 필드 등): 값을 안 넣은 항목은 그 카테고리의 '없음'으로 취급
+  const groupNoneValue = g => (g.values || []).find(v => /^(없음|해당\s*없음|없다)$/.test(String(v).trim())) || "";
+  const filterValueOf = (item, g) => getItemGroupValue(item, g) || (g.hidden ? groupNoneValue(g) : "");
   const findGroup = gid => (docState.filterGroups || []).find(g => g.id === gid);
 
   // multi=true(Shift+클릭 또는 '여러 개 선택' 켜짐)면 기존 선택에 더하거나 빼고, 아니면 하나만 선택
@@ -6052,8 +6055,7 @@ const CatTags = (function () {
     const wrap = document.getElementById("filterGroupsContainer");
     if (!wrap || !docState) return;
     const items = Array.isArray(docState.items) ? docState.items : [];
-    (docState.filterGroups || []).forEach(g => { if (g.hidden) delete activeFilters[g.id]; });
-    wrap.innerHTML = (docState.filterGroups || []).filter(g => !g.hidden).map(g => {
+    wrap.innerHTML = (docState.filterGroups || []).map(g => {
       const vals = g.values.slice();
       let sel = (activeFilters[g.id] || []).filter(v => vals.includes(v)); // 지워진 분류는 선택에서 제외
       if (sel.length) activeFilters[g.id] = sel; else delete activeFilters[g.id];
@@ -6131,7 +6133,7 @@ const CatTags = (function () {
     const items = Array.isArray(docState.items) ? docState.items : [];
     list.innerHTML = groups.map((g, i) => {
       const chips = g.values.map((v, j) => {
-        const n = items.filter(it => getItemGroupValue(it, g) === v).length;
+        const n = items.filter(it => filterValueOf(it, g) === v).length;
         return `<span class="value-chip">${escapeHtmlText(v)}<span class="value-count">(${n})</span>`
           + `<button type="button" onclick="moveGroupValue('${g.id}', ${j}, -1)" ${j === 0 ? "disabled" : ""} title="앞으로"><i class=ic-play-left></i></button>`
           + `<button type="button" onclick="moveGroupValue('${g.id}', ${j}, 1)" ${j === g.values.length - 1 ? "disabled" : ""} title="뒤로"><i class=ic-play></i></button>`
@@ -6142,13 +6144,13 @@ const CatTags = (function () {
         <div class="cat-mgr-item">
           <div class="fg-manage-row">
             <div style="flex:1; min-width:0;">
-              <div class="fg-name">${i + 1}. ${escapeHtmlText(g.label)}${g.hidden ? ' <span class="fg-hidden-badge">숨김</span>' : ""}</div>
-              <div class="fg-meta">분류 ${g.values.length}개${g.hidden ? " · 필터에 안 보임 · 항목 편집에서 <b>+</b>로 넣을 수 있음" : ""}</div>
+              <div class="fg-name">${i + 1}. ${escapeHtmlText(g.label)}${g.hidden ? ' <span class="fg-hidden-badge">편집 창 숨김</span>' : ""}</div>
+              <div class="fg-meta">분류 ${g.values.length}개${g.hidden ? ` · 항목 편집 창에 안 보임 (<b>+</b>로 넣기)${groupNoneValue(g) ? ` · 안 넣은 항목은 '${escapeHtmlText(groupNoneValue(g))}'으로 취급` : ""}` : ""}</div>
             </div>
             <div class="fg-btns">
               <button type="button" class="tool-btn" onclick="moveFilterGroup('${g.id}', -1)" ${i === 0 ? "disabled" : ""} title="위로">▲</button>
               <button type="button" class="tool-btn" onclick="moveFilterGroup('${g.id}', 1)" ${i === groups.length - 1 ? "disabled" : ""} title="아래로">▼</button>
-              <button type="button" class="tool-btn fg-hide-btn${g.hidden ? " is-hidden" : ""}" onclick="toggleFilterGroupHidden('${g.id}')" title="${g.hidden ? "다시 보이게 하기" : "안 보이게 하기 (항목 편집에서 + 로만 넣기)"}"><i class=ic-eye></i> ${g.hidden ? "숨김 중" : "보임"}</button>
+              <button type="button" class="tool-btn fg-hide-btn${g.hidden ? " is-hidden" : ""}" onclick="toggleFilterGroupHidden('${g.id}')" title="${g.hidden ? "항목 편집 창에 다시 보이게 하기" : "항목 편집 창에서 안 보이게 하기 (필요할 때만 + 로 넣기)"}"><i class=ic-eye></i> ${g.hidden ? "편집 창 숨김" : "편집 창 보임"}</button>
               <button type="button" class="tool-btn" onclick="renameFilterGroup('${g.id}')" title="이름 변경"><i class=ic-pencil></i></button>
               <button type="button" class="tool-btn" style="color:#e06363;" onclick="deleteFilterGroup('${g.id}')" title="삭제">✕</button>
             </div>
