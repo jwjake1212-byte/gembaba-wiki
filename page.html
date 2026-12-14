@@ -1643,6 +1643,16 @@ const CatTags = (function () {
   .card-effects li.bul-li, .card-stats li.bul-li { display: flex; align-items: baseline; gap: 0.35em; }
   .bul-li > .bul { flex-shrink: 0; }
   .bul-li > .bul-text { min-width: 0; }
+
+
+  /* 숨긴 카테고리 */
+  .fg-hidden-badge { display: inline-block; font-size: 10.5px; font-weight: bold; color: var(--text-muted); border: 1px solid var(--border-box); border-radius: 8px; padding: 0 6px; margin-left: 6px; vertical-align: 1px; }
+  .fg-hide-btn { display: inline-flex; align-items: center; gap: 4px; }
+  .fg-hide-btn.is-hidden { color: var(--text-muted); border-style: dashed; }
+  .attr-extra-del { background: transparent; border: none; color: #e06363; font-weight: bold; cursor: pointer; margin-left: 4px; font-size: 12px; }
+  .attr-extra-add { margin-top: 4px; }
+  .attr-extra-menu { display: none; flex-wrap: wrap; gap: 6px; margin-top: 8px; padding: 10px 12px; background: var(--popup-bg); border: 1px solid var(--popup-border); border-radius: 8px; box-shadow: var(--popup-shadow); }
+  .attr-extra-add.open .attr-extra-menu { display: flex; }
 </style>
 </head>
 <body>
@@ -6042,7 +6052,8 @@ const CatTags = (function () {
     const wrap = document.getElementById("filterGroupsContainer");
     if (!wrap || !docState) return;
     const items = Array.isArray(docState.items) ? docState.items : [];
-    wrap.innerHTML = (docState.filterGroups || []).map(g => {
+    (docState.filterGroups || []).forEach(g => { if (g.hidden) delete activeFilters[g.id]; });
+    wrap.innerHTML = (docState.filterGroups || []).filter(g => !g.hidden).map(g => {
       const vals = g.values.slice();
       let sel = (activeFilters[g.id] || []).filter(v => vals.includes(v)); // 지워진 분류는 선택에서 제외
       if (sel.length) activeFilters[g.id] = sel; else delete activeFilters[g.id];
@@ -6068,26 +6079,43 @@ const CatTags = (function () {
   }
 
   /* 항목 편집 창: '카테고리 편집'에서 만든 분류 중에서 고르기 (같은 버튼을 다시 누르면 선택 해제) */
-  function renderItemAttrFields(attrs) {
+  // 항목 편집 창에서 + 로 꺼내 놓은 숨긴 카테고리
+  let itemAttrExtraShown = new Set();
+  function readItemAttrInputs() {
+    const out = {};
+    document.querySelectorAll("#itemAttrFields .attr-input").forEach(inp => { if (inp.value.trim()) out[inp.dataset.gid] = inp.value.trim(); });
+    return out;
+  }
+  function renderItemAttrFields(attrs, keepExtra) {
     const box = document.getElementById("itemAttrBox");
     const wrap = document.getElementById("itemAttrFields");
     if (!box || !wrap) return;
+    if (!keepExtra) itemAttrExtraShown = new Set();
     const groups = docState.filterGroups || [];
     box.style.display = groups.length ? "block" : "none";
-    wrap.innerHTML = groups.map(g => {
+    const hasVal = g => g.values.includes(String((attrs || {})[g.id] || "").trim());
+    // 숨긴 카테고리: 이 항목에 값이 있거나 + 로 꺼냈을 때만 보여 줌
+    const shown = groups.filter(g => !g.hidden || hasVal(g) || itemAttrExtraShown.has(g.id));
+    const addable = groups.filter(g => g.hidden && !shown.includes(g));
+    wrap.innerHTML = shown.map(g => {
       const gid = escapeHtmlText(g.id);
       const saved = String((attrs || {})[g.id] || "").trim();
       const cur = g.values.includes(saved) ? saved : "";
       const pills = g.values.map(v =>
         `<button type="button" class="pill-btn${cur === v ? " active" : ""}" data-val="${escapeHtmlText(v)}">${valueLabelHtml(v)}</button>`
       ).join("") || `<span class="filter-summary">'<i class=ic-gear></i> 카테고리 편집'에서 이 카테고리의 분류를 먼저 추가하세요.</span>`;
+      const hiddenTools = g.hidden ? ` <span class="fg-hidden-badge">숨김</span><button type="button" class="attr-extra-del" data-gid="${gid}" title="이 항목에서 빼기">✕</button>` : "";
       return `
         <div class="form-row attr-row" style="margin-bottom:10px;">
-          <label>${escapeHtmlText(g.label)}</label>
+          <label>${escapeHtmlText(g.label)}${hiddenTools}</label>
           <input type="hidden" class="attr-input" data-gid="${gid}" value="${escapeHtmlText(cur)}">
           <div class="filter-pills">${pills}</div>
         </div>`;
-    }).join("");
+    }).join("") + (addable.length ? `
+        <div class="attr-extra-add">
+          <button type="button" class="cat-add-btn attr-extra-add-btn" title="안 보이게 설정한 카테고리 중 하나를 이 항목에 넣기">+ 숨긴 카테고리 넣기</button>
+          <div class="attr-extra-menu">${addable.map(g => `<button type="button" class="pill-btn" data-add-gid="${escapeHtmlText(g.id)}">${escapeHtmlText(g.label)}</button>`).join("")}</div>
+        </div>` : "");
   }
 
   /* ---------- 카테고리 · 분류 관리 창 ---------- */
@@ -6114,12 +6142,13 @@ const CatTags = (function () {
         <div class="cat-mgr-item">
           <div class="fg-manage-row">
             <div style="flex:1; min-width:0;">
-              <div class="fg-name">${i + 1}. ${escapeHtmlText(g.label)}</div>
-              <div class="fg-meta">분류 ${g.values.length}개</div>
+              <div class="fg-name">${i + 1}. ${escapeHtmlText(g.label)}${g.hidden ? ' <span class="fg-hidden-badge">숨김</span>' : ""}</div>
+              <div class="fg-meta">분류 ${g.values.length}개${g.hidden ? " · 필터에 안 보임 · 항목 편집에서 <b>+</b>로 넣을 수 있음" : ""}</div>
             </div>
             <div class="fg-btns">
               <button type="button" class="tool-btn" onclick="moveFilterGroup('${g.id}', -1)" ${i === 0 ? "disabled" : ""} title="위로">▲</button>
               <button type="button" class="tool-btn" onclick="moveFilterGroup('${g.id}', 1)" ${i === groups.length - 1 ? "disabled" : ""} title="아래로">▼</button>
+              <button type="button" class="tool-btn fg-hide-btn${g.hidden ? " is-hidden" : ""}" onclick="toggleFilterGroupHidden('${g.id}')" title="${g.hidden ? "다시 보이게 하기" : "안 보이게 하기 (항목 편집에서 + 로만 넣기)"}"><i class=ic-eye></i> ${g.hidden ? "숨김 중" : "보임"}</button>
               <button type="button" class="tool-btn" onclick="renameFilterGroup('${g.id}')" title="이름 변경"><i class=ic-pencil></i></button>
               <button type="button" class="tool-btn" style="color:#e06363;" onclick="deleteFilterGroup('${g.id}')" title="삭제">✕</button>
             </div>
@@ -6130,6 +6159,16 @@ const CatTags = (function () {
           </div>
         </div>`;
     }).join("") || `<p style="color:var(--text-muted);">아직 카테고리가 없습니다. 아래 <strong>+ 새 메인 카테고리</strong>로 등급·색깔·층 등을 만들어 보세요.</p>`;
+  }
+
+  // 카테고리 안 보이게/보이게: 숨기면 위쪽 필터와 항목 편집 창 기본 목록에서 빠짐 (항목에 넣은 값은 그대로)
+  async function toggleFilterGroupHidden(gid) {
+    const g = findGroup(gid);
+    if (!g) return;
+    g.hidden = !g.hidden;
+    if (!g.hidden) delete g.hidden;
+    await saveFilterGroups(`'${g.label}' 카테고리 ${g.hidden ? "숨기기" : "보이기"}`);
+    renderFilterGroups();
   }
 
   async function saveFilterGroups(summary) {
@@ -7912,6 +7951,17 @@ const CatTags = (function () {
   });
   // 항목 편집 창의 분류 빠른 선택 버튼
   document.getElementById("itemAttrFields").addEventListener("click", e => {
+    if (e.target.closest(".attr-extra-add-btn")) { e.target.closest(".attr-extra-add").classList.toggle("open"); return; }
+    const addBtn = e.target.closest("[data-add-gid]");
+    if (addBtn) { itemAttrExtraShown.add(addBtn.dataset.addGid); renderItemAttrFields(readItemAttrInputs(), true); return; }
+    const delBtn = e.target.closest(".attr-extra-del");
+    if (delBtn) {
+      e.preventDefault();
+      itemAttrExtraShown.delete(delBtn.dataset.gid);
+      const cur = readItemAttrInputs(); delete cur[delBtn.dataset.gid];
+      renderItemAttrFields(cur, true);
+      return;
+    }
     const btn = e.target.closest(".pill-btn");
     if (!btn) return;
     const row = btn.closest(".form-row");
